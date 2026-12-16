@@ -18,6 +18,7 @@ un crawl de 38 669 páginas para ver los 1 024 bundles (100 páginas = 15 %).
 | `cc/wbscan.py` | Variante Wayback Machine (CDX + `id_`). |
 | `rules/packs/*.yaml` | 24 packs, ~1 900 reglas (`id`, `sev`, `kind`, `kw`, `rx`, `unless`). Es el ruleset del motor. |
 | `scanner/breadth.py` | M12 breadth checker: tras cada tanda verifica en vivo precondiciones de los facts (RTDB `/.json`, sourcemap público, GraphQL introspection, Swagger/OpenAPI, Actuator). Solo lectura. `--breadth` (off por defecto). |
+| `scanner/postura.py` | M21 outlier de postura vs comunidad: vector de cabeceras + pistas de facts, comparado con M17; `--en-vivo`, `--reusa`. |
 | `uatools/` | Motor Rust (`src/scan.rs` gate Aho–Corasick de keywords + regex; `src/main.rs` CLI; `src/near.rs` near-dup). Incluye el binario release en `uatools/target/release/uatools.exe`. |
 | `_corre_csv.py` | Runner reanudable por partes (`POR_PARTE`, `PAGINAS`, `PAR`, `WORKER`/`PARALELO`, `MASSJS_FACTS`); conserva los facts de cada parte (`_facts_w0_p00X`). |
 | `bench/urls_200.txt` | Banco congelado de 200 dominios para A/B. |

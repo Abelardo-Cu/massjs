@@ -1,5 +1,23 @@
 # Changelog — MassJS
 
+## v5.0.0-dev · M21 outlier de postura vs comunidad (2026-12-16)
+
+- **`scanner/postura.py`**: vector de postura por dominio (cabeceras en vivo
+  con `--en-vivo` + pistas `f_*` de los facts) y comparación con la comunidad
+  M17 (Jaccard >= 0,6, 201 comunidades / 785 dominios). Outlier = desviación
+  en la dirección peor: control mejor ausente donde >= 90 % de los vecinos lo
+  tiene, o exposición presente donde <= 10 % de los vecinos la tiene.
+  `score = suma de P(valor observado en el vecindario)`; `--reusa` re-puntúa
+  con el vector guardado en `_val/postura.json`.
+- **Medición**: 785/785 dominios con vector (678 con pistas de facts, 95 bases
+  `_facts*`), `--en-vivo` 785/785 respuestas en 55,6 s (48 hilos); **55
+  dominios outlier**. Revisión de los 50 primeros con segunda pasada en vivo:
+  **32/50 (64 %) reconfirmados** por cabecera (aceptación >= 40 %), 14 solo
+  con pistas de facts y 3 no revisables (404/503).
+- Pruebas `tests/test_postura.py` 26 checks (vectores de cabecera, outliers,
+  no-outlier por mejora, comunidad sin datos, cues de facts con sqlite sin
+  tabla `blobs`); doc `docs/M21_POSTURA.md`.
+
 ## v5.0.0-dev · M20 parada adaptativa del crawl (2026-12-16)
 
 - **`massjs.py --adaptativo`**: secciones en grupos de 2; se corta tras
