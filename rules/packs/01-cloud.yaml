@@ -1,0 +1,336 @@
+# credenciales de cloud y proveedores de infraestructura
+# prefijo fijo cuando el proveedor lo tiene: precisión ~100 %, cero limpieza necesaria
+
+- id: aws-access-key-id
+  sev: critical
+  kind: credential
+  desc: AWS access key ID (AKIA/ASIA/ABIA/ACCA)
+  kw: ["akia", "asia", "abia", "acca", "a3t"]
+  rx: '\b((?:AKIA|ASIA|ABIA|ACCA|A3T[A-Z0-9])[A-Z0-9]{16})\b'
+
+- id: aws-secret-access-key
+  sev: critical
+  kind: credential
+  desc: AWS secret access key en asignación
+  kw: ["aws_secret", "secret_access_key", "awssecretkey"]
+  rx: '(?i)aws_?secret_?access_?key["'']?\s*[:=]\s*["'']?([A-Za-z0-9/+=]{40})'
+
+- id: aws-session-token
+  sev: high
+  kind: credential
+  desc: AWS session token
+  kw: ["aws_session_token", "x-amz-security-token"]
+  rx: '(?i)(?:aws_?session_?token|x-amz-security-token)["'']?\s*[:=]\s*["'']?([A-Za-z0-9/+=]{100,})'
+
+- id: aws-account-id
+  sev: info
+  kind: cloud
+  desc: account ID de AWS en ARN
+  kw: ["arn:aws:"]
+  rx: 'arn:aws:[a-z0-9-]+:[a-z0-9-]*:(\d{12}):'
+
+- id: gcp-api-key
+  # Una key de Maps incrustada en el HTML es lo normal: el navegador necesita
+  # mandarla. Su gravedad depende de qué APIs permita y de si tiene restricción
+  # por referer, cosa que no se puede saber desde el HTML. Se marca medium y se
+  # verifica a mano la que aparezca.
+  sev: medium
+  kind: credential
+  desc: Google API / Firebase key (verificar APIs habilitadas y restriccion de referer)
+  kw: ["aiza"]
+  rx: '\b(AIza[0-9A-Za-z_\-]{35})\b'
+
+- id: gcp-oauth-client-secret
+  sev: critical
+  kind: credential
+  desc: Google OAuth client secret
+  kw: ["gocspx-"]
+  rx: '\b(GOCSPX-[A-Za-z0-9_\-]{28})\b'
+
+- id: gcp-service-account-json
+  sev: critical
+  kind: credential
+  desc: service account JSON embebido
+  kw: ["service_account", "private_key_id"]
+  rx: '"type"\s*:\s*"service_account"'
+
+- id: gcp-private-key-block
+  sev: critical
+  kind: crypto
+  desc: private key de service account
+  kw: ["private_key_id", "-----begin private key"]
+  rx: '"private_key"\s*:\s*"-----BEGIN'
+
+- id: firebase-project-id
+  sev: info
+  kind: cloud
+  desc: projectId de Firebase (contexto para saber qué base probar)
+  kw: ["projectid", "firebaseconfig", "authdomain"]
+  rx: '(?i)(?:projectId|authDomain)["'']?\s*[:=]\s*["'']([a-z0-9\-]{3,60}(?:\.firebaseapp\.com)?)'
+
+- id: firebase-database-url
+  sev: high
+  kind: cloud
+  desc: URL de Realtime Database (probar .json?shallow=true)
+  kw: ["firebaseio.com", "firebasedatabase.app"]
+  rx: '(https://[a-z0-9\-]+(?:-default-rtdb)?\.(?:firebaseio\.com|firebasedatabase\.app))'
+
+- id: firebase-storage-bucket
+  sev: medium
+  kind: cloud
+  desc: bucket de Firebase Storage
+  kw: ["appspot.com", "storagebucket"]
+  rx: '(?i)storageBucket["'']?\s*[:=]\s*["'']([a-z0-9\-\.]{3,80}\.appspot\.com)'
+
+- id: azure-storage-account-key
+  sev: critical
+  kind: credential
+  desc: Azure Storage AccountKey
+  kw: ["accountkey=", "accountkey:\""]
+  rx: '(?i)AccountKey\s*=\s*([A-Za-z0-9+/=]{60,})'
+
+- id: azure-sas-token
+  sev: high
+  kind: credential
+  desc: SAS token de Azure Blob
+  kw: ["sv=20", "sig=", "blob.core.windows.net"]
+  rx: '([?&]sv=\d{4}-\d{2}-\d{2}&[^\s"'']{0,40}sig=[A-Za-z0-9%+/=]{20,})'
+
+- id: azure-connection-string
+  sev: critical
+  kind: credential
+  desc: connection string de Azure (Service Bus / Storage / SQL)
+  kw: ["defaultendpointsprotocol", "sharedaccesskey"]
+  rx: '(?i)(DefaultEndpointsProtocol=https?;AccountName=[^;\s]+;AccountKey=[A-Za-z0-9+/=]{40,})'
+
+- id: digitalocean-token
+  sev: critical
+  kind: credential
+  desc: DigitalOcean personal access token
+  kw: ["dop_v1_"]
+  rx: '\b(dop_v1_[a-f0-9]{64})\b'
+
+- id: digitalocean-oauth
+  sev: high
+  kind: credential
+  desc: DigitalOcean OAuth token
+  kw: ["doo_v1_"]
+  rx: '\b(doo_v1_[a-f0-9]{64})\b'
+
+- id: linode-token
+  sev: critical
+  kind: credential
+  desc: Linode personal access token
+  kw: ["linode"]
+  rx: '(?i)linode[_\-\s]?(?:api[_\-\s]?)?(?:token|key)["'']?\s*[:=]\s*["'']([a-f0-9]{64})'
+
+- id: vultr-api-key
+  sev: high
+  kind: credential
+  desc: Vultr API key
+  kw: ["vultr"]
+  rx: '(?i)vultr[_\-\s]?(?:api[_\-\s]?)?key["'']?\s*[:=]\s*["'']([A-Z0-9]{30,})'
+
+- id: hetzner-token
+  sev: high
+  kind: credential
+  desc: Hetzner Cloud token
+  kw: ["hetzner"]
+  rx: '(?i)hetzner[_\-\s]?(?:api[_\-\s]?)?(?:token|key)["'']?\s*[:=]\s*["'']([A-Za-z0-9]{40,})'
+
+- id: cloudflare-api-token
+  sev: critical
+  kind: credential
+  desc: Cloudflare API token / global key
+  kw: ["cloudflare", "cf_api"]
+  rx: '(?i)(?:cloudflare|cf)[_\-\s]?(?:api[_\-\s]?)?(?:token|key)["'']?\s*[:=]\s*["'']([A-Za-z0-9_\-]{37,40})'
+
+- id: cloudflare-origin-ip
+  sev: medium
+  kind: cloudmeta
+  desc: IP de origen revelada junto a Cloudflare
+  kw: ["origin", "cf-connecting-ip", "x-forwarded-for"]
+  rx: '(?i)(?:origin|real[_\-\s]?ip|cf-connecting-ip)["'']?\s*[:=]\s*["'']?(\d{1,3}(?:\.\d{1,3}){3})'
+
+- id: alibaba-access-key
+  sev: medium
+  kind: credential
+  desc: Alibaba Cloud AccessKey ID
+  kw: ["ltaI"]
+  rx: '\b(LTAI[A-Za-z0-9]{12,20})\b'
+
+- id: tencent-secret-id
+  sev: high
+  kind: credential
+  desc: Tencent Cloud SecretId
+  kw: ["akid"]
+  rx: '\b(AKID[A-Za-z0-9]{13,40})\b'
+
+- id: heroku-api-key
+  sev: high
+  kind: credential
+  desc: Heroku API key
+  kw: ["heroku"]
+  rx: '(?i)heroku[_\-\s]?(?:api[_\-\s]?)?key["'']?\s*[:=]\s*["'']([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})'
+
+- id: netlify-token
+  sev: high
+  kind: credential
+  desc: Netlify access token
+  kw: ["netlify"]
+  rx: '(?i)netlify[_\-\s]?(?:auth[_\-\s]?)?token["'']?\s*[:=]\s*["'']([A-Za-z0-9_\-]{40,})'
+
+- id: vercel-token
+  sev: high
+  kind: credential
+  desc: Vercel token
+  kw: ["vercel"]
+  rx: '(?i)vercel[_\-\s]?(?:api[_\-\s]?)?token["'']?\s*[:=]\s*["'']([A-Za-z0-9]{24})'
+
+- id: supabase-anon-key
+  sev: medium
+  kind: credential
+  desc: Supabase anon key (JWT) + URL del proyecto
+  kw: ["supabase"]
+  rx: '(?i)supabase[_\-\s]?(?:url|anon[_\-\s]?key)["'']?\s*[:=]\s*["'']([^"''\s]{20,})'
+
+- id: cloudinary-url
+  sev: medium
+  kind: credential
+  desc: Cloudinary con credenciales embebidas
+  kw: ["cloudinary://"]
+  rx: '(cloudinary://\d{6,}:[A-Za-z0-9_\-]{20,}@[a-z0-9\-]+)'
+
+- id: mongo-atlas-uri
+  sev: critical
+  kind: credential
+  desc: MongoDB Atlas connection string
+  kw: ["mongodb+srv://"]
+  rx: '(mongodb\+srv://[^\s"''<>]{10,200})'
+
+- id: redis-url
+  sev: critical
+  kind: credential
+  desc: Redis con contraseña en URL
+  kw: ["redis://"]
+  rx: '(redis://[^:@\s]+:[^@\s]+@[^\s"''<>]+)'
+
+- id: postgres-url
+  sev: critical
+  kind: credential
+  desc: PostgreSQL con contraseña en URL
+  kw: ["postgres://", "postgresql://"]
+  rx: '(postgres(?:ql)?://[^:@\s]+:[^@\s]+@[^\s"''<>]+)'
+
+- id: mysql-url
+  sev: critical
+  kind: credential
+  desc: MySQL con contraseña en URL
+  kw: ["mysql://"]
+  rx: '(mysql://[^:@\s]+:[^@\s]+@[^\s"''<>]+)'
+
+- id: mssql-connection-string
+  sev: critical
+  kind: credential
+  desc: SQL Server connection string
+  kw: ["password=", "pwd=", "user id="]
+  rx: '(?i)(?:Password|Pwd)\s*=\s*[^;"''\s]{4,};[^;"'']{0,80}(?:User\s*ID|UID)\s*=\s*[^;"''\s]{2,}'
+
+- id: jdbc-credential
+  sev: high
+  kind: credential
+  desc: JDBC con usuario y contraseña
+  kw: ["jdbc:"]
+  rx: '(?i)(jdbc:[a-z]+://[^\s"''<>]{4,200})'
+
+- id: oracle-tns-descriptor
+  sev: medium
+  kind: credential
+  desc: descriptor TNS de Oracle con host
+  kw: ["(description=", "(address="]
+  rx: '(?i)\(DESCRIPTION=\(ADDRESS=\(PROTOCOL=TCP\)\(HOST=([^)]{3,80})\)'
+
+- id: s3-bucket-url
+  sev: low
+  kind: cloudmeta
+  desc: bucket S3 referenciado (probar listado)
+  kw: ["s3.amazonaws.com", "s3://"]
+  rx: '(?:https?://([a-z0-9.\-]{3,63})\.s3[.\-][a-z0-9\-]*\.?amazonaws\.com|s3://([a-z0-9.\-]{3,63}))'
+
+- id: gcs-bucket-url
+  sev: low
+  kind: cloudmeta
+  desc: bucket de Google Cloud Storage referenciado
+  kw: ["storage.googleapis.com", "gs://"]
+  rx: '(?:https?://storage\.googleapis\.com/([a-z0-9._\-]{3,63})|gs://([a-z0-9._\-]{3,63}))'
+
+- id: azure-blob-container
+  nowin: true
+  sev: low
+  kind: cloudmeta
+  desc: contenedor de Azure Blob expuesto
+  kw: ["blob.core.windows.net"]
+  rx: '(https://[a-z0-9]{3,24}\.blob\.core\.windows\.net/[a-z0-9\-]{3,63})'
+
+- id: docker-registry-auth
+  sev: high
+  kind: credential
+  desc: auth de Docker registry (.dockerconfigjson)
+  kw: ["auths", "dockerconfig"]
+  rx: '"auth"\s*:\s*"([A-Za-z0-9+/=]{20,})"'
+
+- id: kubernetes-token
+  sev: critical
+  kind: credential
+  desc: token de service account de Kubernetes
+  kw: ["eyjhbgcioijiuzi1nij9", "kubernetes.io/serviceaccount"]
+  rx: '(eyJhbGciOiJSUzI1NiIsImtpZCI6[A-Za-z0-9_\-\.]{40,})'
+
+- id: kubeconfig-cluster
+  sev: high
+  kind: cloudmeta
+  desc: kubeconfig embebido
+  kw: ["clusters:", "certificate-authority-data"]
+  rx: 'certificate-authority-data:\s*([A-Za-z0-9+/=]{60,})'
+
+- id: terraform-cloud-token
+  sev: high
+  kind: credential
+  desc: token de Terraform Cloud
+  kw: ["atlas_token", "terraform"]
+  rx: '(?i)terraform[_\-\s]?(?:cloud[_\-\s]?)?token["'']?\s*[:=]\s*["'']([A-Za-z0-9._\-]{40,})'
+
+- id: pulumi-token
+  sev: high
+  kind: credential
+  desc: access token de Pulumi
+  kw: ["pul-"]
+  rx: '\b(pul-[a-f0-9]{40})\b'
+
+- id: grafana-api-key
+  sev: high
+  kind: credential
+  desc: API key de Grafana
+  kw: ["eyjrivoi"]
+  rx: '\b(eyJrIjoi[A-Za-z0-9_\-=]{20,})'
+
+- id: sentry-dsn
+  sev: medium
+  kind: credential
+  desc: DSN de Sentry (permite inyectar eventos)
+  kw: ["sentry.io", "@o0."]
+  rx: '(https://[a-f0-9]{32}@[a-z0-9.\-]+\.ingest\.sentry\.io/\d+)'
+
+- id: datadog-api-key
+  sev: high
+  kind: credential
+  desc: API key de Datadog
+  kw: ["datadog"]
+  rx: '(?i)datadog[_\-\s]?(?:api[_\-\s]?)?key["'']?\s*[:=]\s*["'']([a-f0-9]{32,40})'
+
+- id: newrelic-license
+  sev: medium
+  kind: credential
+  desc: license key de New Relic
+  kw: ["newrelic", "nrjs-"]
+  rx: '(?i)(?:newrelic|nr)[_\-\s]?(?:license[_\-\s]?)?key["'']?\s*[:=]\s*["'']([A-Za-z0-9]{30,40})'

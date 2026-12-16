@@ -1,0 +1,635 @@
+rules:
+- id: fin-stripe-secret
+  sev: critical
+  kind: cloud
+  kw:
+  - sk_live_
+  rx: \b(sk_live_[0-9A-Za-z]{20,99})
+  desc: 'Clave secreta de Stripe en modo live: cobra, reembolsa y lee clientes.'
+  conf: alta
+- id: fin-stripe-restricted
+  sev: high
+  kind: cloud
+  kw:
+  - rk_live_
+  rx: \b(rk_live_[0-9A-Za-z]{20,99})
+  desc: Clave restringida de Stripe live (permisos limitados pero reales).
+  conf: alta
+- id: fin-stripe-webhook
+  sev: high
+  kind: cloud
+  kw:
+  - whsec_
+  rx: \b(whsec_[0-9A-Za-z]{20,64})
+  desc: 'Secreto de webhook de Stripe: permite forjar eventos de pago como legitimos.'
+  conf: alta
+- id: fin-paypal-secret
+  sev: critical
+  kind: cloud
+  kw:
+  - paypal
+  rx: (?i)paypal[_\-]?(?:client[_\-]?)?secret[\"\x27]?\s*[:=]\s*[\"\x27]?([A-Za-z0-9_\-]{40,90})
+  desc: 'Client secret de PayPal (REST): mueve dinero de la cuenta del comercio.'
+  conf: media
+- id: fin-braintree-key
+  sev: critical
+  kind: cloud
+  kw:
+  - braintree
+  rx: (?i)braintree[_\-]?(?:private[_\-]?)?key[\"\x27]?\s*[:=]\s*[\"\x27]?([a-f0-9]{32})
+  desc: 'Private key de Braintree: cobros con tarjeta en nombre del comercio.'
+  conf: media
+- id: fin-square-token
+  sev: critical
+  kind: cloud
+  kw:
+  - sq0atp-
+  rx: \b(sq0atp-[0-9A-Za-z\-_]{22})
+  desc: Access token de Square (cobros presenciales y online).
+  conf: alta
+- id: fin-square-secret
+  sev: critical
+  kind: cloud
+  kw:
+  - sq0csp-
+  rx: \b(sq0csp-[0-9A-Za-z\-_]{43})
+  desc: Application secret de Square.
+  conf: alta
+- id: fin-adyen-key
+  sev: critical
+  kind: cloud
+  kw:
+  - adyen
+  rx: (?i)adyen[_\-]?(?:api[_\-]?)?key[\"\x27]?\s*[:=]\s*[\"\x27]?([A-Za-z0-9]{32,64})
+  desc: 'API key de Adyen: autorizaciones y capturas de tarjeta.'
+  conf: media
+- id: fin-mollie-key
+  sev: critical
+  kind: cloud
+  kw:
+  - mollie
+  rx: (?i)mollie[_\-]?(?:api[_\-]?)?key[\"\x27]?\s*[:=]\s*[\"\x27]?((?:live|test)_[A-Za-z0-9]{20,40})
+  desc: API key de Mollie (live permite cobrar).
+  conf: media
+- id: fin-klarna-key
+  sev: critical
+  kind: cloud
+  kw:
+  - klarna
+  rx: (?i)klarna[_\-]?(?:api[_\-]?)?(?:key|secret)[\"\x27]?\s*[:=]\s*[\"\x27]?([A-Za-z0-9_\-]{30,80})
+  desc: Credencial de API de Klarna (pagos aplazados).
+  conf: media
+- id: fin-plaid-secret
+  sev: critical
+  kind: cloud
+  kw:
+  - plaid
+  rx: (?i)plaid[_\-]?(?:client[_\-]?)?secret[\"\x27]?\s*[:=]\s*[\"\x27]?([a-f0-9]{30,40})
+  desc: 'Secret de Plaid: acceso a cuentas bancarias de usuarios vinculados.'
+  conf: media
+- id: fin-plaid-clientid
+  sev: medium
+  kind: cloud
+  kw:
+  - plaid
+  rx: (?i)plaid[_\-]?client[_\-]?id[\"\x27]?\s*[:=]\s*[\"\x27]?([a-f0-9]{24})
+  desc: Client id de Plaid (requiere el secret para operar).
+  conf: media
+- id: fin-dwolla-secret
+  sev: critical
+  kind: cloud
+  kw:
+  - dwolla
+  rx: (?i)dwolla[_\-]?(?:client[_\-]?)?secret[\"\x27]?\s*[:=]\s*[\"\x27]?([A-Za-z0-9/+=]{40,90})
+  desc: Secret de Dwolla (transferencias ACH).
+  conf: media
+- id: fin-wise-token
+  sev: critical
+  kind: cloud
+  kw:
+  - wise
+  rx: (?i)wise[_\-]?(?:api[_\-]?)?(?:token|key)[\"\x27]?\s*[:=]\s*[\"\x27]?([A-Za-z0-9\-]{30,60})
+  desc: API token de Wise (transferencias internacionales).
+  conf: media
+- id: fin-revolut-key
+  sev: critical
+  kind: cloud
+  kw:
+  - revolut
+  rx: (?i)revolut[_\-]?(?:api[_\-]?)?(?:key|secret)[\"\x27]?\s*[:=]\s*[\"\x27]?([A-Za-z0-9_\-]{30,80})
+  desc: API key de Revolut Business.
+  conf: media
+- id: fin-payoneer-token
+  sev: critical
+  kind: cloud
+  kw:
+  - payoneer
+  rx: (?i)payoneer[_\-]?(?:api[_\-]?)?(?:token|key)[\"\x27]?\s*[:=]\s*[\"\x27]?([A-Za-z0-9_\-]{20,80})
+  desc: Token de API de Payoneer.
+  conf: media
+- id: fin-rapyd-key
+  sev: critical
+  kind: cloud
+  kw:
+  - rapyd
+  rx: (?i)rapyd[_\-]?(?:api[_\-]?)?(?:key|secret)[\"\x27]?\s*[:=]\s*[\"\x27]?([A-Za-z0-9_\-]{30,80})
+  desc: Credencial de Rapyd (pagos y payout LatAm).
+  conf: media
+- id: fin-dlocal-key
+  sev: critical
+  kind: cloud
+  kw:
+  - dlocal
+  rx: (?i)dlocal[_\-]?(?:api[_\-]?)?(?:key|secret)[\"\x27]?\s*[:=]\s*[\"\x27]?([A-Za-z0-9_\-]{20,80})
+  desc: Credencial de dLocal (cobros locales LatAm).
+  conf: media
+- id: fin-conekta-private
+  sev: medium
+  kind: cloud
+  kw:
+  - conekta
+  rx: (?i)conekta[_\-]?(?:private[_\-]?|api[_\-]?)?key[\"\x27]?\s*[:=]\s*[\"\x27]?(key_[A-Za-z0-9]{20,40})
+  desc: Llave privada de Conekta (cobros en Mexico).
+  conf: media
+- id: fin-openpay-private
+  sev: critical
+  kind: cloud
+  kw:
+  - openpay
+  rx: (?i)openpay[_\-]?(?:private[_\-]?)?(?:key|secret)[\"\x27]?\s*[:=]\s*[\"\x27]?(sk_[a-f0-9]{32,40})
+  desc: Llave privada de OpenPay.
+  conf: media
+- id: fin-payu-key
+  sev: critical
+  kind: cloud
+  kw:
+  - payu
+  rx: (?i)payu[_\-]?(?:api[_\-]?)?(?:key|secret)[\"\x27]?\s*[:=]\s*[\"\x27]?([A-Za-z0-9]{20,60})
+  desc: Credencial de PayU LatAm.
+  conf: media
+- id: fin-paystack-secret
+  sev: critical
+  kind: cloud
+  kw:
+  - paystack
+  rx: \b(sk_live_[a-f0-9]{40})
+  desc: 'Secret key de Paystack live (mismo formato que Stripe: se emite aparte para atribuir el proveedor).'
+  conf: alta
+- id: fin-flutterwave-secret
+  sev: critical
+  kind: cloud
+  kw:
+  - flwseck-
+  rx: \b(FLWSECK-[0-9a-f]{32}-X)\b
+  desc: Secret key de Flutterwave.
+  conf: alta
+- id: fin-razorpay-key
+  sev: critical
+  kind: cloud
+  kw:
+  - rzp_live_
+  rx: \b(rzp_live_[A-Za-z0-9]{14})
+  desc: Key id de Razorpay live.
+  conf: alta
+- id: fin-razorpay-secret
+  sev: critical
+  kind: cloud
+  kw:
+  - razorpay
+  rx: (?i)razorpay[_\-]?(?:key[_\-]?)?secret[\"\x27]?\s*[:=]\s*[\"\x27]?([A-Za-z0-9]{24,40})
+  desc: Key secret de Razorpay.
+  conf: media
+- id: fin-checkout-key
+  sev: critical
+  kind: cloud
+  kw:
+  - checkout
+  rx: (?i)checkout(?:\.com)?[_\-]?(?:api[_\-]?)?(?:key|secret)[\"\x27]?\s*[:=]\s*[\"\x27]?(sk_(?:sbox|live)_[A-Za-z0-9\-]{30,60})
+  desc: Secret key de Checkout.com.
+  conf: media
+- id: fin-authorizenet-key
+  sev: critical
+  kind: cloud
+  kw:
+  - authorize
+  rx: (?i)(?:authorize(?:[_\-.]?net)?|authnet)[_\-]?(?:transaction[_\-]?)?key[\"\x27]?\s*[:=]\s*[\"\x27]?([A-Za-z0-9]{40,80})
+  desc: Transaction key de Authorize.net.
+  conf: media
+- id: fin-worldpay-key
+  sev: critical
+  kind: cloud
+  kw:
+  - worldpay
+  rx: (?i)worldpay[_\-]?(?:api[_\-]?)?(?:key|secret)[\"\x27]?\s*[:=]\s*[\"\x27]?([A-Za-z0-9_\-]{20,80})
+  desc: Credencial de Worldpay.
+  conf: media
+- id: fin-nuvei-key
+  sev: critical
+  kind: cloud
+  kw:
+  - nuvei
+  rx: (?i)nuvei[_\-]?(?:api[_\-]?)?(?:key|secret)[\"\x27]?\s*[:=]\s*[\"\x27]?([A-Za-z0-9_\-]{20,80})
+  desc: Credencial de Nuvei.
+  conf: media
+- id: fin-kushki-key
+  sev: critical
+  kind: cloud
+  kw:
+  - kushki
+  rx: (?i)kushki[_\-]?(?:private[_\-]?)?(?:key|merchant)[\"\x27]?\s*[:=]\s*[\"\x27]?([A-Za-z0-9_\-]{20,80})
+  desc: Llave privada de Kushki (pasarela regional).
+  conf: media
+- id: fin-stp-clave
+  sev: critical
+  kind: cloud
+  kw:
+  - stp_clave
+  rx: (?i)(?:stp|spei)[_\-]?(?:clave|key|private)[\"\x27]?\s*[:=]\s*[\"\x27]?([A-Za-z0-9_\-]{16,80})
+  desc: 'Clave de STP/SPEI: transferencias interbancarias en Mexico.'
+  conf: media
+- id: fin-belvo-secret
+  sev: critical
+  kind: cloud
+  kw:
+  - belvo
+  rx: (?i)belvo[_\-]?(?:api[_\-]?)?(?:secret|key)[\"\x27]?\s*[:=]\s*[\"\x27]?([A-Za-z0-9_\-]{20,80})
+  desc: 'Secret de Belvo: agregacion bancaria (lectura de cuentas).'
+  conf: media
+- id: fin-airwallex-key
+  sev: critical
+  kind: cloud
+  kw:
+  - airwallex
+  rx: (?i)airwallex[_\-]?(?:api[_\-]?)?(?:key|secret)[\"\x27]?\s*[:=]\s*[\"\x27]?([A-Za-z0-9_\-]{20,80})
+  desc: Credencial de Airwallex (cuentas multi-divisa y payouts).
+  conf: media
+- id: fin-ebanx-key
+  sev: critical
+  kind: cloud
+  kw:
+  - ebanx
+  rx: (?i)ebanx[_\-]?(?:integration[_\-]?)?(?:key|secret)[\"\x27]?\s*[:=]\s*[\"\x27]?([A-Za-z0-9_\-]{20,80})
+  desc: Integration key de EBANX (cobros LatAm).
+  conf: media
+- id: fin-astropay-key
+  sev: critical
+  kind: cloud
+  kw:
+  - astropay
+  rx: (?i)astropay[_\-]?(?:api[_\-]?)?(?:key|secret)[\"\x27]?\s*[:=]\s*[\"\x27]?([A-Za-z0-9_\-]{20,80})
+  desc: Credencial de AstroPay.
+  conf: media
+- id: fin-payretailers-key
+  sev: critical
+  kind: cloud
+  kw:
+  - payretailers
+  rx: (?i)payretailers[_\-]?(?:api[_\-]?)?(?:key|secret|token)[\"\x27]?\s*[:=]\s*[\"\x27]?([A-Za-z0-9_\-]{20,80})
+  desc: Credencial de PayRetailers (cobros LatAm).
+  conf: media
+- id: fin-remitly-key
+  sev: high
+  kind: cloud
+  kw:
+  - remitly
+  rx: (?i)remitly[_\-]?(?:api[_\-]?)?(?:key|secret|token)[\"\x27]?\s*[:=]\s*[\"\x27]?([A-Za-z0-9_\-]{20,80})
+  desc: Credencial de Remitly (remesas).
+  conf: media
+- id: fin-flink-secret
+  sev: critical
+  kind: cloud
+  kw:
+  - flink
+  rx: (?i)flink[_\-]?(?:client[_\-]?)?secret[\"\x27]?\s*[:=]\s*[\"\x27]?([A-Za-z0-9_\-]{20,80})
+  desc: 'Secret de Flink: open banking (consulta de cuentas).'
+  conf: media
+- id: fin-prometeo-key
+  sev: critical
+  kind: cloud
+  kw:
+  - prometeo
+  rx: (?i)prometeo[_\-]?(?:api[_\-]?)?key[\"\x27]?\s*[:=]\s*[\"\x27]?([A-Za-z0-9_\-]{20,80})
+  desc: API key de Prometeo (open banking LatAm).
+  conf: media
+- id: fin-mesh-secret
+  sev: critical
+  kind: cloud
+  kw:
+  - mesh
+  rx: (?i)mesh[_\-]?(?:client[_\-]?)?secret[\"\x27]?\s*[:=]\s*[\"\x27]?([A-Za-z0-9_\-]{20,80})
+  desc: Client secret de Mesh (conexion de cuentas de exchange y banco).
+  conf: media
+- id: fin-binance-key
+  sev: critical
+  kind: cloud
+  kw:
+  - binance
+  rx: (?i)binance[_\-]?(?:api[_\-]?)?(?:secret|key)[\"\x27]?\s*[:=]\s*[\"\x27]?([A-Za-z0-9]{40,64})
+  desc: 'API secret de Binance: opera, retira y consulta saldos.'
+  conf: media
+- id: fin-kraken-key
+  sev: critical
+  kind: cloud
+  kw:
+  - kraken
+  rx: (?i)kraken[_\-]?(?:api[_\-]?)?(?:secret|private[_\-]?key)[\"\x27]?\s*[:=]\s*[\"\x27]?([A-Za-z0-9/+=]{40,90})
+  desc: Private key de Kraken.
+  conf: media
+- id: fin-bitso-key
+  sev: critical
+  kind: cloud
+  kw:
+  - bitso
+  rx: (?i)bitso[_\-]?(?:api[_\-]?)?(?:secret|key)[\"\x27]?\s*[:=]\s*[\"\x27]?([A-Za-z0-9_\-]{20,80})
+  desc: Credencial de Bitso (exchange mexicano).
+  conf: media
+- id: fin-coinbase-key
+  sev: critical
+  kind: cloud
+  kw:
+  - coinbase
+  rx: (?i)coinbase[_\-]?(?:api[_\-]?)?(?:secret|key)[\"\x27]?\s*[:=]\s*[\"\x27]?([A-Za-z0-9_\-]{20,90})
+  desc: Credencial de Coinbase / Coinbase Commerce.
+  conf: media
+- id: fin-kucoin-key
+  sev: critical
+  kind: cloud
+  kw:
+  - kucoin
+  rx: (?i)kucoin[_\-]?(?:api[_\-]?)?(?:secret|key)[\"\x27]?\s*[:=]\s*[\"\x27]?([a-f0-9]{24}|[A-Za-z0-9\-]{24,40})
+  desc: Credencial de KuCoin.
+  conf: media
+- id: fin-okx-key
+  sev: critical
+  kind: cloud
+  kw:
+  - okx
+  rx: (?i)okx[_\-]?(?:api[_\-]?)?(?:secret|key)[\"\x27]?\s*[:=]\s*[\"\x27]?([A-Za-z0-9_\-]{20,80})
+  desc: Credencial de OKX.
+  conf: media
+- id: fin-bybit-key
+  sev: critical
+  kind: cloud
+  kw:
+  - bybit
+  rx: (?i)bybit[_\-]?(?:api[_\-]?)?(?:secret|key)[\"\x27]?\s*[:=]\s*[\"\x27]?([A-Za-z0-9_\-]{20,80})
+  desc: Credencial de Bybit.
+  conf: media
+- id: fin-wallet-quicknode
+  sev: high
+  kind: cloud
+  kw:
+  - quiknode
+  rx: (https://[a-z0-9\-]{4,40}\.quiknode\.pro/[a-f0-9]{32})
+  desc: 'Endpoint de QuickNode con token: RPC de nodo blockchain de pago.'
+  conf: alta
+- id: fin-wallet-helius
+  sev: medium
+  kind: cloud
+  kw:
+  - helius
+  rx: (?i)helius[_\-]?(?:api[_\-]?)?key[\"\x27]?\s*[:=]\s*[\"\x27]?([a-f0-9\-]{36})
+  desc: API key de Helius (RPC de Solana).
+  conf: media
+- id: fin-wallet-walletconnect
+  sev: medium
+  kind: cloud
+  kw:
+  - walletconnect
+  rx: (?i)walletconnect[_\-]?(?:project[_\-]?)?id[\"\x27]?\s*[:=]\s*[\"\x27]?([a-f0-9]{32})
+  desc: Project id de WalletConnect (permite abrir sesiones en nombre del proyecto).
+  conf: media
+- id: fin-wallet-tatum
+  sev: high
+  kind: cloud
+  kw:
+  - tatum
+  rx: (?i)tatum[_\-]?(?:api[_\-]?)?key[\"\x27]?\s*[:=]\s*[\"\x27]?([A-Za-z0-9_\-]{20,80})
+  desc: API key de Tatum (infraestructura blockchain).
+  conf: media
+- id: fin-kyc-sumsub
+  sev: critical
+  kind: cloud
+  kw:
+  - sumsub
+  rx: \b((?:sbx|prd):[A-Za-z0-9]{20,60})\b
+  desc: 'App token de Sumsub: consulta expedientes KYC de personas reales.'
+  conf: alta
+- id: fin-kyc-onfido
+  sev: critical
+  kind: cloud
+  kw:
+  - onfido
+  rx: (?i)onfido[_\-]?(?:api[_\-]?)?(?:token|key)[\"\x27]?\s*[:=]\s*[\"\x27]?([A-Za-z0-9_\-.]{20,80})
+  desc: 'API token de Onfido: verifica documentos de identidad.'
+  conf: media
+- id: fin-kyc-jumio
+  sev: critical
+  kind: cloud
+  kw:
+  - jumio
+  rx: (?i)jumio[_\-]?(?:api[_\-]?)?(?:token|key|secret)[\"\x27]?\s*[:=]\s*[\"\x27]?([A-Za-z0-9_\-]{20,80})
+  desc: 'Credencial de Jumio: verificacion de identidad.'
+  conf: media
+- id: fin-kyc-veriff
+  sev: critical
+  kind: cloud
+  kw:
+  - veriff
+  rx: (?i)veriff[_\-]?(?:api[_\-]?)?(?:key|secret)[\"\x27]?\s*[:=]\s*[\"\x27]?([A-Za-z0-9_\-]{20,80})
+  desc: 'Credencial de Veriff: verificacion de identidad.'
+  conf: media
+- id: fin-kyc-truora
+  sev: critical
+  kind: cloud
+  kw:
+  - truora
+  rx: (?i)truora[_\-]?(?:api[_\-]?)?key[\"\x27]?\s*[:=]\s*[\"\x27]?([A-Za-z0-9_\-]{20,80})
+  desc: API key de Truora (KYC y antecedentes en LatAm).
+  conf: media
+- id: fin-kyc-metamap
+  sev: critical
+  kind: cloud
+  kw:
+  - metamap
+  rx: (?i)metamap[_\-]?(?:client[_\-]?)?secret[\"\x27]?\s*[:=]\s*[\"\x27]?([A-Za-z0-9_\-]{20,80})
+  desc: 'Client secret de MetaMap: verificacion de identidad.'
+  conf: media
+- id: fin-kyc-persona
+  sev: critical
+  kind: cloud
+  kw:
+  - persona_
+  rx: \b(persona_(?:sandbox|production)_[A-Za-z0-9_]{20,60})\b
+  desc: 'API key de Persona: verificacion de identidad.'
+  conf: alta
+- id: fin-kyc-elliptic
+  sev: critical
+  kind: cloud
+  kw:
+  - elliptic
+  rx: (?i)elliptic[_\-]?(?:api[_\-]?)?(?:key|secret)[\"\x27]?\s*[:=]\s*[\"\x27]?([A-Za-z0-9_\-]{20,80})
+  desc: Credencial de Elliptic (analisis de riesgo cripto).
+  conf: media
+- id: fin-kyc-trm
+  sev: critical
+  kind: cloud
+  kw:
+  - trmlabs
+  - trm_labs
+  rx: (?i)trm[_\-]?labs[_\-]?(?:api[_\-]?)?(?:key|secret)[\"\x27]?\s*[:=]\s*[\"\x27]?([A-Za-z0-9_\-]{20,80})
+  desc: Credencial de TRM Labs (cumplimiento cripto).
+  conf: media
+- id: fin-alpaca-secret
+  sev: critical
+  kind: cloud
+  kw:
+  - alpaca
+  rx: (?i)alpaca[_\-]?(?:api[_\-]?)?(?:secret|key)[\"\x27]?\s*[:=]\s*[\"\x27]?([A-Za-z0-9/+=]{30,60})
+  desc: 'Credencial de Alpaca: opera en bolsa con dinero real.'
+  conf: media
+- id: fin-polygon-key
+  sev: high
+  kind: cloud
+  kw:
+  - polygon
+  rx: (?i)polygon(?:\.io)?[_\-]?(?:api[_\-]?)?key[\"\x27]?\s*[:=]\s*[\"\x27]?([A-Za-z0-9_\-]{20,40})
+  desc: API key de Polygon.io (datos de mercado).
+  conf: media
+- id: fin-alphavantage-key
+  sev: medium
+  kind: cloud
+  kw:
+  - alphavantage
+  rx: (?i)alpha[_\-]?vantage[_\-]?(?:api[_\-]?)?key[\"\x27]?\s*[:=]\s*[\"\x27]?([A-Z0-9]{16})
+  desc: API key de Alpha Vantage.
+  conf: media
+- id: fin-finnhub-key
+  sev: medium
+  kind: cloud
+  kw:
+  - finnhub
+  rx: (?i)finnhub[_\-]?(?:api[_\-]?)?(?:key|token)[\"\x27]?\s*[:=]\s*[\"\x27]?([A-Za-z0-9]{20,40})
+  desc: API key de Finnhub.
+  conf: media
+- id: fin-twelvedata-key
+  sev: medium
+  kind: cloud
+  kw:
+  - twelvedata
+  rx: (?i)twelve[_\-]?data[_\-]?(?:api[_\-]?)?key[\"\x27]?\s*[:=]\s*[\"\x27]?([A-Za-z0-9]{20,40})
+  desc: API key de Twelve Data.
+  conf: media
+- id: fin-oanda-token
+  sev: critical
+  kind: cloud
+  kw:
+  - oanda
+  rx: (?i)oanda[_\-]?(?:api[_\-]?)?(?:token|key)[\"\x27]?\s*[:=]\s*[\"\x27]?([A-Za-z0-9\-_]{30,60})
+  desc: 'Token de OANDA: opera en forex con dinero real.'
+  conf: media
+- id: fin-metatrader
+  sev: critical
+  kind: cloud
+  kw:
+  - mt4
+  - mt5
+  rx: (?i)(?:mt4|mt5|metatrader)[_\-]?(?:login|account)[\"\x27]?\s*[:=]\s*[\"\x27]?(\d{6,12})[\"\x27]?\s*[,;]\s*[\"\x27]?(?:password|pass)[\"\x27]?\s*[:=]\s*[\"\x27]?([^\s\"\x27,]{4,40})
+  desc: Credenciales de MetaTrader (cuenta de trading).
+  conf: media
+- id: fin-coinmarketcap-key
+  sev: high
+  kind: cloud
+  kw:
+  - coinmarketcap
+  rx: (?i)coinmarketcap[_\-]?(?:api[_\-]?)?key[\"\x27]?\s*[:=]\s*[\"\x27]?([a-f0-9]{32})
+  desc: API key de CoinMarketCap Pro.
+  conf: media
+- id: fin-coingecko-key
+  sev: high
+  kind: cloud
+  kw:
+  - cg-
+  rx: \b(CG-[A-Za-z0-9]{20,30})\b
+  desc: API key de CoinGecko Pro.
+  conf: alta
+- id: fin-blockchair-key
+  sev: medium
+  kind: cloud
+  kw:
+  - blockchair
+  rx: (?i)blockchair[_\-]?(?:api[_\-]?)?key[\"\x27]?\s*[:=]\s*[\"\x27]?([A-Za-z0-9_]{20,40})
+  desc: API key de Blockchair.
+  conf: media
+- id: fin-blockcypher-token
+  sev: medium
+  kind: cloud
+  kw:
+  - blockcypher
+  rx: (?i)blockcypher[_\-]?(?:api[_\-]?)?token[\"\x27]?\s*[:=]\s*[\"\x27]?([a-f0-9]{32})
+  desc: Token de BlockCypher.
+  conf: media
+- id: fin-nansen-key
+  sev: high
+  kind: cloud
+  kw:
+  - nansen
+  rx: (?i)nansen[_\-]?(?:api[_\-]?)?key[\"\x27]?\s*[:=]\s*[\"\x27]?([A-Za-z0-9_\-]{30,60})
+  desc: API key de Nansen (inteligencia on-chain).
+  conf: media
+- id: fin-dune-key
+  sev: medium
+  kind: cloud
+  kw:
+  - dune
+  rx: (?i)dune[_\-]?(?:api[_\-]?)?key[\"\x27]?\s*[:=]\s*[\"\x27]?([A-Za-z0-9]{20,40})
+  desc: API key de Dune Analytics.
+  conf: media
+- id: fin-blockfrost-key
+  sev: high
+  kind: cloud
+  kw:
+  - blockfrost
+  rx: \b(blockfrost[A-Za-z0-9]{20,50})\b
+  desc: Project id de Blockfrost (Cardano).
+  conf: alta
+- id: fin-chainalysis-key
+  sev: high
+  kind: cloud
+  kw:
+  - chainalysis
+  rx: (?i)chainalysis[_\-]?(?:api[_\-]?)?key[\"\x27]?\s*[:=]\s*[\"\x27]?([A-Za-z0-9_\-]{20,60})
+  desc: API key de Chainalysis (cumplimiento y tracing).
+  conf: media
+- id: fin-auth0-secret
+  sev: critical
+  kind: cloud
+  kw:
+  - auth0
+  rx: (?i)auth0[_\-]?(?:client[_\-]?)?secret[\"\x27]?\s*[:=]\s*[\"\x27]?([A-Za-z0-9_\-]{30,80})
+  desc: 'Client secret de Auth0: emite tokens en nombre de la aplicacion.'
+  conf: media
+- id: fin-okta-token
+  sev: critical
+  kind: cloud
+  kw:
+  - okta
+  rx: \b(00[A-Za-z0-9_\-]{40})\b
+  desc: API token de Okta (administracion de identidades).
+  conf: alta
+- id: fin-clerk-secret
+  sev: critical
+  kind: cloud
+  kw:
+  - clerk
+  rx: (?i)clerk[\s\S]{0,60}?(sk_live_[A-Za-z0-9]{24,60})
+  desc: Secret de Clerk (autenticacion de la app).
+  conf: media
+- id: fin-keycloak-admin
+  sev: critical
+  kind: cloud
+  kw:
+  - keycloak
+  rx: (?i)keycloak[_\-]?(?:admin[_\-]?)?(?:password|secret)[\"\x27]?\s*[:=]\s*[\"\x27]?([^\s\"\x27,]{8,60})
+  desc: 'Credencial de administrador de Keycloak: control total del reino.'
+  conf: media

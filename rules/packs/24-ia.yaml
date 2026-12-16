@@ -1,0 +1,1375 @@
+- id: ia-openai-project
+  sev: critical
+  kind: cloud
+  kw:
+  - sk-proj
+  rx: \b(sk-proj-[A-Za-z0-9_\-]{40,200})
+  desc: 'Clave de proyecto de OpenAI: consume la cuenta y permite listar modelos.'
+  conf: alta
+- id: ia-openai-svcacct
+  sev: critical
+  kind: cloud
+  kw:
+  - sk-svcacct
+  rx: \b(sk-svcacct-[A-Za-z0-9_\-]{40,200})
+  desc: Clave de cuenta de servicio de OpenAI (acceso a la organizacion).
+  conf: alta
+- id: ia-openai-admin
+  sev: critical
+  kind: cloud
+  kw:
+  - sk-admin
+  rx: \b(sk-admin-[A-Za-z0-9_\-]{40,200})
+  desc: 'Clave de administracion de OpenAI: gestiona usuarios, claves y facturacion.'
+  conf: alta
+- id: ia-openai-legacy
+  sev: high
+  kind: cloud
+  kw:
+  - sk-
+  rx: \b(sk-[A-Za-z0-9]{48})\b
+  desc: Clave clasica de OpenAI (formato de 48 caracteres).
+  conf: alta
+- id: ia-anthropic
+  sev: critical
+  kind: cloud
+  kw:
+  - sk-ant-
+  rx: \b(sk-ant-(?:api|admin)\d{2}-[A-Za-z0-9_\-]{40,200})
+  desc: 'Clave de Anthropic: consume la cuenta de Claude; la de admin gestiona la organizacion.'
+  conf: alta
+- id: ia-groq
+  sev: critical
+  kind: cloud
+  kw:
+  - gsk_
+  rx: \b(gsk_[A-Za-z0-9]{40,80})
+  desc: 'Clave de Groq Cloud: inferencia LPU facturable.'
+  conf: alta
+- id: ia-replicate
+  sev: high
+  kind: cloud
+  kw:
+  - r8_
+  rx: \b(r8_[A-Za-z0-9]{26,64})
+  desc: 'Token de Replicate: ejecuta modelos facturables en nombre del titular.'
+  conf: alta
+- id: ia-huggingface
+  sev: high
+  kind: cloud
+  kw:
+  - hf_
+  rx: (?:^|[^A-Za-z0-9_-])(hf_[A-Za-z0-9]{34,40})
+  desc: 'Token de HuggingFace: descarga modelos privados y escribe en repos de la cuenta.'
+  conf: alta
+- id: ia-perplexity
+  sev: critical
+  kind: cloud
+  kw:
+  - pplx-
+  rx: \b(pplx-[A-Za-z0-9]{40,64})
+  desc: 'Clave de Perplexity API: busqueda + generacion facturable.'
+  conf: alta
+- id: ia-xai
+  sev: critical
+  kind: cloud
+  kw:
+  - xai-
+  rx: \b(xai-[A-Za-z0-9]{40,80})
+  desc: 'Clave de xAI (Grok): consumo facturable de la cuenta.'
+  conf: alta
+- id: ia-cerebras
+  sev: high
+  kind: cloud
+  kw:
+  - csk-
+  rx: \b(csk-[A-Za-z0-9]{40,80})
+  desc: Clave de Cerebras Inference.
+  conf: alta
+- id: ia-voyage
+  sev: high
+  kind: cloud
+  kw:
+  - pa-
+  rx: \b(pa-[A-Za-z0-9_\-]{40,80})
+  desc: Clave de Voyage AI (embeddings).
+  conf: alta
+  unless: \.webp|\.png|\.jpe?g|\.gif
+- id: ia-jina
+  sev: high
+  kind: cloud
+  kw:
+  - jina_
+  rx: \b(jina_[A-Za-z0-9]{36,64})
+  desc: Clave de Jina AI (embeddings y reader).
+  conf: alta
+- id: ia-pinecone
+  sev: high
+  kind: cloud
+  kw:
+  - pcsk_
+  rx: \b(pcsk_[A-Za-z0-9_]{40,80})
+  desc: 'Clave de Pinecone: lee y borra indices vectoriales del titular.'
+  conf: alta
+- id: ia-openrouter
+  sev: critical
+  kind: cloud
+  kw:
+  - sk-or-v1-
+  rx: \b(sk-or-v1-[a-f0-9]{64})
+  desc: 'Clave de OpenRouter: pasa por cientos de modelos con la factura del titular.'
+  conf: alta
+- id: ia-langsmith
+  sev: high
+  kind: cloud
+  kw:
+  - lsv2_
+  rx: \b(lsv2_(?:pt|sk)_[a-f0-9]{32}_[a-f0-9]{10,20})
+  desc: 'Token de LangSmith (LangChain): lee trazas con prompts y datos de usuario.'
+  conf: alta
+- id: ia-langfuse
+  sev: high
+  kind: cloud
+  kw:
+  - sk-lf-
+  rx: \b((?:sk|pk)-lf-[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12})
+  desc: 'Clave de Langfuse: acceso a trazas y prompts de produccion.'
+  conf: alta
+- id: ia-helicone
+  sev: medium
+  kind: cloud
+  kw:
+  - sk-helicone-
+  rx: \b(sk-helicone-[A-Za-z0-9\-]{32,80})
+  desc: 'Clave de Helicone (proxy de LLM): ve todas las peticiones del titular.'
+  conf: alta
+- id: ia-nvidia-nim
+  sev: high
+  kind: cloud
+  kw:
+  - nvapi-
+  rx: \b(nvapi-[A-Za-z0-9_\-]{40,80})
+  desc: Clave de NVIDIA NIM / build.nvidia.com.
+  conf: alta
+- id: ia-fal
+  sev: critical
+  kind: cloud
+  kw:
+  - fal_key
+  rx: \b([a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}:([a-f0-9]{32}))
+  desc: 'Par key_id:key_secret de fal.ai: ejecuta modelos de imagen y video facturables.'
+  conf: alta
+- id: ia-anyscale
+  sev: high
+  kind: cloud
+  kw:
+  - esecret_
+  rx: \b(esecret_[A-Za-z0-9_\-]{30,80})
+  desc: Token de Anyscale Endpoints.
+  conf: alta
+- id: ia-vertex-express
+  sev: high
+  kind: cloud
+  kw:
+  - aq.
+  rx: \b(AQ\.[A-Za-z0-9_\-]{40,120})
+  desc: 'Clave express de Vertex AI (Gemini): factura al proyecto del titular.'
+  conf: alta
+- id: ia-baidu-qianfan
+  sev: high
+  kind: cloud
+  kw:
+  - bce-v3
+  rx: \b(bce-v3/ALTAK-[A-Za-z0-9]{8,32}/[a-f0-9]{40})
+  desc: Credencial de Baidu Qianfan / ERNIE.
+  conf: alta
+- id: ia-tencent-cloud
+  sev: high
+  kind: cloud
+  kw:
+  - akid
+  rx: \b(AKID[A-Za-z0-9]{32})\b
+  desc: 'SecretId de Tencent Cloud: con la SecretKey accede a Hunyuan y al resto de la cuenta.'
+  conf: alta
+- id: ia-scaleway
+  sev: medium
+  kind: cloud
+  kw:
+  - scw
+  rx: \b(SCW[A-Z0-9]{16})\b
+  desc: Token de Scaleway (Generative APIs).
+  conf: alta
+- id: ia-elevenlabs
+  sev: high
+  kind: cloud
+  kw:
+  - elevenlabs
+  rx: \b(sk_[a-f0-9]{48})\b
+  desc: 'Clave de ElevenLabs: sintesis de voz facturable y clonado de voces.'
+  conf: alta
+- id: ia-freepik
+  sev: medium
+  kind: cloud
+  kw:
+  - fpsx
+  rx: \b(FPSX[A-Za-z0-9]{30,60})
+  desc: Clave de Freepik (imagen generativa).
+  conf: alta
+- id: ia-clarifai
+  sev: medium
+  kind: cloud
+  kw:
+  - pat_
+  rx: \b(pat_[A-Za-z0-9_\-]{30,80})
+  desc: Token personal de Clarifai.
+  conf: alta
+- id: ia-fireworks
+  sev: high
+  kind: cloud
+  kw:
+  - fw_
+  rx: \b(fw_[A-Za-z0-9]{20,80})
+  desc: Clave de Fireworks AI.
+  conf: alta
+- id: ia-promptlayer
+  sev: medium
+  kind: cloud
+  kw:
+  - pl_
+  rx: \b(pl_[A-Za-z0-9]{32,64})
+  desc: 'Clave de PromptLayer: ve prompts y respuestas registradas.'
+  conf: alta
+- id: ia-portkey
+  sev: high
+  kind: cloud
+  kw:
+  - pk-
+  rx: \b(pk-[A-Za-z0-9]{40,80})
+  desc: 'Clave de Portkey (gateway de LLM): intermedia todas las llamadas.'
+  conf: alta
+- id: ia-deepseek
+  sev: critical
+  kind: cloud
+  kw:
+  - deepseek
+  rx: (?i)(?:deepseek)[_\-]?(?:api[_\-]?|access[_\-]?|secret[_\-]?)?api_key[\"'\x60]?\s*[:=]\s*[\"'\x60]?([A-Za-z0-9_\-]{32,120})
+  desc: 'Clave de DeepSeek: inferencia facturable.'
+  conf: media
+- id: ia-moonshot
+  sev: critical
+  kind: cloud
+  kw:
+  - moonshot
+  rx: (?i)(?:moonshot)[_\-]?(?:api[_\-]?|access[_\-]?|secret[_\-]?)?api_key[\"'\x60]?\s*[:=]\s*[\"'\x60]?([A-Za-z0-9_\-]{32,120})
+  desc: Clave de Moonshot / Kimi.
+  conf: media
+- id: ia-kimi
+  sev: high
+  kind: cloud
+  kw:
+  - kimi
+  rx: (?i)(?:kimi)[_\-]?(?:api[_\-]?|access[_\-]?|secret[_\-]?)?api_key[\"'\x60]?\s*[:=]\s*[\"'\x60]?([A-Za-z0-9_\-]{32,120})
+  desc: Clave de Kimi (Moonshot Open Platform).
+  conf: media
+- id: ia-zhipu
+  sev: high
+  kind: cloud
+  kw:
+  - zhipu
+  rx: (?i)(?:zhipu)[_\-]?(?:api[_\-]?|access[_\-]?|secret[_\-]?)?api_key[\"'\x60]?\s*[:=]\s*[\"'\x60]?([a-f0-9]{32}\.[A-Za-z0-9]{16})
+  desc: Clave de Zhipu GLM.
+  conf: media
+- id: ia-dashscope
+  sev: critical
+  kind: cloud
+  kw:
+  - dashscope
+  rx: (?i)(?:dashscope)[_\-]?(?:api[_\-]?|access[_\-]?|secret[_\-]?)?api_key[\"'\x60]?\s*[:=]\s*[\"'\x60]?([A-Za-z0-9_\-]{32,120})
+  desc: Clave de Alibaba DashScope (Qwen).
+  conf: media
+- id: ia-qwen
+  sev: high
+  kind: cloud
+  kw:
+  - qwen
+  rx: (?i)(?:qwen)[_\-]?(?:api[_\-]?|access[_\-]?|secret[_\-]?)?api_key[\"'\x60]?\s*[:=]\s*[\"'\x60]?([A-Za-z0-9_\-]{32,120})
+  desc: Clave de Qwen / Model Studio.
+  conf: media
+- id: ia-baichuan
+  sev: high
+  kind: cloud
+  kw:
+  - baichuan
+  rx: (?i)(?:baichuan)[_\-]?(?:api[_\-]?|access[_\-]?|secret[_\-]?)?api_key[\"'\x60]?\s*[:=]\s*[\"'\x60]?([A-Za-z0-9_\-]{32,120})
+  desc: Clave de Baichuan.
+  conf: media
+- id: ia-stepfun
+  sev: medium
+  kind: cloud
+  kw:
+  - stepfun
+  rx: (?i)(?:stepfun)[_\-]?(?:api[_\-]?|access[_\-]?|secret[_\-]?)?api_key[\"'\x60]?\s*[:=]\s*[\"'\x60]?([A-Za-z0-9_\-]{32,120})
+  desc: Clave de StepFun.
+  conf: media
+- id: ia-yi
+  sev: medium
+  kind: cloud
+  kw:
+  - yi
+  rx: (?i)(?:yi)[_\-]?(?:api[_\-]?|access[_\-]?|secret[_\-]?)?api_key[\"'\x60]?\s*[:=]\s*[\"'\x60]?([A-Za-z0-9_\-]{32,120})
+  desc: Clave de 01.AI (Yi).
+  conf: media
+- id: ia-lingyiwanwu
+  sev: medium
+  kind: cloud
+  kw:
+  - lingyiwanwu
+  rx: (?i)(?:lingyiwanwu)[_\-]?(?:api[_\-]?|access[_\-]?|secret[_\-]?)?api_key[\"'\x60]?\s*[:=]\s*[\"'\x60]?([A-Za-z0-9_\-]{32,120})
+  desc: Clave de Lingyi Wanwu (Yi).
+  conf: media
+- id: ia-sensetime
+  sev: medium
+  kind: cloud
+  kw:
+  - sensetime
+  rx: (?i)(?:sensetime)[_\-]?(?:api[_\-]?|access[_\-]?|secret[_\-]?)?api_key[\"'\x60]?\s*[:=]\s*[\"'\x60]?([A-Za-z0-9_\-]{32,120})
+  desc: Clave de SenseTime.
+  conf: media
+- id: ia-iflytek
+  sev: medium
+  kind: cloud
+  kw:
+  - iflytek
+  rx: (?i)(?:iflytek)[_\-]?(?:api[_\-]?|access[_\-]?|secret[_\-]?)?api_secret[\"'\x60]?\s*[:=]\s*[\"'\x60]?([A-Za-z0-9_\-]{32,120})
+  desc: Secreto de iFlytek Spark.
+  conf: media
+- id: ia-volcengine
+  sev: high
+  kind: cloud
+  kw:
+  - volcengine
+  rx: (?i)(?:volcengine)[_\-]?(?:api[_\-]?|access[_\-]?|secret[_\-]?)?api_key[\"'\x60]?\s*[:=]\s*[\"'\x60]?([A-Za-z0-9_\-]{32,120})
+  desc: Clave de Volcengine Ark (Doubao).
+  conf: media
+- id: ia-ark
+  sev: medium
+  kind: cloud
+  kw:
+  - ark
+  rx: (?i)(?:ark)[_\-]?(?:api[_\-]?|access[_\-]?|secret[_\-]?)?api_key[\"'\x60]?\s*[:=]\s*[\"'\x60]?([A-Za-z0-9_\-]{32,120})
+  desc: Clave de Volcengine Ark.
+  conf: media
+- id: ia-huawei
+  sev: medium
+  kind: cloud
+  kw:
+  - huawei
+  rx: (?i)(?:huawei)[_\-]?(?:api[_\-]?|access[_\-]?|secret[_\-]?)?api_key[\"'\x60]?\s*[:=]\s*[\"'\x60]?([A-Za-z0-9_\-]{32,120})
+  desc: Clave de Huawei ModelArts.
+  conf: media
+- id: ia-modelarts
+  sev: medium
+  kind: cloud
+  kw:
+  - modelarts
+  rx: (?i)(?:modelarts)[_\-]?(?:api[_\-]?|access[_\-]?|secret[_\-]?)?api_key[\"'\x60]?\s*[:=]\s*[\"'\x60]?([A-Za-z0-9_\-]{32,120})
+  desc: Clave de Huawei ModelArts.
+  conf: media
+- id: ia-together
+  sev: critical
+  kind: cloud
+  kw:
+  - together
+  rx: (?i)(?:together)[_\-]?(?:api[_\-]?|access[_\-]?|secret[_\-]?)?api_key[\"'\x60]?\s*[:=]\s*[\"'\x60]?([a-f0-9]{64})
+  desc: Clave de Together AI (64 hex).
+  conf: media
+- id: ia-deepinfra
+  sev: high
+  kind: cloud
+  kw:
+  - deepinfra
+  rx: (?i)(?:deepinfra)[_\-]?(?:api[_\-]?|access[_\-]?|secret[_\-]?)?api_key[\"'\x60]?\s*[:=]\s*[\"'\x60]?([A-Za-z0-9_\-]{32,120})
+  desc: Clave de DeepInfra.
+  conf: media
+- id: ia-mistral
+  sev: critical
+  kind: cloud
+  kw:
+  - mistral
+  rx: (?i)(?:mistral)[_\-]?(?:api[_\-]?|access[_\-]?|secret[_\-]?)?api_key[\"'\x60]?\s*[:=]\s*[\"'\x60]?([A-Za-z0-9_\-]{32,120})
+  desc: Clave de Mistral AI.
+  conf: media
+- id: ia-cohere
+  sev: high
+  kind: cloud
+  kw:
+  - cohere
+  rx: (?i)(?:cohere)[_\-]?(?:api[_\-]?|access[_\-]?|secret[_\-]?)?api_key[\"'\x60]?\s*[:=]\s*[\"'\x60]?([A-Za-z0-9]{40})
+  desc: Clave de Cohere (40 alfanumericos).
+  conf: media
+- id: ia-ai21
+  sev: high
+  kind: cloud
+  kw:
+  - ai21
+  rx: (?i)(?:ai21)[_\-]?(?:api[_\-]?|access[_\-]?|secret[_\-]?)?api_key[\"'\x60]?\s*[:=]\s*[\"'\x60]?([A-Za-z0-9_\-]{32,120})
+  desc: Clave de AI21 Labs.
+  conf: media
+- id: ia-upstage
+  sev: medium
+  kind: cloud
+  kw:
+  - upstage
+  rx: (?i)(?:upstage)[_\-]?(?:api[_\-]?|access[_\-]?|secret[_\-]?)?api_key[\"'\x60]?\s*[:=]\s*[\"'\x60]?([A-Za-z0-9_\-]{32,120})
+  desc: Clave de Upstage (Solar).
+  conf: media
+- id: ia-writer
+  sev: medium
+  kind: cloud
+  kw:
+  - writer
+  rx: (?i)(?:writer)[_\-]?(?:api[_\-]?|access[_\-]?|secret[_\-]?)?api_key[\"'\x60]?\s*[:=]\s*[\"'\x60]?([A-Za-z0-9_\-]{32,120})
+  desc: Clave de Writer (Palmyra).
+  conf: media
+- id: ia-alephalpha
+  sev: medium
+  kind: cloud
+  kw:
+  - alephalpha
+  rx: (?i)(?:alephalpha)[_\-]?(?:api[_\-]?|access[_\-]?|secret[_\-]?)?api_key[\"'\x60]?\s*[:=]\s*[\"'\x60]?([A-Za-z0-9_\-]{32,120})
+  desc: Clave de Aleph Alpha.
+  conf: media
+- id: ia-sambanova
+  sev: high
+  kind: cloud
+  kw:
+  - sambanova
+  rx: (?i)(?:sambanova)[_\-]?(?:api[_\-]?|access[_\-]?|secret[_\-]?)?api_key[\"'\x60]?\s*[:=]\s*[\"'\x60]?([A-Za-z0-9_\-]{32,120})
+  desc: Clave de SambaNova Cloud.
+  conf: media
+- id: ia-octoai
+  sev: medium
+  kind: cloud
+  kw:
+  - octoai
+  rx: (?i)(?:octoai)[_\-]?(?:api[_\-]?|access[_\-]?|secret[_\-]?)?api_key[\"'\x60]?\s*[:=]\s*[\"'\x60]?([A-Za-z0-9_\-]{32,120})
+  desc: Clave de OctoAI.
+  conf: media
+- id: ia-novita
+  sev: medium
+  kind: cloud
+  kw:
+  - novita
+  rx: (?i)(?:novita)[_\-]?(?:api[_\-]?|access[_\-]?|secret[_\-]?)?api_key[\"'\x60]?\s*[:=]\s*[\"'\x60]?([A-Za-z0-9_\-]{32,120})
+  desc: Clave de Novita AI.
+  conf: media
+- id: ia-hyperbolic
+  sev: medium
+  kind: cloud
+  kw:
+  - hyperbolic
+  rx: (?i)(?:hyperbolic)[_\-]?(?:api[_\-]?|access[_\-]?|secret[_\-]?)?api_key[\"'\x60]?\s*[:=]\s*[\"'\x60]?([A-Za-z0-9_\-]{32,120})
+  desc: Clave de Hyperbolic.
+  conf: media
+- id: ia-nebius
+  sev: medium
+  kind: cloud
+  kw:
+  - nebius
+  rx: (?i)(?:nebius)[_\-]?(?:api[_\-]?|access[_\-]?|secret[_\-]?)?api_key[\"'\x60]?\s*[:=]\s*[\"'\x60]?([A-Za-z0-9_\-]{32,120})
+  desc: Clave de Nebius AI Studio.
+  conf: media
+- id: ia-baseten
+  sev: high
+  kind: cloud
+  kw:
+  - baseten
+  rx: (?i)(?:baseten)[_\-]?(?:api[_\-]?|access[_\-]?|secret[_\-]?)?api_key[\"'\x60]?\s*[:=]\s*[\"'\x60]?([A-Za-z0-9_\-]{32,120})
+  desc: 'Clave de Baseten: ejecuta modelos desplegados.'
+  conf: media
+- id: ia-runpod
+  sev: high
+  kind: cloud
+  kw:
+  - runpod
+  rx: (?i)(?:runpod)[_\-]?(?:api[_\-]?|access[_\-]?|secret[_\-]?)?api_key[\"'\x60]?\s*[:=]\s*[\"'\x60]?([A-Za-z0-9_\-]{32,120})
+  desc: 'Clave de RunPod: alquila GPU a la cuenta.'
+  conf: media
+- id: ia-lambdalabs
+  sev: high
+  kind: cloud
+  kw:
+  - lambdalabs
+  rx: (?i)(?:lambdalabs)[_\-]?(?:api[_\-]?|access[_\-]?|secret[_\-]?)?api_key[\"'\x60]?\s*[:=]\s*[\"'\x60]?([A-Za-z0-9_\-]{32,120})
+  desc: Clave de Lambda Labs (GPU cloud).
+  conf: media
+- id: ia-lambda
+  sev: medium
+  kind: cloud
+  kw:
+  - lambda
+  rx: (?i)(?:lambda)[_\-]?(?:api[_\-]?|access[_\-]?|secret[_\-]?)?api_key[\"'\x60]?\s*[:=]\s*[\"'\x60]?([A-Za-z0-9_\-]{32,120})
+  desc: Clave de Lambda (GPU cloud).
+  conf: media
+- id: ia-vastai
+  sev: medium
+  kind: cloud
+  kw:
+  - vastai
+  rx: (?i)(?:vastai)[_\-]?(?:api[_\-]?|access[_\-]?|secret[_\-]?)?api_key[\"'\x60]?\s*[:=]\s*[\"'\x60]?([A-Za-z0-9_\-]{32,120})
+  desc: Clave de Vast.ai.
+  conf: media
+- id: ia-vast
+  sev: medium
+  kind: cloud
+  kw:
+  - vast
+  rx: (?i)(?:vast)[_\-]?(?:api[_\-]?|access[_\-]?|secret[_\-]?)?api_key[\"'\x60]?\s*[:=]\s*[\"'\x60]?([A-Za-z0-9_\-]{32,120})
+  desc: Clave de Vast.ai.
+  conf: media
+- id: ia-modal
+  sev: high
+  kind: cloud
+  kw:
+  - modal
+  rx: (?i)(?:modal)[_\-]?(?:api[_\-]?|access[_\-]?|secret[_\-]?)?token_id[\"'\x60]?\s*[:=]\s*[\"'\x60]?(ak-[A-Za-z0-9]{20,40})
+  desc: Token de Modal (id).
+  conf: media
+- id: ia-predibase
+  sev: medium
+  kind: cloud
+  kw:
+  - predibase
+  rx: (?i)(?:predibase)[_\-]?(?:api[_\-]?|access[_\-]?|secret[_\-]?)?api_key[\"'\x60]?\s*[:=]\s*[\"'\x60]?([A-Za-z0-9_\-]{32,120})
+  desc: Clave de Predibase.
+  conf: media
+- id: ia-lepton
+  sev: medium
+  kind: cloud
+  kw:
+  - lepton
+  rx: (?i)(?:lepton)[_\-]?(?:api[_\-]?|access[_\-]?|secret[_\-]?)?api_key[\"'\x60]?\s*[:=]\s*[\"'\x60]?([A-Za-z0-9_\-]{32,120})
+  desc: Clave de Lepton AI.
+  conf: media
+- id: ia-featherless
+  sev: low
+  kind: cloud
+  kw:
+  - featherless
+  rx: (?i)(?:featherless)[_\-]?(?:api[_\-]?|access[_\-]?|secret[_\-]?)?api_key[\"'\x60]?\s*[:=]\s*[\"'\x60]?([A-Za-z0-9_\-]{32,120})
+  desc: Clave de Featherless AI.
+  conf: media
+- id: ia-openpipe
+  sev: low
+  kind: cloud
+  kw:
+  - openpipe
+  rx: (?i)(?:openpipe)[_\-]?(?:api[_\-]?|access[_\-]?|secret[_\-]?)?api_key[\"'\x60]?\s*[:=]\s*[\"'\x60]?([A-Za-z0-9_\-]{32,120})
+  desc: Clave de OpenPipe.
+  conf: media
+- id: ia-stability
+  sev: high
+  kind: cloud
+  kw:
+  - stability
+  rx: (?i)(?:stability)[_\-]?(?:api[_\-]?|access[_\-]?|secret[_\-]?)?api_key[\"'\x60]?\s*[:=]\s*[\"'\x60]?(sk-[A-Za-z0-9]{32,64})
+  desc: Clave de Stability AI.
+  conf: media
+- id: ia-clipdrop
+  sev: low
+  kind: cloud
+  kw:
+  - clipdrop
+  rx: (?i)(?:clipdrop)[_\-]?(?:api[_\-]?|access[_\-]?|secret[_\-]?)?api_key[\"'\x60]?\s*[:=]\s*[\"'\x60]?([A-Za-z0-9_\-]{32,120})
+  desc: Clave de Clipdrop.
+  conf: media
+- id: ia-deepai
+  sev: low
+  kind: cloud
+  kw:
+  - deepai
+  rx: (?i)(?:deepai)[_\-]?(?:api[_\-]?|access[_\-]?|secret[_\-]?)?api_key[\"'\x60]?\s*[:=]\s*[\"'\x60]?([a-f0-9\-]{32,40})
+  desc: Clave de DeepAI.
+  conf: media
+- id: ia-hotpot
+  sev: low
+  kind: cloud
+  kw:
+  - hotpot
+  rx: (?i)(?:hotpot)[_\-]?(?:api[_\-]?|access[_\-]?|secret[_\-]?)?api_key[\"'\x60]?\s*[:=]\s*[\"'\x60]?([A-Za-z0-9_\-]{32,120})
+  desc: Clave de Hotpot.ai.
+  conf: media
+- id: ia-leonardo
+  sev: medium
+  kind: cloud
+  kw:
+  - leonardo
+  rx: (?i)(?:leonardo)[_\-]?(?:api[_\-]?|access[_\-]?|secret[_\-]?)?api_key[\"'\x60]?\s*[:=]\s*[\"'\x60]?([A-Za-z0-9_\-]{32,120})
+  desc: Clave de Leonardo.ai.
+  conf: media
+- id: ia-playground
+  sev: medium
+  kind: cloud
+  kw:
+  - playground
+  rx: (?i)(?:playground)[_\-]?(?:api[_\-]?|access[_\-]?|secret[_\-]?)?api_key[\"'\x60]?\s*[:=]\s*[\"'\x60]?([A-Za-z0-9_\-]{32,120})
+  desc: Clave de Playground AI.
+  conf: media
+- id: ia-ideogram
+  sev: medium
+  kind: cloud
+  kw:
+  - ideogram
+  rx: (?i)(?:ideogram)[_\-]?(?:api[_\-]?|access[_\-]?|secret[_\-]?)?api_key[\"'\x60]?\s*[:=]\s*[\"'\x60]?([A-Za-z0-9_\-]{32,120})
+  desc: Clave de Ideogram.
+  conf: media
+- id: ia-recraft
+  sev: medium
+  kind: cloud
+  kw:
+  - recraft
+  rx: (?i)(?:recraft)[_\-]?(?:api[_\-]?|access[_\-]?|secret[_\-]?)?api_key[\"'\x60]?\s*[:=]\s*[\"'\x60]?([A-Za-z0-9_\-]{32,120})
+  desc: Clave de Recraft.
+  conf: media
+- id: ia-krea
+  sev: low
+  kind: cloud
+  kw:
+  - krea
+  rx: (?i)(?:krea)[_\-]?(?:api[_\-]?|access[_\-]?|secret[_\-]?)?api_key[\"'\x60]?\s*[:=]\s*[\"'\x60]?([A-Za-z0-9_\-]{32,120})
+  desc: Clave de Krea.
+  conf: media
+- id: ia-blackforestlabs
+  sev: high
+  kind: cloud
+  kw:
+  - blackforestlabs
+  rx: (?i)(?:blackforestlabs)[_\-]?(?:api[_\-]?|access[_\-]?|secret[_\-]?)?api_key[\"'\x60]?\s*[:=]\s*[\"'\x60]?([A-Za-z0-9_\-]{32,120})
+  desc: Clave de Black Forest Labs (FLUX).
+  conf: media
+- id: ia-bfl
+  sev: high
+  kind: cloud
+  kw:
+  - bfl
+  rx: (?i)(?:bfl)[_\-]?(?:api[_\-]?|access[_\-]?|secret[_\-]?)?api_key[\"'\x60]?\s*[:=]\s*[\"'\x60]?([A-Za-z0-9_\-]{32,120})
+  desc: Clave de Black Forest Labs.
+  conf: media
+- id: ia-imagineart
+  sev: low
+  kind: cloud
+  kw:
+  - imagineart
+  rx: (?i)(?:imagineart)[_\-]?(?:api[_\-]?|access[_\-]?|secret[_\-]?)?api_key[\"'\x60]?\s*[:=]\s*[\"'\x60]?([A-Za-z0-9_\-]{32,120})
+  desc: Clave de ImagineArt.
+  conf: media
+- id: ia-getimg
+  sev: low
+  kind: cloud
+  kw:
+  - getimg
+  rx: (?i)(?:getimg)[_\-]?(?:api[_\-]?|access[_\-]?|secret[_\-]?)?api_key[\"'\x60]?\s*[:=]\s*[\"'\x60]?([A-Za-z0-9_\-]{32,120})
+  desc: Clave de GetImg.
+  conf: media
+- id: ia-prodia
+  sev: low
+  kind: cloud
+  kw:
+  - prodia
+  rx: (?i)(?:prodia)[_\-]?(?:api[_\-]?|access[_\-]?|secret[_\-]?)?api_key[\"'\x60]?\s*[:=]\s*[\"'\x60]?([A-Za-z0-9_\-]{32,120})
+  desc: Clave de Prodia.
+  conf: media
+- id: ia-runway
+  sev: high
+  kind: cloud
+  kw:
+  - runway
+  rx: (?i)(?:runway)[_\-]?(?:api[_\-]?|access[_\-]?|secret[_\-]?)?api_key[\"'\x60]?\s*[:=]\s*[\"'\x60]?([A-Za-z0-9_\-]{32,120})
+  desc: Clave de Runway ML (video).
+  conf: media
+- id: ia-runwayml
+  sev: high
+  kind: cloud
+  kw:
+  - runwayml
+  rx: (?i)(?:runwayml)[_\-]?(?:api[_\-]?|access[_\-]?|secret[_\-]?)?api_secret[\"'\x60]?\s*[:=]\s*[\"'\x60]?([A-Za-z0-9_\-]{32,120})
+  desc: Secreto de Runway ML.
+  conf: media
+- id: ia-pika
+  sev: medium
+  kind: cloud
+  kw:
+  - pika
+  rx: (?i)(?:pika)[_\-]?(?:api[_\-]?|access[_\-]?|secret[_\-]?)?api_key[\"'\x60]?\s*[:=]\s*[\"'\x60]?([A-Za-z0-9_\-]{32,120})
+  desc: Clave de Pika Labs.
+  conf: media
+- id: ia-luma
+  sev: medium
+  kind: cloud
+  kw:
+  - luma
+  rx: (?i)(?:luma)[_\-]?(?:api[_\-]?|access[_\-]?|secret[_\-]?)?api_key[\"'\x60]?\s*[:=]\s*[\"'\x60]?([A-Za-z0-9_\-]{32,120})
+  desc: Clave de Luma AI (Dream Machine).
+  conf: media
+- id: ia-minimax
+  sev: medium
+  kind: cloud
+  kw:
+  - minimax
+  rx: (?i)(?:minimax)[_\-]?(?:api[_\-]?|access[_\-]?|secret[_\-]?)?api_key[\"'\x60]?\s*[:=]\s*[\"'\x60]?([A-Za-z0-9_\-]{32,120})
+  desc: Clave de MiniMax (Hailuo).
+  conf: media
+- id: ia-hailuo
+  sev: low
+  kind: cloud
+  kw:
+  - hailuo
+  rx: (?i)(?:hailuo)[_\-]?(?:api[_\-]?|access[_\-]?|secret[_\-]?)?api_key[\"'\x60]?\s*[:=]\s*[\"'\x60]?([A-Za-z0-9_\-]{32,120})
+  desc: Clave de Hailuo AI.
+  conf: media
+- id: ia-assemblyai
+  sev: high
+  kind: cloud
+  kw:
+  - assemblyai
+  rx: (?i)(?:assemblyai)[_\-]?(?:api[_\-]?|access[_\-]?|secret[_\-]?)?api_key[\"'\x60]?\s*[:=]\s*[\"'\x60]?([a-f0-9]{32})
+  desc: Clave de AssemblyAI (transcripcion).
+  conf: media
+- id: ia-deepgram
+  sev: high
+  kind: cloud
+  kw:
+  - deepgram
+  rx: (?i)(?:deepgram)[_\-]?(?:api[_\-]?|access[_\-]?|secret[_\-]?)?api_key[\"'\x60]?\s*[:=]\s*[\"'\x60]?([a-f0-9]{40})
+  desc: Clave de Deepgram.
+  conf: media
+- id: ia-gladia
+  sev: medium
+  kind: cloud
+  kw:
+  - gladia
+  rx: (?i)(?:gladia)[_\-]?(?:api[_\-]?|access[_\-]?|secret[_\-]?)?api_key[\"'\x60]?\s*[:=]\s*[\"'\x60]?([A-Za-z0-9_\-]{32,120})
+  desc: Clave de Gladia.
+  conf: media
+- id: ia-speechmatics
+  sev: medium
+  kind: cloud
+  kw:
+  - speechmatics
+  rx: (?i)(?:speechmatics)[_\-]?(?:api[_\-]?|access[_\-]?|secret[_\-]?)?api_key[\"'\x60]?\s*[:=]\s*[\"'\x60]?([A-Za-z0-9_\-]{32,120})
+  desc: Clave de Speechmatics.
+  conf: media
+- id: ia-revai
+  sev: medium
+  kind: cloud
+  kw:
+  - revai
+  rx: (?i)(?:revai)[_\-]?(?:api[_\-]?|access[_\-]?|secret[_\-]?)?access_token[\"'\x60]?\s*[:=]\s*[\"'\x60]?([A-Za-z0-9_\-]{32,64})
+  desc: Token de Rev AI.
+  conf: media
+- id: ia-playht
+  sev: medium
+  kind: cloud
+  kw:
+  - playht
+  rx: (?i)(?:playht)[_\-]?(?:api[_\-]?|access[_\-]?|secret[_\-]?)?api_key[\"'\x60]?\s*[:=]\s*[\"'\x60]?([A-Za-z0-9_\-]{32,120})
+  desc: Clave de PlayHT.
+  conf: media
+- id: ia-cartesia
+  sev: medium
+  kind: cloud
+  kw:
+  - cartesia
+  rx: (?i)(?:cartesia)[_\-]?(?:api[_\-]?|access[_\-]?|secret[_\-]?)?api_key[\"'\x60]?\s*[:=]\s*[\"'\x60]?([A-Za-z0-9_\-]{32,120})
+  desc: Clave de Cartesia.
+  conf: media
+- id: ia-hume
+  sev: medium
+  kind: cloud
+  kw:
+  - hume
+  rx: (?i)(?:hume)[_\-]?(?:api[_\-]?|access[_\-]?|secret[_\-]?)?api_key[\"'\x60]?\s*[:=]\s*[\"'\x60]?([A-Za-z0-9_\-]{32,120})
+  desc: Clave de Hume AI.
+  conf: media
+- id: ia-resemble
+  sev: medium
+  kind: cloud
+  kw:
+  - resemble
+  rx: (?i)(?:resemble)[_\-]?(?:api[_\-]?|access[_\-]?|secret[_\-]?)?api_key[\"'\x60]?\s*[:=]\s*[\"'\x60]?([A-Za-z0-9_\-]{32,120})
+  desc: Clave de Resemble AI.
+  conf: media
+- id: ia-speechify
+  sev: low
+  kind: cloud
+  kw:
+  - speechify
+  rx: (?i)(?:speechify)[_\-]?(?:api[_\-]?|access[_\-]?|secret[_\-]?)?api_key[\"'\x60]?\s*[:=]\s*[\"'\x60]?([A-Za-z0-9_\-]{32,120})
+  desc: Clave de Speechify.
+  conf: media
+- id: ia-wellsaid
+  sev: low
+  kind: cloud
+  kw:
+  - wellsaid
+  rx: (?i)(?:wellsaid)[_\-]?(?:api[_\-]?|access[_\-]?|secret[_\-]?)?api_key[\"'\x60]?\s*[:=]\s*[\"'\x60]?([A-Za-z0-9_\-]{32,120})
+  desc: Clave de WellSaid Labs.
+  conf: media
+- id: ia-murf
+  sev: low
+  kind: cloud
+  kw:
+  - murf
+  rx: (?i)(?:murf)[_\-]?(?:api[_\-]?|access[_\-]?|secret[_\-]?)?api_key[\"'\x60]?\s*[:=]\s*[\"'\x60]?([A-Za-z0-9_\-]{32,120})
+  desc: Clave de Murf AI.
+  conf: media
+- id: ia-camb
+  sev: low
+  kind: cloud
+  kw:
+  - camb
+  rx: (?i)(?:camb)[_\-]?(?:api[_\-]?|access[_\-]?|secret[_\-]?)?api_key[\"'\x60]?\s*[:=]\s*[\"'\x60]?([A-Za-z0-9_\-]{32,120})
+  desc: Clave de CAMB.AI.
+  conf: media
+- id: ia-suno
+  sev: medium
+  kind: cloud
+  kw:
+  - suno
+  rx: (?i)(?:suno)[_\-]?(?:api[_\-]?|access[_\-]?|secret[_\-]?)?api_key[\"'\x60]?\s*[:=]\s*[\"'\x60]?([A-Za-z0-9_\-]{32,120})
+  desc: Clave de Suno (musica generativa).
+  conf: media
+- id: ia-udio
+  sev: low
+  kind: cloud
+  kw:
+  - udio
+  rx: (?i)(?:udio)[_\-]?(?:api[_\-]?|access[_\-]?|secret[_\-]?)?api_key[\"'\x60]?\s*[:=]\s*[\"'\x60]?([A-Za-z0-9_\-]{32,120})
+  desc: Clave de Udio.
+  conf: media
+- id: ia-heygen
+  sev: medium
+  kind: cloud
+  kw:
+  - heygen
+  rx: (?i)(?:heygen)[_\-]?(?:api[_\-]?|access[_\-]?|secret[_\-]?)?api_key[\"'\x60]?\s*[:=]\s*[\"'\x60]?([A-Za-z0-9_\-]{32,120})
+  desc: Clave de HeyGen (video con avatar).
+  conf: media
+- id: ia-d-id
+  sev: medium
+  kind: cloud
+  kw:
+  - d-id
+  rx: (?i)(?:d[_\-]?id)[_\-]?(?:api[_\-]?|access[_\-]?|secret[_\-]?)?api_key[\"'\x60]?\s*[:=]\s*[\"'\x60]?([A-Za-z0-9_\-]{32,120})
+  desc: Clave de D-ID.
+  conf: media
+- id: ia-did
+  sev: medium
+  kind: cloud
+  kw:
+  - did
+  rx: (?i)(?:did)[_\-]?(?:api[_\-]?|access[_\-]?|secret[_\-]?)?api_key[\"'\x60]?\s*[:=]\s*[\"'\x60]?([A-Za-z0-9_\-]{32,120})
+  desc: Clave de D-ID.
+  conf: media
+- id: ia-synthesia
+  sev: medium
+  kind: cloud
+  kw:
+  - synthesia
+  rx: (?i)(?:synthesia)[_\-]?(?:api[_\-]?|access[_\-]?|secret[_\-]?)?api_key[\"'\x60]?\s*[:=]\s*[\"'\x60]?([A-Za-z0-9_\-]{32,120})
+  desc: Clave de Synthesia.
+  conf: media
+- id: ia-descript
+  sev: low
+  kind: cloud
+  kw:
+  - descript
+  rx: (?i)(?:descript)[_\-]?(?:api[_\-]?|access[_\-]?|secret[_\-]?)?api_key[\"'\x60]?\s*[:=]\s*[\"'\x60]?([A-Za-z0-9_\-]{32,120})
+  desc: Clave de Descript.
+  conf: media
+- id: ia-inworld
+  sev: low
+  kind: cloud
+  kw:
+  - inworld
+  rx: (?i)(?:inworld)[_\-]?(?:api[_\-]?|access[_\-]?|secret[_\-]?)?api_key[\"'\x60]?\s*[:=]\s*[\"'\x60]?([A-Za-z0-9_\-]{32,120})
+  desc: Clave de Inworld AI.
+  conf: media
+- id: ia-voiceflow
+  sev: low
+  kind: cloud
+  kw:
+  - voiceflow
+  rx: (?i)(?:voiceflow)[_\-]?(?:api[_\-]?|access[_\-]?|secret[_\-]?)?api_key[\"'\x60]?\s*[:=]\s*[\"'\x60]?([A-Za-z0-9_\-]{32,120})
+  desc: Clave de Voiceflow.
+  conf: media
+- id: ia-unify
+  sev: medium
+  kind: cloud
+  kw:
+  - unify
+  rx: (?i)(?:unify)[_\-]?(?:api[_\-]?|access[_\-]?|secret[_\-]?)?api_key[\"'\x60]?\s*[:=]\s*[\"'\x60]?([A-Za-z0-9_\-]{32,120})
+  desc: Clave de Unify AI.
+  conf: media
+- id: ia-martian
+  sev: medium
+  kind: cloud
+  kw:
+  - martian
+  rx: (?i)(?:martian)[_\-]?(?:api[_\-]?|access[_\-]?|secret[_\-]?)?api_key[\"'\x60]?\s*[:=]\s*[\"'\x60]?([A-Za-z0-9_\-]{32,120})
+  desc: Clave de Martian.
+  conf: media
+- id: ia-requesty
+  sev: medium
+  kind: cloud
+  kw:
+  - requesty
+  rx: (?i)(?:requesty)[_\-]?(?:api[_\-]?|access[_\-]?|secret[_\-]?)?api_key[\"'\x60]?\s*[:=]\s*[\"'\x60]?([A-Za-z0-9_\-]{32,120})
+  desc: Clave de Requesty.
+  conf: media
+- id: ia-litellm
+  sev: high
+  kind: cloud
+  kw:
+  - litellm
+  rx: (?i)(?:litellm)[_\-]?(?:api[_\-]?|access[_\-]?|secret[_\-]?)?master_key[\"'\x60]?\s*[:=]\s*[\"'\x60]?([A-Za-z0-9_\-]{32,120})
+  desc: 'Master key de LiteLLM: proxy de todas las claves.'
+  conf: media
+- id: ia-openai
+  sev: critical
+  kind: cloud
+  kw:
+  - openai
+  rx: (?i)(?:openai)[_\-]?(?:api[_\-]?|access[_\-]?|secret[_\-]?)?api_key[\"'\x60]?\s*[:=]\s*[\"'\x60]?(sk-[A-Za-z0-9_\-]{32,200})
+  desc: Clave de OpenAI (sin prefijo).
+  conf: media
+- id: ia-ollama
+  sev: low
+  kind: cloud
+  kw:
+  - ollama
+  rx: (?i)(?:ollama)[_\-]?(?:api[_\-]?|access[_\-]?|secret[_\-]?)?api_key[\"'\x60]?\s*[:=]\s*[\"'\x60]?([A-Za-z0-9_\-]{32,120})
+  desc: Clave de un Ollama expuesto con auth.
+  conf: media
+- id: ia-lmstudio
+  sev: low
+  kind: cloud
+  kw:
+  - lmstudio
+  rx: (?i)(?:lmstudio)[_\-]?(?:api[_\-]?|access[_\-]?|secret[_\-]?)?api_key[\"'\x60]?\s*[:=]\s*[\"'\x60]?([A-Za-z0-9_\-]{32,120})
+  desc: Clave de LM Studio server.
+  conf: media
+- id: ia-vllm
+  sev: medium
+  kind: cloud
+  kw:
+  - vllm
+  rx: (?i)(?:vllm)[_\-]?(?:api[_\-]?|access[_\-]?|secret[_\-]?)?api_key[\"'\x60]?\s*[:=]\s*[\"'\x60]?([A-Za-z0-9_\-]{32,120})
+  desc: API key de un servidor vLLM.
+  conf: media
+- id: ia-tgi
+  sev: low
+  kind: cloud
+  kw:
+  - tgi
+  rx: (?i)(?:tgi)[_\-]?(?:api[_\-]?|access[_\-]?|secret[_\-]?)?api_key[\"'\x60]?\s*[:=]\s*[\"'\x60]?([A-Za-z0-9_\-]{32,120})
+  desc: API key de Text Generation Inference.
+  conf: media
+- id: ia-weightsandbiases
+  sev: medium
+  kind: cloud
+  kw:
+  - weightsandbiases
+  rx: (?i)(?:weightsandbiases)[_\-]?(?:api[_\-]?|access[_\-]?|secret[_\-]?)?api_key[\"'\x60]?\s*[:=]\s*[\"'\x60]?([a-f0-9]{40})
+  desc: Clave de Weights & Biases (40 hex).
+  conf: media
+- id: ia-wandb
+  sev: medium
+  kind: cloud
+  kw:
+  - wandb
+  rx: (?i)(?:wandb)[_\-]?(?:api[_\-]?|access[_\-]?|secret[_\-]?)?api_key[\"'\x60]?\s*[:=]\s*[\"'\x60]?([a-f0-9]{40})
+  desc: Clave de Weights & Biases.
+  conf: media
+- id: ia-comet
+  sev: low
+  kind: cloud
+  kw:
+  - comet
+  rx: (?i)(?:comet)[_\-]?(?:api[_\-]?|access[_\-]?|secret[_\-]?)?api_key[\"'\x60]?\s*[:=]\s*[\"'\x60]?([A-Za-z0-9_\-]{32,120})
+  desc: Clave de Comet ML.
+  conf: media
+- id: ia-neptune
+  sev: low
+  kind: cloud
+  kw:
+  - neptune
+  rx: (?i)(?:neptune)[_\-]?(?:api[_\-]?|access[_\-]?|secret[_\-]?)?api_token[\"'\x60]?\s*[:=]\s*[\"'\x60]?([A-Za-z0-9_\-]{32,120})
+  desc: Token de Neptune.ai.
+  conf: media
+- id: ia-arize
+  sev: medium
+  kind: cloud
+  kw:
+  - arize
+  rx: (?i)(?:arize)[_\-]?(?:api[_\-]?|access[_\-]?|secret[_\-]?)?api_key[\"'\x60]?\s*[:=]\s*[\"'\x60]?([A-Za-z0-9_\-]{32,120})
+  desc: Clave de Arize / Phoenix.
+  conf: media
+- id: ia-humanloop
+  sev: medium
+  kind: cloud
+  kw:
+  - humanloop
+  rx: (?i)(?:humanloop)[_\-]?(?:api[_\-]?|access[_\-]?|secret[_\-]?)?api_key[\"'\x60]?\s*[:=]\s*[\"'\x60]?([A-Za-z0-9_\-]{32,120})
+  desc: 'Clave de Humanloop: ve prompts y datasets.'
+  conf: media
+- id: ia-vellum
+  sev: medium
+  kind: cloud
+  kw:
+  - vellum
+  rx: (?i)(?:vellum)[_\-]?(?:api[_\-]?|access[_\-]?|secret[_\-]?)?api_key[\"'\x60]?\s*[:=]\s*[\"'\x60]?([A-Za-z0-9_\-]{32,120})
+  desc: Clave de Vellum.
+  conf: media
+- id: ia-galileo
+  sev: low
+  kind: cloud
+  kw:
+  - galileo
+  rx: (?i)(?:galileo)[_\-]?(?:api[_\-]?|access[_\-]?|secret[_\-]?)?api_key[\"'\x60]?\s*[:=]\s*[\"'\x60]?([A-Za-z0-9_\-]{32,120})
+  desc: Clave de Galileo (evaluacion de LLM).
+  conf: media
+- id: ia-fiddler
+  sev: low
+  kind: cloud
+  kw:
+  - fiddler
+  rx: (?i)(?:fiddler)[_\-]?(?:api[_\-]?|access[_\-]?|secret[_\-]?)?api_key[\"'\x60]?\s*[:=]\s*[\"'\x60]?([A-Za-z0-9_\-]{32,120})
+  desc: Clave de Fiddler AI.
+  conf: media
+- id: ia-whylabs
+  sev: low
+  kind: cloud
+  kw:
+  - whylabs
+  rx: (?i)(?:whylabs)[_\-]?(?:api[_\-]?|access[_\-]?|secret[_\-]?)?api_key[\"'\x60]?\s*[:=]\s*[\"'\x60]?([A-Za-z0-9_\-]{32,120})
+  desc: Clave de WhyLabs.
+  conf: media
+- id: ia-aporiasi
+  sev: low
+  kind: cloud
+  kw:
+  - aporiasi
+  rx: (?i)(?:aporiasi)[_\-]?(?:api[_\-]?|access[_\-]?|secret[_\-]?)?api_key[\"'\x60]?\s*[:=]\s*[\"'\x60]?([A-Za-z0-9_\-]{32,120})
+  desc: Clave de Aporia.
+  conf: media
+- id: ia-tecton
+  sev: low
+  kind: cloud
+  kw:
+  - tecton
+  rx: (?i)(?:tecton)[_\-]?(?:api[_\-]?|access[_\-]?|secret[_\-]?)?api_key[\"'\x60]?\s*[:=]\s*[\"'\x60]?([A-Za-z0-9_\-]{32,120})
+  desc: Clave de Tecton.
+  conf: media
+- id: ia-lakera
+  sev: low
+  kind: cloud
+  kw:
+  - lakera
+  rx: (?i)(?:lakera)[_\-]?(?:api[_\-]?|access[_\-]?|secret[_\-]?)?api_key[\"'\x60]?\s*[:=]\s*[\"'\x60]?([A-Za-z0-9_\-]{32,120})
+  desc: Clave de Lakera Guard.
+  conf: media
+- id: ia-guardrailsai
+  sev: low
+  kind: cloud
+  kw:
+  - guardrailsai
+  rx: (?i)(?:guardrailsai)[_\-]?(?:api[_\-]?|access[_\-]?|secret[_\-]?)?api_key[\"'\x60]?\s*[:=]\s*[\"'\x60]?([A-Za-z0-9_\-]{32,120})
+  desc: Clave de Guardrails AI.
+  conf: media
+- id: ia-protectai
+  sev: low
+  kind: cloud
+  kw:
+  - protectai
+  rx: (?i)(?:protectai)[_\-]?(?:api[_\-]?|access[_\-]?|secret[_\-]?)?api_key[\"'\x60]?\s*[:=]\s*[\"'\x60]?([A-Za-z0-9_\-]{32,120})
+  desc: Clave de Protect AI.
+  conf: media
+- id: ia-weaviate
+  sev: medium
+  kind: cloud
+  kw:
+  - weaviate
+  rx: (?i)(?:weaviate)[_\-]?(?:api[_\-]?|access[_\-]?|secret[_\-]?)?api_key[\"'\x60]?\s*[:=]\s*[\"'\x60]?([A-Za-z0-9_\-]{32,120})
+  desc: Clave de Weaviate Cloud.
+  conf: media
+- id: ia-qdrant
+  sev: medium
+  kind: cloud
+  kw:
+  - qdrant
+  rx: (?i)(?:qdrant)[_\-]?(?:api[_\-]?|access[_\-]?|secret[_\-]?)?api_key[\"'\x60]?\s*[:=]\s*[\"'\x60]?([A-Za-z0-9_\-]{32,120})
+  desc: Clave de Qdrant Cloud.
+  conf: media
+- id: ia-zilliz
+  sev: medium
+  kind: cloud
+  kw:
+  - zilliz
+  rx: (?i)(?:zilliz)[_\-]?(?:api[_\-]?|access[_\-]?|secret[_\-]?)?api_key[\"'\x60]?\s*[:=]\s*[\"'\x60]?([A-Za-z0-9_\-]{32,120})
+  desc: Clave de Zilliz / Milvus.
+  conf: media
+- id: ia-chroma
+  sev: medium
+  kind: cloud
+  kw:
+  - chroma
+  rx: (?i)(?:chroma)[_\-]?(?:api[_\-]?|access[_\-]?|secret[_\-]?)?api_key[\"'\x60]?\s*[:=]\s*[\"'\x60]?([A-Za-z0-9_\-]{32,120})
+  desc: Clave de Chroma Cloud.
+  conf: media
+- id: ia-lancedb
+  sev: low
+  kind: cloud
+  kw:
+  - lancedb
+  rx: (?i)(?:lancedb)[_\-]?(?:api[_\-]?|access[_\-]?|secret[_\-]?)?api_key[\"'\x60]?\s*[:=]\s*[\"'\x60]?([A-Za-z0-9_\-]{32,120})
+  desc: Clave de LanceDB.
+  conf: media
+- id: ia-turbopuffer
+  sev: low
+  kind: cloud
+  kw:
+  - turbopuffer
+  rx: (?i)(?:turbopuffer)[_\-]?(?:api[_\-]?|access[_\-]?|secret[_\-]?)?api_key[\"'\x60]?\s*[:=]\s*[\"'\x60]?([A-Za-z0-9_\-]{32,120})
+  desc: Clave de Turbopuffer.
+  conf: media
+- id: ia-vespa
+  sev: low
+  kind: cloud
+  kw:
+  - vespa
+  rx: (?i)(?:vespa)[_\-]?(?:api[_\-]?|access[_\-]?|secret[_\-]?)?api_key[\"'\x60]?\s*[:=]\s*[\"'\x60]?([A-Za-z0-9_\-]{32,120})
+  desc: Clave de Vespa Cloud.
+  conf: media
+- id: ia-marqo
+  sev: low
+  kind: cloud
+  kw:
+  - marqo
+  rx: (?i)(?:marqo)[_\-]?(?:api[_\-]?|access[_\-]?|secret[_\-]?)?api_key[\"'\x60]?\s*[:=]\s*[\"'\x60]?([A-Za-z0-9_\-]{32,120})
+  desc: Clave de Marqo.
+  conf: media
+- id: ia-labelbox
+  sev: medium
+  kind: cloud
+  kw:
+  - labelbox
+  rx: (?i)(?:labelbox)[_\-]?(?:api[_\-]?|access[_\-]?|secret[_\-]?)?api_key[\"'\x60]?\s*[:=]\s*[\"'\x60]?([A-Za-z0-9_\-]{32,120})
+  desc: Clave de Labelbox (datasets y anotaciones).
+  conf: media
+- id: ia-encord
+  sev: medium
+  kind: cloud
+  kw:
+  - encord
+  rx: (?i)(?:encord)[_\-]?(?:api[_\-]?|access[_\-]?|secret[_\-]?)?api_key[\"'\x60]?\s*[:=]\s*[\"'\x60]?([A-Za-z0-9_\-]{32,120})
+  desc: Clave de Encord.
+  conf: media
+- id: ia-superannotate
+  sev: low
+  kind: cloud
+  kw:
+  - superannotate
+  rx: (?i)(?:superannotate)[_\-]?(?:api[_\-]?|access[_\-]?|secret[_\-]?)?api_key[\"'\x60]?\s*[:=]\s*[\"'\x60]?([A-Za-z0-9_\-]{32,120})
+  desc: Clave de SuperAnnotate.
+  conf: media
+- id: ia-v7labs
+  sev: low
+  kind: cloud
+  kw:
+  - v7labs
+  rx: (?i)(?:v7labs)[_\-]?(?:api[_\-]?|access[_\-]?|secret[_\-]?)?api_key[\"'\x60]?\s*[:=]\s*[\"'\x60]?([A-Za-z0-9_\-]{32,120})
+  desc: Clave de V7 Labs.
+  conf: media
+- id: ia-roboflow
+  sev: medium
+  kind: cloud
+  kw:
+  - roboflow
+  rx: (?i)(?:roboflow)[_\-]?(?:api[_\-]?|access[_\-]?|secret[_\-]?)?api_key[\"'\x60]?\s*[:=]\s*[\"'\x60]?([A-Za-z0-9_\-]{32,120})
+  desc: 'Clave de Roboflow: datasets y modelos desplegados.'
+  conf: media
+- id: ia-ultralytics
+  sev: low
+  kind: cloud
+  kw:
+  - ultralytics
+  rx: (?i)(?:ultralytics)[_\-]?(?:api[_\-]?|access[_\-]?|secret[_\-]?)?api_key[\"'\x60]?\s*[:=]\s*[\"'\x60]?([A-Za-z0-9_\-]{32,120})
+  desc: Clave de Ultralytics HUB.
+  conf: media
+- id: ia-hive
+  sev: low
+  kind: cloud
+  kw:
+  - hive
+  rx: (?i)(?:hive)[_\-]?(?:api[_\-]?|access[_\-]?|secret[_\-]?)?api_key[\"'\x60]?\s*[:=]\s*[\"'\x60]?([A-Za-z0-9_\-]{32,120})
+  desc: Clave de Hive AI (moderacion).
+  conf: media
+- id: ia-sightengine
+  sev: low
+  kind: cloud
+  kw:
+  - sightengine
+  rx: (?i)(?:sightengine)[_\-]?(?:api[_\-]?|access[_\-]?|secret[_\-]?)?api_secret[\"'\x60]?\s*[:=]\s*[\"'\x60]?([A-Za-z0-9_\-]{32,120})
+  desc: Secreto de Sightengine.
+  conf: media
+- id: ia-scale
+  sev: medium
+  kind: cloud
+  kw:
+  - scale
+  rx: (?i)(?:scale)[_\-]?(?:api[_\-]?|access[_\-]?|secret[_\-]?)?api_key[\"'\x60]?\s*[:=]\s*[\"'\x60]?([A-Za-z0-9_\-]{32,120})
+  desc: Clave de Scale AI.
+  conf: media
+- id: ia-cloudinary-ai
+  sev: low
+  kind: cloud
+  kw:
+  - cloudinary-ai
+  rx: (?i)(?:cloudinary[_\-]?ai)[_\-]?(?:api[_\-]?|access[_\-]?|secret[_\-]?)?api_key[\"'\x60]?\s*[:=]\s*[\"'\x60]?([A-Za-z0-9_\-]{32,120})
+  desc: Clave de Cloudinary con add-ons de IA.
+  conf: media
+- id: ia-azure-openai
+  sev: critical
+  kind: cloud
+  kw:
+  - azure_openai
+  - AZURE_OPENAI
+  rx: (?i)(AZURE_OPENAI(?:_API)?_KEY["'`]?\s*[:=]\s*["'`]?([0-9a-f]{32}))
+  desc: 'Azure OpenAI: clave de recurso.'
+  conf: alta
+- id: ia-azure-ai
+  sev: critical
+  kind: cloud
+  kw:
+  - azure_cognitive
+  - AZURE_AI
+  - cognitive
+  rx: (?i)(AZURE_(?:AI|COGNITIVE|VISION|SPEECH)[A-Z_]{0,20}KEY["'`]?\s*[:=]\s*["'`]?([A-Za-z0-9]{32,64}))
+  desc: 'Azure AI Services: clave de recurso.'
+  conf: alta
+- id: ia-llama
+  sev: critical
+  kind: cloud
+  kw:
+  - llama_api
+  - LLAMA_API
+  rx: (?i)(LLAMA_API_KEY["'`]?\s*[:=]\s*["'`]?(LLM\|[A-Za-z0-9_\-]{30,80}))
+  desc: 'Meta Llama API: clave LLM|...'
+  conf: alta
+- id: ia-gemini
+  sev: critical
+  kind: cloud
+  kw:
+  - gemini
+  - genai
+  - GOOGLE_AI
+  rx: (?i)((?:GEMINI|GOOGLE_GENAI|GOOGLE_AI)[_\-]?(?:API[_\-]?)?KEY["'`]?\s*[:=]\s*["'`]?(AIza[0-9A-Za-z_\-]{35}))
+  desc: 'Google Gemini / AI Studio: clave AIza...'
+  conf: alta
+- id: ia-env-openai
+  sev: critical
+  kind: cloud
+  kw:
+  - openai
+  rx: (?:OPENAI_API_KEY\s*[:=]\s*[\"'\x60]?)([A-Za-z0-9_\-]{24,200})
+  desc: Variable de entorno de IA con valor literal (OPENAI_API_KEY).
+  conf: alta
+- id: ia-env-anthropic
+  sev: critical
+  kind: cloud
+  kw:
+  - anthropic
+  rx: (?:ANTHROPIC_API_KEY\s*[:=]\s*[\"'\x60]?)([A-Za-z0-9_\-]{24,200})
+  desc: Variable de entorno de IA con valor literal (ANTHROPIC_API_KEY).
+  conf: alta
+- id: ia-env-replicate
+  sev: critical
+  kind: cloud
+  kw:
+  - replicate
+  rx: (?:REPLICATE_API_TOKEN\s*[:=]\s*[\"'\x60]?)([A-Za-z0-9_\-]{24,200})
+  desc: Variable de entorno de IA con valor literal (REPLICATE_API_TOKEN).
+  conf: alta
+- id: ia-env-groq
+  sev: critical
+  kind: cloud
+  kw:
+  - groq
+  rx: (?:GROQ_API_KEY\s*[:=]\s*[\"'\x60]?)([A-Za-z0-9_\-]{24,200})
+  desc: Variable de entorno de IA con valor literal (GROQ_API_KEY).
+  conf: alta
+- id: ia-env-mistral
+  sev: critical
+  kind: cloud
+  kw:
+  - mistral
+  rx: (?:MISTRAL_API_KEY\s*[:=]\s*[\"'\x60]?)([A-Za-z0-9_\-]{24,200})
+  desc: Variable de entorno de IA con valor literal (MISTRAL_API_KEY).
+  conf: alta
+- id: ia-env-together
+  sev: critical
+  kind: cloud
+  kw:
+  - together
+  rx: (?:TOGETHER_API_KEY\s*[:=]\s*[\"'\x60]?)([A-Za-z0-9_\-]{24,200})
+  desc: Variable de entorno de IA con valor literal (TOGETHER_API_KEY).
+  conf: alta
+- id: ia-env-perplexity
+  sev: critical
+  kind: cloud
+  kw:
+  - perplexity
+  rx: (?:PERPLEXITY_API_KEY\s*[:=]\s*[\"'\x60]?)([A-Za-z0-9_\-]{24,200})
+  desc: Variable de entorno de IA con valor literal (PERPLEXITY_API_KEY).
+  conf: alta
+- id: ia-env-deepseek
+  sev: critical
+  kind: cloud
+  kw:
+  - deepseek
+  rx: (?:DEEPSEEK_API_KEY\s*[:=]\s*[\"'\x60]?)([A-Za-z0-9_\-]{24,200})
+  desc: Variable de entorno de IA con valor literal (DEEPSEEK_API_KEY).
+  conf: alta
+- id: ia-env-xai
+  sev: critical
+  kind: cloud
+  kw:
+  - xai
+  rx: (?:XAI_API_KEY\s*[:=]\s*[\"'\x60]?)([A-Za-z0-9_\-]{24,200})
+  desc: Variable de entorno de IA con valor literal (XAI_API_KEY).
+  conf: alta
+- id: ia-env-openrouter
+  sev: critical
+  kind: cloud
+  kw:
+  - openrouter
+  rx: (?:OPENROUTER_API_KEY\s*[:=]\s*[\"'\x60]?)([A-Za-z0-9_\-]{24,200})
+  desc: Variable de entorno de IA con valor literal (OPENROUTER_API_KEY).
+  conf: alta
+- id: ia-env-fireworks
+  sev: critical
+  kind: cloud
+  kw:
+  - fireworks
+  rx: (?:FIREWORKS_API_KEY\s*[:=]\s*[\"'\x60]?)([A-Za-z0-9_\-]{24,200})
+  desc: Variable de entorno de IA con valor literal (FIREWORKS_API_KEY).
+  conf: alta
+- id: ia-env-anyscale
+  sev: critical
+  kind: cloud
+  kw:
+  - anyscale
+  rx: (?:ANYSCALE_API_KEY\s*[:=]\s*[\"'\x60]?)([A-Za-z0-9_\-]{24,200})
+  desc: Variable de entorno de IA con valor literal (ANYSCALE_API_KEY).
+  conf: alta

@@ -1,0 +1,459 @@
+- id: github-pat-classic
+  sev: critical
+  kind: token
+  desc: GitHub personal access token (ghp_)
+  kw:
+  - ghp_
+  rx: \b(ghp_[A-Za-z0-9]{36,})\b
+- id: github-oauth
+  sev: critical
+  kind: token
+  desc: GitHub OAuth token (gho_)
+  kw:
+  - gho_
+  rx: \b(gho_[A-Za-z0-9]{36,})\b
+- id: github-app-token
+  sev: critical
+  kind: token
+  desc: GitHub App token (ghu_/ghs_)
+  kw:
+  - ghu_
+  - ghs_
+  rx: \b(gh[us]_[A-Za-z0-9]{36,})\b
+- id: github-refresh
+  sev: high
+  kind: token
+  desc: GitHub refresh token (ghr_)
+  kw:
+  - ghr_
+  rx: \b(ghr_[A-Za-z0-9]{36,})\b
+- id: github-fine-grained
+  sev: critical
+  kind: token
+  desc: GitHub fine-grained PAT
+  kw:
+  - github_pat_
+  rx: \b(github_pat_[A-Za-z0-9_]{60,})\b
+- id: gitlab-pat
+  sev: critical
+  kind: token
+  desc: GitLab personal access token
+  kw:
+  - glpat-
+  rx: \b(glpat-[A-Za-z0-9_\-]{20,})\b
+- id: gitlab-pipeline-token
+  sev: high
+  kind: token
+  desc: GitLab pipeline trigger token
+  kw:
+  - glptt-
+  rx: \b(glptt-[a-f0-9]{40})\b
+- id: gitlab-runner-token
+  sev: high
+  kind: token
+  desc: GitLab runner registration token
+  kw:
+  - glrt-
+  rx: \b(glrt-[A-Za-z0-9_\-]{20,})\b
+- id: bitbucket-app-password
+  sev: high
+  kind: credential
+  desc: Bitbucket app password en URL
+  kw:
+  - bitbucket.org
+  rx: (https://[A-Za-z0-9_\-]{6,}:([A-Za-z0-9_\-]{20,})@bitbucket\.org)
+- id: slack-bot-token
+  sev: critical
+  kind: token
+  desc: Slack bot token
+  kw:
+  - xoxb-
+  rx: \b(xoxb-[0-9]{10,14}-[0-9]{10,14}-[A-Za-z0-9]{20,})\b
+- id: slack-user-token
+  sev: critical
+  kind: token
+  desc: Slack user token
+  kw:
+  - xoxp-
+  rx: \b(xoxp-[0-9]{10,14}-[0-9]{10,14}-[0-9]{10,14}-[a-f0-9]{30,})\b
+- id: slack-app-token
+  sev: critical
+  kind: token
+  desc: Slack app-level token
+  kw:
+  - xapp-
+  rx: \b(xapp-[0-9]-[A-Z0-9]{8,}-[0-9]{10,14}-[a-f0-9]{40,})\b
+- id: slack-webhook
+  sev: high
+  kind: endpoint
+  desc: webhook entrante de Slack
+  kw:
+  - hooks.slack.com
+  rx: (https://hooks\.slack\.com/services/T[A-Z0-9]{6,}/B[A-Z0-9]{6,}/[A-Za-z0-9]{20,})
+- id: discord-webhook
+  sev: high
+  kind: endpoint
+  desc: webhook de Discord
+  kw:
+  - discord.com/api/webhooks
+  rx: (https://(?:ptb\.|canary\.)?discord(?:app)?\.com/api/webhooks/\d{15,}/[A-Za-z0-9_\-]{50,})
+- id: telegram-bot-token
+  sev: high
+  kind: token
+  desc: token de bot de Telegram
+  kw:
+  - api.telegram.org/bot
+  - telegram
+  rx: \b(\d{8,10}:[A-Za-z0-9_\-]{35})\b
+- id: stripe-secret-live
+  sev: critical
+  kind: token
+  desc: Stripe secret key live
+  kw:
+  - sk_live_
+  rx: \b(sk_live_[0-9A-Za-z]{20,})\b
+- id: stripe-restricted
+  sev: critical
+  kind: token
+  desc: Stripe restricted key live
+  kw:
+  - rk_live_
+  rx: \b(rk_live_[0-9A-Za-z]{20,})\b
+- id: stripe-publishable
+  sev: low
+  kind: token
+  desc: Stripe publishable key (esperada en front; solo inventario)
+  kw:
+  - pk_live_
+  - pk_test_
+  rx: \b(pk_(?:live|test)_[0-9A-Za-z]{20,})\b
+- id: paypal-client-secret
+  sev: critical
+  kind: credential
+  desc: client secret de PayPal
+  kw:
+  - paypal
+  - client_secret
+  rx: (?i)paypal[^}]{0,80}client_?secret["']?\s*[:=]\s*["']([A-Za-z0-9_\-]{30,})
+- id: mercadopago-token
+  sev: critical
+  kind: token
+  desc: access token de Mercado Pago
+  kw:
+  - access_token
+  - mercadopago
+  rx: \b(APP_USR-\d{10,}-[0-9a-f]{6,}-[0-9a-f]{6,}-[0-9a-f]{20,})\b
+- id: openai-key
+  sev: critical
+  kind: token
+  desc: API key de OpenAI
+  kw:
+  - sk-proj-
+  - sk-svcacct
+  rx: \b(sk-(?:proj|svcacct|admin)-[A-Za-z0-9_\-]{60,})\b
+- id: anthropic-key
+  sev: critical
+  kind: token
+  desc: API key de Anthropic
+  kw:
+  - sk-ant-
+  rx: \b(sk-ant-[a-z0-9]{2,}-[A-Za-z0-9_\-]{80,})\b
+- id: huggingface-token
+  sev: high
+  kind: token
+  desc: token de Hugging Face
+  kw:
+  - hf_
+  rx: \b(hf_[A-Za-z0-9]{30,})\b
+- id: replicate-token
+  sev: high
+  kind: token
+  desc: token de Replicate
+  kw:
+  - r8_
+  rx: \b(r8_[A-Za-z0-9]{37,})\b
+- id: sendgrid-api-key
+  sev: critical
+  kind: token
+  desc: API key de SendGrid
+  kw:
+  - sg.
+  rx: \b(SG\.[A-Za-z0-9_\-]{22}\.[A-Za-z0-9_\-]{43})\b
+- id: mailgun-key
+  sev: high
+  kind: token
+  desc: API key de Mailgun
+  kw:
+  - key-3
+  - mailgun
+  rx: \b(key-[0-9a-zA-Z]{32})\b
+- id: mailchimp-key
+  sev: high
+  kind: token
+  desc: API key de Mailchimp
+  kw:
+  - us1
+  - mailchimp
+  rx: \b([a-f0-9]{32}-us\d{1,2})\b
+- id: postmark-token
+  sev: medium
+  kind: token
+  desc: server token de Postmark
+  kw:
+  - postmark
+  rx: (?i)postmark[_\-\s]?(?:server[_\-\s]?)?token["']?\s*[:=]\s*["']([a-f0-9\-]{36})
+- id: twilio-api-key
+  sev: high
+  kind: token
+  desc: API key SID de Twilio
+  kw:
+  - sk0
+  - twilio
+  rx: \b(SK[0-9a-f]{32})\b
+- id: twilio-account-sid
+  sev: low
+  kind: credential
+  desc: Account SID de Twilio (par del auth token)
+  kw:
+  - ac0
+  rx: \b(AC[0-9a-f]{32})\b
+- id: vonage-api-key
+  sev: medium
+  kind: token
+  desc: API key de Vonage/Nexmo
+  kw:
+  - vonage
+  - nexmo
+  rx: (?i)(?:vonage|nexmo)[_\-\s]?(?:api[_\-\s]?)?(?:key|secret)["']?\s*[:=]\s*["']([A-Za-z0-9]{8,32})
+- id: bitly-token
+  sev: high
+  kind: token
+  desc: access token de Bitly
+  kw:
+  - bitly
+  - access_token
+  rx: (?i)bitly[^;]{0,60}access_?token["']?\s*[:=]\s*["']([a-f0-9]{40})
+- id: mapbox-secret
+  sev: high
+  kind: token
+  desc: token secreto de Mapbox (sk.)
+  kw:
+  - sk.eyj
+  rx: \b(sk\.[A-Za-z0-9_\-]{60,})
+- id: mapbox-public
+  sev: low
+  kind: token
+  desc: token público de Mapbox (pk.)
+  kw:
+  - pk.eyj
+  rx: \b(pk\.[A-Za-z0-9_\-]{60,})
+- id: algolia-admin-key
+  sev: critical
+  kind: token
+  desc: admin key de Algolia
+  kw:
+  - algolia
+  rx: (?i)algolia[^}]{0,80}(?:admin|api)[_\-\s]?key["']?\s*[:=]\s*["']([a-f0-9]{32})
+- id: contentful-token
+  sev: high
+  kind: token
+  desc: delivery/preview token de Contentful
+  kw:
+  - contentful
+  rx: (?i)contentful[^}]{0,80}(?:access)?[_\-\s]?token["']?\s*[:=]\s*["']([A-Za-z0-9_\-]{43})
+- id: sanity-token
+  sev: high
+  kind: token
+  desc: token de Sanity
+  kw:
+  - sanity
+  rx: \b(sk[A-Za-z0-9]{60,})\b
+- id: shopify-token
+  sev: critical
+  kind: token
+  desc: access token de Shopify
+  kw:
+  - shpat_
+  - shpca_
+  rx: \b(shp(?:at|ca|pa)_[a-f0-9]{32})\b
+- id: shopify-webhook
+  sev: medium
+  kind: endpoint
+  desc: webhook de Shopify con secret
+  kw:
+  - shopify
+  - x-shopify-hmac
+  rx: (?i)x-shopify-hmac-sha256["']?\s*[:=]\s*["']([A-Za-z0-9+/=]{20,})
+- id: woocommerce-key
+  sev: critical
+  kind: credential
+  desc: consumer key/secret de WooCommerce
+  kw:
+  - ck_
+  - cs_
+  rx: \b(ck_[a-f0-9]{40})\b
+- id: npm-token
+  sev: high
+  kind: token
+  desc: authToken de npm
+  kw:
+  - _authtoken
+  rx: _authToken\s*=\s*([A-Za-z0-9\-_]{36,})
+- id: pypi-token
+  sev: high
+  kind: token
+  desc: token de PyPI
+  kw:
+  - pypi-
+  rx: \b(pypi-[A-Za-z0-9_\-]{50,})\b
+- id: rubygems-key
+  sev: high
+  kind: token
+  desc: API key de RubyGems
+  kw:
+  - rubygems_
+  rx: \b(rubygems_[a-f0-9]{48})\b
+- id: nuget-key
+  sev: high
+  kind: token
+  desc: API key de NuGet
+  kw:
+  - oy2
+  rx: \b(oy2[a-z0-9]{43})\b
+- id: jfrog-token
+  sev: high
+  kind: token
+  desc: token de JFrog Artifactory
+  kw:
+  - cmvmd
+  - jfrog
+  rx: \b(cmvmd[A-Za-z0-9]{10,})\b
+- id: sonarqube-token
+  sev: high
+  kind: token
+  desc: token de SonarQube
+  kw:
+  - squ_
+  rx: \b(squ_[a-f0-9]{40})\b
+- id: atlassian-token
+  sev: high
+  kind: token
+  desc: API token de Atlassian
+  kw:
+  - atlassian
+  rx: \b(ATATT3[A-Za-z0-9_\-=]{100,})\b
+- id: jira-webhook
+  sev: low
+  kind: endpoint
+  desc: webhook de Jira
+  kw:
+  - atlassian.net/rest/webhooks
+  rx: (https://[a-z0-9\-]+\.atlassian\.net/rest/webhooks/[^\s"'<>]+)
+- id: notion-token
+  sev: high
+  kind: token
+  desc: integration token de Notion
+  kw:
+  - secret_
+  - ntn_
+  rx: \b((?:secret_|ntn_)[A-Za-z0-9]{43,})\b
+- id: airtable-key
+  sev: high
+  kind: token
+  desc: API key de Airtable
+  kw:
+  - key
+  - airtable
+  rx: \b(?:key|pat)[A-Za-z0-9]{6,12}[0-9][A-Za-z0-9]{1,6}\b
+  unless: (?i)^(?:key[A-Z][A-Za-z0-9]*|keyboard[A-Za-z]*|keyPress[A-Za-z]*)$
+  unless_win: 64
+- id: google-analytics-id
+  sev: info
+  kind: id
+  desc: ID de Google Analytics / GTM (inventario, no secreto)
+  kw:
+  - g-
+  - ua-
+  - gtm-
+  rx: \b((?:G|UA|GTM)-[A-Z0-9]{4,12})\b
+- id: facebook-app-secret
+  sev: critical
+  kind: credential
+  desc: app secret de Facebook/Meta
+  kw:
+  - fb_client_secret
+  - facebook
+  rx: (?i)(?:fb|facebook)[^}]{0,60}client_?secret["']?\s*[:=]\s*["']([a-f0-9]{32})
+- id: twitter-bearer
+  sev: high
+  kind: token
+  desc: bearer token de Twitter/X
+  kw:
+  - aaaaaaaaaa
+  - twitter
+  rx: \b(AAAAAAAAAAAAAAAAAAAAA[A-Za-z0-9%]{40,})\b
+- id: linkedin-client-secret
+  sev: high
+  kind: credential
+  desc: client secret de LinkedIn
+  kw:
+  - linkedin
+  rx: (?i)linkedin[^}]{0,60}client_?secret["']?\s*[:=]\s*["']([A-Za-z0-9]{16})
+- id: zoom-jwt
+  sev: high
+  kind: credential
+  desc: JWT de app de Zoom
+  kw:
+  - zoom
+  rx: (?i)zoom[^}]{0,80}(?:api[_\-\s]?(?:key|secret))["']?\s*[:=]\s*["']([A-Za-z0-9_\-]{20,})
+- id: okta-token
+  sev: critical
+  kind: token
+  desc: API token de Okta
+  kw:
+  - ssws
+  - okta
+  rx: (?i)(?:ssws\s+|authorization:\s*ssws\s+|okta[^\n]{0,40})["']?(00[A-Za-z0-9_\-]{40})\b
+- id: auth0-client-secret
+  sev: critical
+  kind: credential
+  desc: client secret de Auth0
+  kw:
+  - auth0
+  rx: (?i)auth0[^}]{0,80}client_?secret["']?\s*[:=]\s*["']([A-Za-z0-9_\-]{40,})
+- id: keycloak-client-secret
+  sev: high
+  kind: credential
+  desc: client secret de Keycloak
+  kw:
+  - keycloak
+  rx: (?i)keycloak[^}]{0,80}client[_\-\s]?secret["']?\s*[:=]\s*["']([A-Za-z0-9_\-]{20,})
+- id: firebase-legacy-token
+  sev: high
+  kind: token
+  desc: token legacy de Firebase (database secret)
+  kw:
+  - aaa
+  - firebase
+  rx: (?i)firebase[^}]{0,60}(?:database)?[_\-\s]?secret["']?\s*[:=]\s*["']([A-Za-z0-9_\-]{20,})
+- id: pusher-key
+  sev: medium
+  kind: credential
+  desc: secret de Pusher
+  kw:
+  - pusher
+  rx: (?i)pusher[^}]{0,80}(?:secret|key)["']?\s*[:=]\s*["']([a-f0-9]{20,32})
+- id: ably-key
+  sev: medium
+  kind: credential
+  desc: key de Ably
+  kw:
+  - ably
+  rx: (?i)ably[^}]{0,60}key["']?\s*[:=]\s*["']([A-Za-z0-9_\-\.]{20,})
+- id: segment-write-key
+  sev: medium
+  kind: token
+  desc: write key de Segment
+  kw:
+  - segment
+  rx: (?i)segment[^}]{0,60}(?:write)?[_\-\s]?key["']?\s*[:=]\s*["']([A-Za-z0-9]{32})

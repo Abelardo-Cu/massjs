@@ -1,0 +1,1285 @@
+# Generado desde gitleaks.toml — no editar a mano
+- id: gl-1password-secret-key
+  sev: high
+  kind: secret
+  desc: 'Uncovered a possible 1Password secret key, potentially compromising access to secrets in vaults.'
+  kw: ["a3-"]
+  rx: '\bA3-[A-Z0-9]{6}-(?:(?:[A-Z0-9]{11})|(?:[A-Z0-9]{6}-[A-Z0-9]{5}))-[A-Z0-9]{5}-[A-Z0-9]{5}-[A-Z0-9]{5}\b'
+- id: gl-1password-service-account-token
+  sev: high
+  kind: secret
+  desc: 'Uncovered a possible 1Password service account token, potentially compromising access to secrets in vaults.'
+  kw: ["ops_"]
+  rx: 'ops_eyJ[a-zA-Z0-9+/]{250,}={0,3}'
+- id: gl-adafruit-api-key
+  sev: high
+  kind: secret
+  desc: 'Identified a potential Adafruit API Key, which could lead to unauthorized access to Adafruit services and sensitive data'
+  kw: ["adafruit"]
+  rx: '[\w.-]{0,50}?(?:adafruit)(?:[ \t\w.-]{0,20})[\s''"]{0,3}(?:=|>|:{1,3}=|\|\||:|=>|\?=|,)[\x60''"\s=]{0,5}([a-z0-9_-]{32})(?:[\x60''"\s;]|\\[nr]|$)'
+- id: gl-adobe-client-id
+  sev: high
+  kind: secret
+  desc: 'Detected a pattern that resembles an Adobe OAuth Web Client ID, posing a risk of compromised Adobe integrations and data'
+  kw: ["adobe"]
+  rx: '[\w.-]{0,50}?(?:adobe)(?:[ \t\w.-]{0,20})[\s''"]{0,3}(?:=|>|:{1,3}=|\|\||:|=>|\?=|,)[\x60''"\s=]{0,5}([a-f0-9]{32})(?:[\x60''"\s;]|\\[nr]|$)'
+- id: gl-adobe-client-secret
+  sev: high
+  kind: secret
+  desc: 'Discovered a potential Adobe Client Secret, which, if exposed, could allow unauthorized Adobe service access and data ma'
+  kw: ["p8e-"]
+  rx: '\b(p8e-[a-z0-9]{32})(?:[\x60''"\s;]|\\[nr]|$)'
+- id: gl-age-secret-key
+  sev: high
+  kind: secret
+  desc: 'Discovered a potential Age encryption tool secret key, risking data decryption and unauthorized access to sensitive info'
+  kw: ["age-secret-key-1"]
+  rx: 'AGE-SECRET-KEY-1[QPZRY9X8GF2TVDW0S3JN54KHCE6MUA7L]{58}'
+- id: gl-airtable-api-key
+  sev: high
+  kind: secret
+  desc: 'Uncovered a possible Airtable API Key, potentially compromising database access and leading to data leakage or alteratio'
+  kw: ["airtable"]
+  rx: '[\w.-]{0,50}?(?:airtable)(?:[ \t\w.-]{0,20})[\s''"]{0,3}(?:=|>|:{1,3}=|\|\||:|=>|\?=|,)[\x60''"\s=]{0,5}([a-z0-9]{17})(?:[\x60''"\s;]|\\[nr]|$)'
+- id: gl-airtable-personnal-access-token
+  sev: high
+  kind: secret
+  desc: 'Uncovered a possible Airtable Personal AccessToken, potentially compromising database access and leading to data leakage'
+  kw: ["airtable"]
+  rx: '\b(pat[A-Za-z0-9]{14}\.[a-f0-9]{64})\b'
+- id: gl-algolia-api-key
+  sev: high
+  kind: secret
+  desc: 'Identified an Algolia API Key, which could result in unauthorized search operations and data exposure on Algolia-managed'
+  kw: ["algolia"]
+  rx: '[\w.-]{0,50}?(?:algolia)(?:[ \t\w.-]{0,20})[\s''"]{0,3}(?:=|>|:{1,3}=|\|\||:|=>|\?=|,)[\x60''"\s=]{0,5}([a-z0-9]{32})(?:[\x60''"\s;]|\\[nr]|$)'
+- id: gl-alibaba-access-key-id
+  sev: high
+  kind: secret
+  desc: 'Detected an Alibaba Cloud AccessKey ID, posing a risk of unauthorized cloud resource access and potential data compromis'
+  kw: ["ltai"]
+  rx: '\b(LTAI[a-z0-9]{20})(?:[\x60''"\s;]|\\[nr]|$)'
+- id: gl-alibaba-secret-key
+  sev: high
+  kind: secret
+  desc: 'Discovered a potential Alibaba Cloud Secret Key, potentially allowing unauthorized operations and data access within Ali'
+  kw: ["alibaba"]
+  rx: '[\w.-]{0,50}?(?:alibaba)(?:[ \t\w.-]{0,20})[\s''"]{0,3}(?:=|>|:{1,3}=|\|\||:|=>|\?=|,)[\x60''"\s=]{0,5}([a-z0-9]{30})(?:[\x60''"\s;]|\\[nr]|$)'
+- id: gl-anthropic-admin-api-key
+  sev: high
+  kind: secret
+  desc: 'Detected an Anthropic Admin API Key, risking unauthorized access to administrative functions and sensitive AI model conf'
+  kw: ["sk-ant-admin01"]
+  rx: '\b(sk-ant-admin01-[a-zA-Z0-9_\-]{93}AA)(?:[\x60''"\s;]|\\[nr]|$)'
+- id: gl-anthropic-api-key
+  sev: high
+  kind: secret
+  desc: 'Identified an Anthropic API Key, which may compromise AI assistant integrations and expose sensitive data to unauthorize'
+  kw: ["sk-ant-api03"]
+  rx: '\b(sk-ant-api03-[a-zA-Z0-9_\-]{93}AA)(?:[\x60''"\s;]|\\[nr]|$)'
+- id: gl-artifactory-api-key
+  sev: high
+  kind: secret
+  desc: 'Detected an Artifactory api key, posing a risk unauthorized access to the central repository.'
+  kw: ["akcp"]
+  rx: '\bAKCp[A-Za-z0-9]{69}\b'
+- id: gl-artifactory-reference-token
+  sev: high
+  kind: secret
+  desc: 'Detected an Artifactory reference token, posing a risk of impersonation and unauthorized access to the central repositor'
+  kw: ["cmvmd"]
+  rx: '\bcmVmd[A-Za-z0-9]{59}\b'
+- id: gl-asana-client-id
+  sev: high
+  kind: secret
+  desc: 'Discovered a potential Asana Client ID, risking unauthorized access to Asana projects and sensitive task information.'
+  kw: ["asana"]
+  rx: '[\w.-]{0,50}?(?:asana)(?:[ \t\w.-]{0,20})[\s''"]{0,3}(?:=|>|:{1,3}=|\|\||:|=>|\?=|,)[\x60''"\s=]{0,5}([0-9]{16})(?:[\x60''"\s;]|\\[nr]|$)'
+- id: gl-asana-client-secret
+  sev: high
+  kind: secret
+  desc: 'Identified an Asana Client Secret, which could lead to compromised project management integrity and unauthorized access.'
+  kw: ["asana"]
+  rx: '[\w.-]{0,50}?(?:asana)(?:[ \t\w.-]{0,20})[\s''"]{0,3}(?:=|>|:{1,3}=|\|\||:|=>|\?=|,)[\x60''"\s=]{0,5}([a-z0-9]{32})(?:[\x60''"\s;]|\\[nr]|$)'
+- id: gl-atlassian-api-token
+  sev: high
+  kind: secret
+  desc: 'Detected an Atlassian API token, posing a threat to project management and collaboration tool security and data confiden'
+  kw: ["atlassian", "confluence", "jira", "atatt3"]
+  rx: '[\w.-]{0,50}?(?:(?-i:ATLASSIAN|[Aa]tlassian)|(?-i:CONFLUENCE|[Cc]onfluence)|(?-i:JIRA|[Jj]ira))(?:[ \t\w.-]{0,20})[\s''"]{0,3}(?:=|>|:{1,3}=|\|\||:|=>|\?=|,)[\x60''"\s=]{0,5}([a-z0-9]{20}[a-f0-9]{4})(?:[\x60''"\s;]|\\[nr]|$)|\b(ATATT3[A-Za-z0-9_\-=]{186})(?:[\x60''"\s;]|\\[nr]|$)'
+- id: gl-authress-service-client-access-key
+  sev: high
+  kind: secret
+  desc: 'Uncovered a possible Authress Service Client Access Key, which may compromise access control services and sensitive data'
+  kw: ["sc_", "ext_", "scauth_", "authress_"]
+  rx: '\b((?:sc|ext|scauth|authress)_[a-z0-9]{5,30}\.[a-z0-9]{4,6}\.(?-i:acc)[_-][a-z0-9-]{10,32}\.[a-z0-9+/_=-]{30,120})(?:[\x60''"\s;]|\\[nr]|$)'
+- id: gl-aws-access-token
+  sev: critical
+  kind: secret
+  desc: 'Identified a pattern that may indicate AWS credentials, risking unauthorized cloud resource access and data breaches on '
+  kw: ["a3t", "akia", "asia", "abia", "acca"]
+  rx: '\b((?:A3T[A-Z0-9]|AKIA|ASIA|ABIA|ACCA)[A-Z2-7]{16})\b'
+- id: gl-aws-amazon-bedrock-api-key-long-lived
+  sev: critical
+  kind: secret
+  desc: 'Identified a pattern that may indicate long-lived Amazon Bedrock API keys, risking unauthorized Amazon Bedrock usage'
+  kw: ["absk"]
+  rx: '\b(ABSK[A-Za-z0-9+/]{109,269}={0,2})(?:[\x60''"\s;]|\\[nr]|$)'
+- id: gl-aws-amazon-bedrock-api-key-short-lived
+  sev: critical
+  kind: secret
+  desc: 'Identified a pattern that may indicate short-lived Amazon Bedrock API keys, risking unauthorized Amazon Bedrock usage'
+  kw: ["bedrock-api-key-"]
+  rx: 'bedrock-api-key-YmVkcm9jay5hbWF6b25hd3MuY29t'
+- id: gl-beamer-api-token
+  sev: high
+  kind: secret
+  desc: 'Detected a Beamer API token, potentially compromising content management and exposing sensitive notifications and update'
+  kw: ["beamer"]
+  rx: '[\w.-]{0,50}?(?:beamer)(?:[ \t\w.-]{0,20})[\s''"]{0,3}(?:=|>|:{1,3}=|\|\||:|=>|\?=|,)[\x60''"\s=]{0,5}(b_[a-z0-9=_\-]{44})(?:[\x60''"\s;]|\\[nr]|$)'
+- id: gl-bitbucket-client-id
+  sev: high
+  kind: secret
+  desc: 'Discovered a potential Bitbucket Client ID, risking unauthorized repository access and potential codebase exposure.'
+  kw: ["bitbucket"]
+  rx: '[\w.-]{0,50}?(?:bitbucket)(?:[ \t\w.-]{0,20})[\s''"]{0,3}(?:=|>|:{1,3}=|\|\||:|=>|\?=|,)[\x60''"\s=]{0,5}([a-z0-9]{32})(?:[\x60''"\s;]|\\[nr]|$)'
+- id: gl-bitbucket-client-secret
+  sev: high
+  kind: secret
+  desc: 'Discovered a potential Bitbucket Client Secret, posing a risk of compromised code repositories and unauthorized access.'
+  kw: ["bitbucket"]
+  rx: '[\w.-]{0,50}?(?:bitbucket)(?:[ \t\w.-]{0,20})[\s''"]{0,3}(?:=|>|:{1,3}=|\|\||:|=>|\?=|,)[\x60''"\s=]{0,5}([a-z0-9=_\-]{64})(?:[\x60''"\s;]|\\[nr]|$)'
+- id: gl-bittrex-access-key
+  sev: high
+  kind: secret
+  desc: 'Identified a Bittrex Access Key, which could lead to unauthorized access to cryptocurrency trading accounts and financia'
+  kw: ["bittrex"]
+  rx: '[\w.-]{0,50}?(?:bittrex)(?:[ \t\w.-]{0,20})[\s''"]{0,3}(?:=|>|:{1,3}=|\|\||:|=>|\?=|,)[\x60''"\s=]{0,5}([a-z0-9]{32})(?:[\x60''"\s;]|\\[nr]|$)'
+- id: gl-bittrex-secret-key
+  sev: high
+  kind: secret
+  desc: 'Detected a Bittrex Secret Key, potentially compromising cryptocurrency transactions and financial security.'
+  kw: ["bittrex"]
+  rx: '[\w.-]{0,50}?(?:bittrex)(?:[ \t\w.-]{0,20})[\s''"]{0,3}(?:=|>|:{1,3}=|\|\||:|=>|\?=|,)[\x60''"\s=]{0,5}([a-z0-9]{32})(?:[\x60''"\s;]|\\[nr]|$)'
+- id: gl-cisco-meraki-api-key
+  sev: high
+  kind: secret
+  desc: 'Cisco Meraki is a cloud-managed IT solution that provides networking, security, and device management through an easy-to'
+  kw: ["meraki"]
+  rx: '[\w.-]{0,50}?(?i:[\w.-]{0,50}?(?:(?-i:[Mm]eraki|MERAKI))(?:[ \t\w.-]{0,20})[\s''"]{0,3})(?:=|>|:{1,3}=|\|\||:|=>|\?=|,)[\x60''"\s=]{0,5}([0-9a-f]{40})(?:[\x60''"\s;]|\\[nr]|$)'
+- id: gl-clickhouse-cloud-api-secret-key
+  sev: high
+  kind: secret
+  desc: 'Identified a pattern that may indicate clickhouse cloud API secret key, risking unauthorized clickhouse cloud api access'
+  kw: ["4b1d"]
+  rx: '\b(4b1d[A-Za-z0-9]{38})\b'
+- id: gl-clojars-api-token
+  sev: high
+  kind: secret
+  desc: 'Uncovered a possible Clojars API token, risking unauthorized access to Clojure libraries and potential code manipulation'
+  kw: ["clojars_"]
+  rx: 'CLOJARS_[a-z0-9]{60}'
+- id: gl-cloudflare-api-key
+  sev: high
+  kind: secret
+  desc: 'Detected a Cloudflare API Key, potentially compromising cloud application deployments and operational security.'
+  kw: ["cloudflare"]
+  rx: '[\w.-]{0,50}?(?:cloudflare)(?:[ \t\w.-]{0,20})[\s''"]{0,3}(?:=|>|:{1,3}=|\|\||:|=>|\?=|,)[\x60''"\s=]{0,5}([a-z0-9_-]{40})(?:[\x60''"\s;]|\\[nr]|$)'
+- id: gl-cloudflare-global-api-key
+  sev: high
+  kind: secret
+  desc: 'Detected a Cloudflare Global API Key, potentially compromising cloud application deployments and operational security.'
+  kw: ["cloudflare"]
+  rx: '[\w.-]{0,50}?(?:cloudflare)(?:[ \t\w.-]{0,20})[\s''"]{0,3}(?:=|>|:{1,3}=|\|\||:|=>|\?=|,)[\x60''"\s=]{0,5}([a-f0-9]{37})(?:[\x60''"\s;]|\\[nr]|$)'
+- id: gl-cloudflare-origin-ca-key
+  sev: high
+  kind: secret
+  desc: 'Detected a Cloudflare Origin CA Key, potentially compromising cloud application deployments and operational security.'
+  kw: ["cloudflare", "v1.0-"]
+  rx: '\b(v1\.0-[a-f0-9]{24}-[a-f0-9]{146})(?:[\x60''"\s;]|\\[nr]|$)'
+- id: gl-codecov-access-token
+  sev: high
+  kind: secret
+  desc: 'Found a pattern resembling a Codecov Access Token, posing a risk of unauthorized access to code coverage reports and sen'
+  kw: ["codecov"]
+  rx: '[\w.-]{0,50}?(?:codecov)(?:[ \t\w.-]{0,20})[\s''"]{0,3}(?:=|>|:{1,3}=|\|\||:|=>|\?=|,)[\x60''"\s=]{0,5}([a-z0-9]{32})(?:[\x60''"\s;]|\\[nr]|$)'
+- id: gl-cohere-api-token
+  sev: high
+  kind: secret
+  desc: 'Identified a Cohere Token, posing a risk of unauthorized access to AI services and data manipulation.'
+  kw: ["cohere", "co_api_key"]
+  rx: '[\w.-]{0,50}?(?i:[\w.-]{0,50}?(?:cohere|CO_API_KEY)(?:[ \t\w.-]{0,20})[\s''"]{0,3})(?:=|>|:{1,3}=|\|\||:|=>|\?=|,)[\x60''"\s=]{0,5}([a-zA-Z0-9]{40})(?:[\x60''"\s;]|\\[nr]|$)'
+- id: gl-coinbase-access-token
+  sev: high
+  kind: secret
+  desc: 'Detected a Coinbase Access Token, posing a risk of unauthorized access to cryptocurrency accounts and financial transact'
+  kw: ["coinbase"]
+  rx: '[\w.-]{0,50}?(?:coinbase)(?:[ \t\w.-]{0,20})[\s''"]{0,3}(?:=|>|:{1,3}=|\|\||:|=>|\?=|,)[\x60''"\s=]{0,5}([a-z0-9_-]{64})(?:[\x60''"\s;]|\\[nr]|$)'
+- id: gl-confluent-access-token
+  sev: high
+  kind: secret
+  desc: 'Identified a Confluent Access Token, which could compromise access to streaming data platforms and sensitive data flow.'
+  kw: ["confluent"]
+  rx: '[\w.-]{0,50}?(?:confluent)(?:[ \t\w.-]{0,20})[\s''"]{0,3}(?:=|>|:{1,3}=|\|\||:|=>|\?=|,)[\x60''"\s=]{0,5}([a-z0-9]{16})(?:[\x60''"\s;]|\\[nr]|$)'
+- id: gl-confluent-secret-key
+  sev: high
+  kind: secret
+  desc: 'Found a Confluent Secret Key, potentially risking unauthorized operations and data access within Confluent services.'
+  kw: ["confluent"]
+  rx: '[\w.-]{0,50}?(?:confluent)(?:[ \t\w.-]{0,20})[\s''"]{0,3}(?:=|>|:{1,3}=|\|\||:|=>|\?=|,)[\x60''"\s=]{0,5}([a-z0-9]{64})(?:[\x60''"\s;]|\\[nr]|$)'
+- id: gl-contentful-delivery-api-token
+  sev: high
+  kind: secret
+  desc: 'Discovered a Contentful delivery API token, posing a risk to content management systems and data integrity.'
+  kw: ["contentful"]
+  rx: '[\w.-]{0,50}?(?:contentful)(?:[ \t\w.-]{0,20})[\s''"]{0,3}(?:=|>|:{1,3}=|\|\||:|=>|\?=|,)[\x60''"\s=]{0,5}([a-z0-9=_\-]{43})(?:[\x60''"\s;]|\\[nr]|$)'
+- id: gl-databricks-api-token
+  sev: high
+  kind: secret
+  desc: 'Uncovered a Databricks API token, which may compromise big data analytics platforms and sensitive data processing.'
+  kw: ["dapi"]
+  rx: '\b(dapi[a-f0-9]{32}(?:-\d)?)(?:[\x60''"\s;]|\\[nr]|$)'
+- id: gl-datadog-access-token
+  sev: high
+  kind: secret
+  desc: 'Detected a Datadog Access Token, potentially risking monitoring and analytics data exposure and manipulation.'
+  kw: ["datadog"]
+  rx: '[\w.-]{0,50}?(?:datadog)(?:[ \t\w.-]{0,20})[\s''"]{0,3}(?:=|>|:{1,3}=|\|\||:|=>|\?=|,)[\x60''"\s=]{0,5}([a-z0-9]{40})(?:[\x60''"\s;]|\\[nr]|$)'
+- id: gl-defined-networking-api-token
+  sev: high
+  kind: secret
+  desc: 'Identified a Defined Networking API token, which could lead to unauthorized network operations and data breaches.'
+  kw: ["dnkey"]
+  rx: '[\w.-]{0,50}?(?:dnkey)(?:[ \t\w.-]{0,20})[\s''"]{0,3}(?:=|>|:{1,3}=|\|\||:|=>|\?=|,)[\x60''"\s=]{0,5}(dnkey-[a-z0-9=_\-]{26}-[a-z0-9=_\-]{52})(?:[\x60''"\s;]|\\[nr]|$)'
+- id: gl-digitalocean-access-token
+  sev: high
+  kind: secret
+  desc: 'Found a DigitalOcean OAuth Access Token, risking unauthorized cloud resource access and data compromise.'
+  kw: ["doo_v1_"]
+  rx: '\b(doo_v1_[a-f0-9]{64})(?:[\x60''"\s;]|\\[nr]|$)'
+- id: gl-digitalocean-pat
+  sev: high
+  kind: secret
+  desc: 'Discovered a DigitalOcean Personal Access Token, posing a threat to cloud infrastructure security and data privacy.'
+  kw: ["dop_v1_"]
+  rx: '\b(dop_v1_[a-f0-9]{64})(?:[\x60''"\s;]|\\[nr]|$)'
+- id: gl-digitalocean-refresh-token
+  sev: high
+  kind: secret
+  desc: 'Uncovered a DigitalOcean OAuth Refresh Token, which could allow prolonged unauthorized access and resource manipulation.'
+  kw: ["dor_v1_"]
+  rx: '\b(dor_v1_[a-f0-9]{64})(?:[\x60''"\s;]|\\[nr]|$)'
+- id: gl-discord-api-token
+  sev: high
+  kind: secret
+  desc: 'Detected a Discord API key, potentially compromising communication channels and user data privacy on Discord.'
+  kw: ["discord"]
+  rx: '[\w.-]{0,50}?(?:discord)(?:[ \t\w.-]{0,20})[\s''"]{0,3}(?:=|>|:{1,3}=|\|\||:|=>|\?=|,)[\x60''"\s=]{0,5}([a-f0-9]{64})(?:[\x60''"\s;]|\\[nr]|$)'
+- id: gl-discord-client-id
+  sev: high
+  kind: secret
+  desc: 'Identified a Discord client ID, which may lead to unauthorized integrations and data exposure in Discord applications.'
+  kw: ["discord"]
+  rx: '[\w.-]{0,50}?(?:discord)(?:[ \t\w.-]{0,20})[\s''"]{0,3}(?:=|>|:{1,3}=|\|\||:|=>|\?=|,)[\x60''"\s=]{0,5}([0-9]{18})(?:[\x60''"\s;]|\\[nr]|$)'
+- id: gl-discord-client-secret
+  sev: high
+  kind: secret
+  desc: 'Discovered a potential Discord client secret, risking compromised Discord bot integrations and data leaks.'
+  kw: ["discord"]
+  rx: '[\w.-]{0,50}?(?:discord)(?:[ \t\w.-]{0,20})[\s''"]{0,3}(?:=|>|:{1,3}=|\|\||:|=>|\?=|,)[\x60''"\s=]{0,5}([a-z0-9=_\-]{32})(?:[\x60''"\s;]|\\[nr]|$)'
+- id: gl-doppler-api-token
+  sev: high
+  kind: secret
+  desc: 'Discovered a Doppler API token, posing a risk to environment and secrets management security.'
+  kw: ["dp.pt."]
+  rx: 'dp\.pt\.[a-z0-9]{43}'
+- id: gl-droneci-access-token
+  sev: high
+  kind: secret
+  desc: 'Detected a Droneci Access Token, potentially compromising continuous integration and deployment workflows.'
+  kw: ["droneci"]
+  rx: '[\w.-]{0,50}?(?:droneci)(?:[ \t\w.-]{0,20})[\s''"]{0,3}(?:=|>|:{1,3}=|\|\||:|=>|\?=|,)[\x60''"\s=]{0,5}([a-z0-9]{32})(?:[\x60''"\s;]|\\[nr]|$)'
+- id: gl-dropbox-api-token
+  sev: high
+  kind: secret
+  desc: 'Identified a Dropbox API secret, which could lead to unauthorized file access and data breaches in Dropbox storage.'
+  kw: ["dropbox"]
+  rx: '[\w.-]{0,50}?(?:dropbox)(?:[ \t\w.-]{0,20})[\s''"]{0,3}(?:=|>|:{1,3}=|\|\||:|=>|\?=|,)[\x60''"\s=]{0,5}([a-z0-9]{15})(?:[\x60''"\s;]|\\[nr]|$)'
+- id: gl-dropbox-long-lived-api-token
+  sev: high
+  kind: secret
+  desc: 'Found a Dropbox long-lived API token, risking prolonged unauthorized access to cloud storage and sensitive data.'
+  kw: ["dropbox"]
+  rx: '[\w.-]{0,50}?(?:dropbox)(?:[ \t\w.-]{0,20})[\s''"]{0,3}(?:=|>|:{1,3}=|\|\||:|=>|\?=|,)[\x60''"\s=]{0,5}([a-z0-9]{11}(AAAAAAAAAA)[a-z0-9\-_=]{43})(?:[\x60''"\s;]|\\[nr]|$)'
+- id: gl-dropbox-short-lived-api-token
+  sev: high
+  kind: secret
+  desc: 'Discovered a Dropbox short-lived API token, posing a risk of temporary but potentially harmful data access and manipulat'
+  kw: ["dropbox"]
+  rx: '[\w.-]{0,50}?(?:dropbox)(?:[ \t\w.-]{0,20})[\s''"]{0,3}(?:=|>|:{1,3}=|\|\||:|=>|\?=|,)[\x60''"\s=]{0,5}(sl\.[a-z0-9\-=_]{135})(?:[\x60''"\s;]|\\[nr]|$)'
+- id: gl-duffel-api-token
+  sev: high
+  kind: secret
+  desc: 'Uncovered a Duffel API token, which may compromise travel platform integrations and sensitive customer data.'
+  kw: ["duffel_"]
+  rx: 'duffel_(?:test|live)_[a-z0-9_\-=]{43}'
+- id: gl-dynatrace-api-token
+  sev: high
+  kind: secret
+  desc: 'Detected a Dynatrace API token, potentially risking application performance monitoring and data exposure.'
+  kw: ["dt0c01."]
+  rx: 'dt0c01\.[a-z0-9]{24}\.[a-z0-9]{64}'
+- id: gl-easypost-api-token
+  sev: high
+  kind: secret
+  desc: 'Identified an EasyPost API token, which could lead to unauthorized postal and shipment service access and data exposure.'
+  kw: ["ezak"]
+  rx: '\bEZAK[a-z0-9]{54}\b'
+- id: gl-easypost-test-api-token
+  sev: high
+  kind: secret
+  desc: 'Detected an EasyPost test API token, risking exposure of test environments and potentially sensitive shipment data.'
+  kw: ["eztk"]
+  rx: '\bEZTK[a-z0-9]{54}\b'
+- id: gl-etsy-access-token
+  sev: high
+  kind: secret
+  desc: 'Found an Etsy Access Token, potentially compromising Etsy shop management and customer data.'
+  kw: ["etsy"]
+  rx: '[\w.-]{0,50}?(?:(?-i:ETSY|[Ee]tsy))(?:[ \t\w.-]{0,20})[\s''"]{0,3}(?:=|>|:{1,3}=|\|\||:|=>|\?=|,)[\x60''"\s=]{0,5}([a-z0-9]{24})(?:[\x60''"\s;]|\\[nr]|$)'
+- id: gl-facebook-access-token
+  sev: high
+  kind: secret
+  desc: 'Discovered a Facebook Access Token, posing a risk of unauthorized access to Facebook accounts and personal data exposure'
+  kw: ["facebook"]
+  rx: '\b(\d{15,16}(\||%)[0-9a-z\-_]{27,40})(?:[\x60''"\s;]|\\[nr]|$)'
+- id: gl-facebook-page-access-token
+  sev: high
+  kind: secret
+  desc: 'Discovered a Facebook Page Access Token, posing a risk of unauthorized access to Facebook accounts and personal data exp'
+  kw: ["eaam", "eaac"]
+  rx: '\b(EAA[MC][a-z0-9]{100,})(?:[\x60''"\s;]|\\[nr]|$)'
+- id: gl-facebook-secret
+  sev: high
+  kind: secret
+  desc: 'Discovered a Facebook Application secret, posing a risk of unauthorized access to Facebook accounts and personal data ex'
+  kw: ["facebook"]
+  rx: '[\w.-]{0,50}?(?:facebook)(?:[ \t\w.-]{0,20})[\s''"]{0,3}(?:=|>|:{1,3}=|\|\||:|=>|\?=|,)[\x60''"\s=]{0,5}([a-f0-9]{32})(?:[\x60''"\s;]|\\[nr]|$)'
+- id: gl-fastly-api-token
+  sev: high
+  kind: secret
+  desc: 'Uncovered a Fastly API key, which may compromise CDN and edge cloud services, leading to content delivery and security i'
+  kw: ["fastly"]
+  rx: '[\w.-]{0,50}?(?:fastly)(?:[ \t\w.-]{0,20})[\s''"]{0,3}(?:=|>|:{1,3}=|\|\||:|=>|\?=|,)[\x60''"\s=]{0,5}([a-z0-9=_\-]{32})(?:[\x60''"\s;]|\\[nr]|$)'
+- id: gl-finicity-api-token
+  sev: high
+  kind: secret
+  desc: 'Detected a Finicity API token, potentially risking financial data access and unauthorized financial operations.'
+  kw: ["finicity"]
+  rx: '[\w.-]{0,50}?(?:finicity)(?:[ \t\w.-]{0,20})[\s''"]{0,3}(?:=|>|:{1,3}=|\|\||:|=>|\?=|,)[\x60''"\s=]{0,5}([a-f0-9]{32})(?:[\x60''"\s;]|\\[nr]|$)'
+- id: gl-finicity-client-secret
+  sev: high
+  kind: secret
+  desc: 'Identified a Finicity Client Secret, which could lead to compromised financial service integrations and data breaches.'
+  kw: ["finicity"]
+  rx: '[\w.-]{0,50}?(?:finicity)(?:[ \t\w.-]{0,20})[\s''"]{0,3}(?:=|>|:{1,3}=|\|\||:|=>|\?=|,)[\x60''"\s=]{0,5}([a-z0-9]{20})(?:[\x60''"\s;]|\\[nr]|$)'
+- id: gl-finnhub-access-token
+  sev: high
+  kind: secret
+  desc: 'Found a Finnhub Access Token, risking unauthorized access to financial market data and analytics.'
+  kw: ["finnhub"]
+  rx: '[\w.-]{0,50}?(?:finnhub)(?:[ \t\w.-]{0,20})[\s''"]{0,3}(?:=|>|:{1,3}=|\|\||:|=>|\?=|,)[\x60''"\s=]{0,5}([a-z0-9]{20})(?:[\x60''"\s;]|\\[nr]|$)'
+- id: gl-flickr-access-token
+  sev: high
+  kind: secret
+  desc: 'Discovered a Flickr Access Token, posing a risk of unauthorized photo management and potential data leakage.'
+  kw: ["flickr"]
+  rx: '[\w.-]{0,50}?(?:flickr)(?:[ \t\w.-]{0,20})[\s''"]{0,3}(?:=|>|:{1,3}=|\|\||:|=>|\?=|,)[\x60''"\s=]{0,5}([a-z0-9]{32})(?:[\x60''"\s;]|\\[nr]|$)'
+- id: gl-flutterwave-encryption-key
+  sev: high
+  kind: secret
+  desc: 'Uncovered a Flutterwave Encryption Key, which may compromise payment processing and sensitive financial information.'
+  kw: ["flwseck_test"]
+  rx: 'FLWSECK_TEST-[a-h0-9]{12}'
+- id: gl-flutterwave-public-key
+  sev: high
+  kind: secret
+  desc: 'Detected a Finicity Public Key, potentially exposing public cryptographic operations and integrations.'
+  kw: ["flwpubk_test"]
+  rx: 'FLWPUBK_TEST-[a-h0-9]{32}-X'
+- id: gl-flutterwave-secret-key
+  sev: high
+  kind: secret
+  desc: 'Identified a Flutterwave Secret Key, risking unauthorized financial transactions and data breaches.'
+  kw: ["flwseck_test"]
+  rx: 'FLWSECK_TEST-[a-h0-9]{32}-X'
+- id: gl-flyio-access-token
+  sev: high
+  kind: secret
+  desc: 'Uncovered a Fly.io API key'
+  kw: ["fo1_", "fm1", "fm2_"]
+  rx: '\b((?:fo1_[\w-]{43}|fm1[ar]_[a-zA-Z0-9+\/]{100,}={0,3}|fm2_[a-zA-Z0-9+\/]{100,}={0,3}))(?:[\x60''"\s;]|\\[nr]|$)'
+- id: gl-frameio-api-token
+  sev: high
+  kind: secret
+  desc: 'Found a Frame.io API token, potentially compromising video collaboration and project management.'
+  kw: ["fio-u-"]
+  rx: 'fio-u-[a-z0-9\-_=]{64}'
+- id: gl-freemius-secret-key
+  sev: high
+  kind: secret
+  desc: 'Detected a Freemius secret key, potentially exposing sensitive information.'
+  kw: ["secret_key"]
+  rx: '["'']secret_key["'']\s*=>\s*["''](sk_[\S]{29})["'']'
+- id: gl-freshbooks-access-token
+  sev: high
+  kind: secret
+  desc: 'Discovered a Freshbooks Access Token, posing a risk to accounting software access and sensitive financial data exposure.'
+  kw: ["freshbooks"]
+  rx: '[\w.-]{0,50}?(?:freshbooks)(?:[ \t\w.-]{0,20})[\s''"]{0,3}(?:=|>|:{1,3}=|\|\||:|=>|\?=|,)[\x60''"\s=]{0,5}([a-z0-9]{64})(?:[\x60''"\s;]|\\[nr]|$)'
+- id: gl-gcp-api-key
+  sev: critical
+  kind: secret
+  desc: 'Uncovered a GCP API key, which could lead to unauthorized access to Google Cloud services and data breaches.'
+  kw: ["aiza"]
+  rx: '\b(AIza[\w-]{35})(?:[\x60''"\s;]|\\[nr]|$)'
+- id: gl-generic-api-key
+  sev: medium
+  kind: secret
+  desc: 'Detected a Generic API Key, potentially exposing access to various services and sensitive operations.'
+  kw: ["access", "api", "auth", "key", "credential", "creds", "passwd", "password", "secret", "token"]
+  rx: '[\w.-]{0,50}?(?:access|auth|(?-i:[Aa]pi|API)|credential|creds|key|passw(?:or)?d|secret|token)(?:[ \t\w.-]{0,20})[\s''"]{0,3}(?:=|>|:{1,3}=|\|\||:|=>|\?=|,)[\x60''"\s=]{0,5}([\w.=-]{10,150}|[a-z0-9][a-z0-9+/]{11,}={0,3})(?:[\x60''"\s;]|\\[nr]|$)'
+- id: gl-github-app-token
+  sev: high
+  kind: secret
+  desc: 'Identified a GitHub App Token, which may compromise GitHub application integrations and source code security.'
+  kw: ["ghu_", "ghs_"]
+  rx: '(?:ghu|ghs)_[0-9a-zA-Z]{36}'
+- id: gl-github-fine-grained-pat
+  sev: high
+  kind: secret
+  desc: 'Found a GitHub Fine-Grained Personal Access Token, risking unauthorized repository access and code manipulation.'
+  kw: ["github_pat_"]
+  rx: 'github_pat_\w{82}'
+- id: gl-github-oauth
+  sev: high
+  kind: secret
+  desc: 'Discovered a GitHub OAuth Access Token, posing a risk of compromised GitHub account integrations and data leaks.'
+  kw: ["gho_"]
+  rx: 'gho_[0-9a-zA-Z]{36}'
+- id: gl-github-pat
+  sev: high
+  kind: secret
+  desc: 'Uncovered a GitHub Personal Access Token, potentially leading to unauthorized repository access and sensitive content ex'
+  kw: ["ghp_"]
+  rx: 'ghp_[0-9a-zA-Z]{36}'
+- id: gl-github-refresh-token
+  sev: high
+  kind: secret
+  desc: 'Detected a GitHub Refresh Token, which could allow prolonged unauthorized access to GitHub services.'
+  kw: ["ghr_"]
+  rx: 'ghr_[0-9a-zA-Z]{36}'
+- id: gl-gitlab-cicd-job-token
+  sev: high
+  kind: secret
+  desc: 'Identified a GitLab CI/CD Job Token, potential access to projects and some APIs on behalf of a user while the CI job is '
+  kw: ["glcbt-"]
+  rx: 'glcbt-[0-9a-zA-Z]{1,5}_[0-9a-zA-Z_-]{20}'
+- id: gl-gitlab-deploy-token
+  sev: high
+  kind: secret
+  desc: 'Identified a GitLab Deploy Token, risking access to repositories, packages and containers with write access.'
+  kw: ["gldt-"]
+  rx: 'gldt-[0-9a-zA-Z_\-]{20}'
+- id: gl-gitlab-feature-flag-client-token
+  sev: high
+  kind: secret
+  desc: 'Identified a GitLab feature flag client token, risks exposing user lists and features flags used by an application.'
+  kw: ["glffct-"]
+  rx: 'glffct-[0-9a-zA-Z_\-]{20}'
+- id: gl-gitlab-feed-token
+  sev: high
+  kind: secret
+  desc: 'Identified a GitLab feed token, risking exposure of user data.'
+  kw: ["glft-"]
+  rx: 'glft-[0-9a-zA-Z_\-]{20}'
+- id: gl-gitlab-incoming-mail-token
+  sev: high
+  kind: secret
+  desc: 'Identified a GitLab incoming mail token, risking manipulation of data sent by mail.'
+  kw: ["glimt-"]
+  rx: 'glimt-[0-9a-zA-Z_\-]{25}'
+- id: gl-gitlab-kubernetes-agent-token
+  sev: high
+  kind: secret
+  desc: 'Identified a GitLab Kubernetes Agent token, risking access to repos and registry of projects connected via agent.'
+  kw: ["glagent-"]
+  rx: 'glagent-[0-9a-zA-Z_\-]{50}'
+- id: gl-gitlab-oauth-app-secret
+  sev: high
+  kind: secret
+  desc: 'Identified a GitLab OIDC Application Secret, risking access to apps using GitLab as authentication provider.'
+  kw: ["gloas-"]
+  rx: 'gloas-[0-9a-zA-Z_\-]{64}'
+- id: gl-gitlab-pat
+  sev: high
+  kind: secret
+  desc: 'Identified a GitLab Personal Access Token, risking unauthorized access to GitLab repositories and codebase exposure.'
+  kw: ["glpat-"]
+  rx: 'glpat-[\w-]{20}'
+- id: gl-gitlab-pat-routable
+  sev: high
+  kind: secret
+  desc: 'Identified a GitLab Personal Access Token (routable), risking unauthorized access to GitLab repositories and codebase ex'
+  kw: ["glpat-"]
+  rx: '\bglpat-[0-9a-zA-Z_-]{27,300}\.[0-9a-z]{2}[0-9a-z]{7}\b'
+- id: gl-gitlab-ptt
+  sev: high
+  kind: secret
+  desc: 'Found a GitLab Pipeline Trigger Token, potentially compromising continuous integration workflows and project security.'
+  kw: ["glptt-"]
+  rx: 'glptt-[0-9a-f]{40}'
+- id: gl-gitlab-rrt
+  sev: high
+  kind: secret
+  desc: 'Discovered a GitLab Runner Registration Token, posing a risk to CI/CD pipeline integrity and unauthorized access.'
+  kw: ["gr1348941"]
+  rx: 'GR1348941[\w-]{20}'
+- id: gl-gitlab-runner-authentication-token
+  sev: high
+  kind: secret
+  desc: 'Discovered a GitLab Runner Authentication Token, posing a risk to CI/CD pipeline integrity and unauthorized access.'
+  kw: ["glrt-"]
+  rx: 'glrt-[0-9a-zA-Z_\-]{20}'
+- id: gl-gitlab-runner-authentication-token-routable
+  sev: high
+  kind: secret
+  desc: 'Discovered a GitLab Runner Authentication Token (Routable), posing a risk to CI/CD pipeline integrity and unauthorized a'
+  kw: ["glrt-"]
+  rx: '\bglrt-t\d_[0-9a-zA-Z_\-]{27,300}\.[0-9a-z]{2}[0-9a-z]{7}\b'
+- id: gl-gitlab-scim-token
+  sev: high
+  kind: secret
+  desc: 'Discovered a GitLab SCIM Token, posing a risk to unauthorized access for a organization or instance.'
+  kw: ["glsoat-"]
+  rx: 'glsoat-[0-9a-zA-Z_\-]{20}'
+- id: gl-gitlab-session-cookie
+  sev: high
+  kind: secret
+  desc: 'Discovered a GitLab Session Cookie, posing a risk to unauthorized access to a user account.'
+  kw: ["_gitlab_session="]
+  rx: '_gitlab_session=[0-9a-z]{32}'
+- id: gl-gitter-access-token
+  sev: high
+  kind: secret
+  desc: 'Uncovered a Gitter Access Token, which may lead to unauthorized access to chat and communication services.'
+  kw: ["gitter"]
+  rx: '[\w.-]{0,50}?(?:gitter)(?:[ \t\w.-]{0,20})[\s''"]{0,3}(?:=|>|:{1,3}=|\|\||:|=>|\?=|,)[\x60''"\s=]{0,5}([a-z0-9_-]{40})(?:[\x60''"\s;]|\\[nr]|$)'
+- id: gl-gocardless-api-token
+  sev: high
+  kind: secret
+  desc: 'Detected a GoCardless API token, potentially risking unauthorized direct debit payment operations and financial data exp'
+  kw: ["live_", "gocardless"]
+  rx: '[\w.-]{0,50}?(?:gocardless)(?:[ \t\w.-]{0,20})[\s''"]{0,3}(?:=|>|:{1,3}=|\|\||:|=>|\?=|,)[\x60''"\s=]{0,5}(live_[a-z0-9\-_=]{40})(?:[\x60''"\s;]|\\[nr]|$)'
+- id: gl-grafana-api-key
+  sev: high
+  kind: secret
+  desc: 'Identified a Grafana API key, which could compromise monitoring dashboards and sensitive data analytics.'
+  kw: ["eyjrijoi"]
+  rx: '\b(eyJrIjoi[A-Za-z0-9]{70,400}={0,3})(?:[\x60''"\s;]|\\[nr]|$)'
+- id: gl-grafana-cloud-api-token
+  sev: high
+  kind: secret
+  desc: 'Found a Grafana cloud API token, risking unauthorized access to cloud-based monitoring services and data exposure.'
+  kw: ["glc_"]
+  rx: '\b(glc_[A-Za-z0-9+/]{32,400}={0,3})(?:[\x60''"\s;]|\\[nr]|$)'
+- id: gl-grafana-service-account-token
+  sev: high
+  kind: secret
+  desc: 'Discovered a Grafana service account token, posing a risk of compromised monitoring services and data integrity.'
+  kw: ["glsa_"]
+  rx: '\b(glsa_[A-Za-z0-9]{32}_[A-Fa-f0-9]{8})(?:[\x60''"\s;]|\\[nr]|$)'
+- id: gl-harness-api-key
+  sev: high
+  kind: secret
+  desc: 'Identified a Harness Access Token (PAT or SAT), risking unauthorized access to a Harness account.'
+  kw: ["pat.", "sat."]
+  rx: '(?:pat|sat)\.[a-zA-Z0-9_-]{22}\.[a-zA-Z0-9]{24}\.[a-zA-Z0-9]{20}'
+- id: gl-hashicorp-tf-api-token
+  sev: high
+  kind: secret
+  desc: 'Uncovered a HashiCorp Terraform user/org API token, which may lead to unauthorized infrastructure management and securit'
+  kw: ["atlasv1"]
+  rx: '[a-z0-9]{14}\.(?-i:atlasv1)\.[a-z0-9\-_=]{60,70}'
+- id: gl-hashicorp-tf-password
+  sev: high
+  kind: secret
+  desc: 'Identified a HashiCorp Terraform password field, risking unauthorized infrastructure configuration and security breaches'
+  kw: ["administrator_login_password", "password"]
+  rx: '[\w.-]{0,50}?(?:administrator_login_password|password)(?:[ \t\w.-]{0,20})[\s''"]{0,3}(?:=|>|:{1,3}=|\|\||:|=>|\?=|,)[\x60''"\s=]{0,5}("[a-z0-9=_\-]{8,20}")(?:[\x60''"\s;]|\\[nr]|$)'
+- id: gl-heroku-api-key
+  sev: high
+  kind: secret
+  desc: 'Detected a Heroku API Key, potentially compromising cloud application deployments and operational security.'
+  kw: ["heroku"]
+  rx: '[\w.-]{0,50}?(?:heroku)(?:[ \t\w.-]{0,20})[\s''"]{0,3}(?:=|>|:{1,3}=|\|\||:|=>|\?=|,)[\x60''"\s=]{0,5}([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})(?:[\x60''"\s;]|\\[nr]|$)'
+- id: gl-heroku-api-key-v2
+  sev: high
+  kind: secret
+  desc: 'Detected a Heroku API Key, potentially compromising cloud application deployments and operational security.'
+  kw: ["hrku-aa"]
+  rx: '\b((HRKU-AA[0-9a-zA-Z_-]{58}))(?:[\x60''"\s;]|\\[nr]|$)'
+- id: gl-hubspot-api-key
+  sev: high
+  kind: secret
+  desc: 'Found a HubSpot API Token, posing a risk to CRM data integrity and unauthorized marketing operations.'
+  kw: ["hubspot"]
+  rx: '[\w.-]{0,50}?(?:hubspot)(?:[ \t\w.-]{0,20})[\s''"]{0,3}(?:=|>|:{1,3}=|\|\||:|=>|\?=|,)[\x60''"\s=]{0,5}([0-9A-F]{8}-[0-9A-F]{4}-[0-9A-F]{4}-[0-9A-F]{4}-[0-9A-F]{12})(?:[\x60''"\s;]|\\[nr]|$)'
+- id: gl-huggingface-access-token
+  sev: high
+  kind: secret
+  desc: 'Discovered a Hugging Face Access token, which could lead to unauthorized access to AI models and sensitive data.'
+  kw: ["hf_"]
+  rx: '\b(hf_(?i:[a-z]{34}))(?:[\x60''"\s;]|\\[nr]|$)'
+- id: gl-huggingface-organization-api-token
+  sev: high
+  kind: secret
+  desc: 'Uncovered a Hugging Face Organization API token, potentially compromising AI organization accounts and associated data.'
+  kw: ["api_org_"]
+  rx: '\b(api_org_(?i:[a-z]{34}))(?:[\x60''"\s;]|\\[nr]|$)'
+- id: gl-infracost-api-token
+  sev: high
+  kind: secret
+  desc: 'Detected an Infracost API Token, risking unauthorized access to cloud cost estimation tools and financial data.'
+  kw: ["ico-"]
+  rx: '\b(ico-[a-zA-Z0-9]{32})(?:[\x60''"\s;]|\\[nr]|$)'
+- id: gl-intercom-api-key
+  sev: high
+  kind: secret
+  desc: 'Identified an Intercom API Token, which could compromise customer communication channels and data privacy.'
+  kw: ["intercom"]
+  rx: '[\w.-]{0,50}?(?:intercom)(?:[ \t\w.-]{0,20})[\s''"]{0,3}(?:=|>|:{1,3}=|\|\||:|=>|\?=|,)[\x60''"\s=]{0,5}([a-z0-9=_\-]{60})(?:[\x60''"\s;]|\\[nr]|$)'
+- id: gl-intra42-client-secret
+  sev: high
+  kind: secret
+  desc: 'Found a Intra42 client secret, which could lead to unauthorized access to the 42School API and sensitive data.'
+  kw: ["intra", "s-s4t2ud-", "s-s4t2af-"]
+  rx: '\b(s-s4t2(?:ud|af)-[abcdef0123456789]{64})(?:[\x60''"\s;]|\\[nr]|$)'
+- id: gl-jfrog-api-key
+  sev: high
+  kind: secret
+  desc: 'Found a JFrog API Key, posing a risk of unauthorized access to software artifact repositories and build pipelines.'
+  kw: ["jfrog", "artifactory", "bintray", "xray"]
+  rx: '[\w.-]{0,50}?(?:jfrog|artifactory|bintray|xray)(?:[ \t\w.-]{0,20})[\s''"]{0,3}(?:=|>|:{1,3}=|\|\||:|=>|\?=|,)[\x60''"\s=]{0,5}([a-z0-9]{73})(?:[\x60''"\s;]|\\[nr]|$)'
+- id: gl-jfrog-identity-token
+  sev: high
+  kind: secret
+  desc: 'Discovered a JFrog Identity Token, potentially compromising access to JFrog services and sensitive software artifacts.'
+  kw: ["jfrog", "artifactory", "bintray", "xray"]
+  rx: '[\w.-]{0,50}?(?:jfrog|artifactory|bintray|xray)(?:[ \t\w.-]{0,20})[\s''"]{0,3}(?:=|>|:{1,3}=|\|\||:|=>|\?=|,)[\x60''"\s=]{0,5}([a-z0-9]{64})(?:[\x60''"\s;]|\\[nr]|$)'
+- id: gl-jwt-base64
+  sev: medium
+  kind: secret
+  desc: 'Detected a Base64-encoded JSON Web Token, posing a risk of exposing encoded authentication and data exchange information'
+  kw: ["zxlk"]
+  rx: '\bZXlK(?:(?P<alg>aGJHY2lPaU)|(?P<apu>aGNIVWlPaU)|(?P<apv>aGNIWWlPaU)|(?P<aud>aGRXUWlPaU)|(?P<b64>aU5qUWlP)|(?P<crit>amNtbDBJanBi)|(?P<cty>amRIa2lPaU)|(?P<epk>bGNHc2lPbn)|(?P<enc>bGJtTWlPaU)|(?P<jku>cWEzVWlPaU)|(?P<jwk>cWQyc2lPb)|(?P<iss>cGMzTWlPaU)|(?P<iv>cGRpSTZJ)|(?P<kid>cmFXUWlP)|(?P<key_ops>clpYbGZiM0J6SWpwY)|(?P<kty>cmRIa2lPaUp)|(?P<nonce>dWIyNWpaU0k2)|(?P<p2c>d01tTWlP)|(?P<p2s>d01uTWlPaU)|(?P<ppt>d2NIUWlPaU)|(?P<sub>emRXSWlPaU)|(?P<svt>emRuUWlP)|(?P<tag>MFlXY2lPaU)|(?P<typ>MGVYQWlPaUp)|(?P<url>MWNtd2l)|(?P<use>MWMyVWlPaUp)|(?P<ver>MlpYSWlPaU)|(?P<version>MlpYSnphVzl1SWpv)|(?P<x>NElqb2)|(?P<x5c>NE5XTWlP)|(?P<x5t>NE5YUWlPaU)|(?P<x5ts256>NE5YUWpVekkxTmlJNkl)|(?P<x5u>NE5YVWlPaU)|(?P<zip>NmFYQWlPaU))[a-zA-Z0-9\/\\_+\-\r\n]{40,}={0,2}'
+- id: gl-kraken-access-token
+  sev: high
+  kind: secret
+  desc: 'Identified a Kraken Access Token, potentially compromising cryptocurrency trading accounts and financial security.'
+  kw: ["kraken"]
+  rx: '[\w.-]{0,50}?(?:kraken)(?:[ \t\w.-]{0,20})[\s''"]{0,3}(?:=|>|:{1,3}=|\|\||:|=>|\?=|,)[\x60''"\s=]{0,5}([a-z0-9\/=_\+\-]{80,90})(?:[\x60''"\s;]|\\[nr]|$)'
+- id: gl-kubernetes-secret-yaml
+  sev: high
+  kind: secret
+  desc: 'Possible Kubernetes Secret detected, posing a risk of leaking credentials/tokens from your deployments'
+  kw: ["secret"]
+  rx: '(?:\bkind:[ \t]*["'']?\bsecret\b["'']?(?s:.){0,200}?\bdata:(?s:.){0,100}?\s+([\w.-]+:(?:[ \t]*(?:\||>[-+]?)\s+)?[ \t]*(?:["'']?[a-z0-9+/]{10,}={0,3}["'']?|\{\{[ \t\w"|$:=,.-]+}}|""|''''))|\bdata:(?s:.){0,100}?\s+([\w.-]+:(?:[ \t]*(?:\||>[-+]?)\s+)?[ \t]*(?:["'']?[a-z0-9+/]{10,}={0,3}["'']?|\{\{[ \t\w"|$:=,.-]+}}|""|''''))(?s:.){0,200}?\bkind:[ \t]*["'']?\bsecret\b["'']?)'
+- id: gl-kucoin-access-token
+  sev: high
+  kind: secret
+  desc: 'Found a Kucoin Access Token, risking unauthorized access to cryptocurrency exchange services and transactions.'
+  kw: ["kucoin"]
+  rx: '[\w.-]{0,50}?(?:kucoin)(?:[ \t\w.-]{0,20})[\s''"]{0,3}(?:=|>|:{1,3}=|\|\||:|=>|\?=|,)[\x60''"\s=]{0,5}([a-f0-9]{24})(?:[\x60''"\s;]|\\[nr]|$)'
+- id: gl-kucoin-secret-key
+  sev: high
+  kind: secret
+  desc: 'Discovered a Kucoin Secret Key, which could lead to compromised cryptocurrency operations and financial data breaches.'
+  kw: ["kucoin"]
+  rx: '[\w.-]{0,50}?(?:kucoin)(?:[ \t\w.-]{0,20})[\s''"]{0,3}(?:=|>|:{1,3}=|\|\||:|=>|\?=|,)[\x60''"\s=]{0,5}([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})(?:[\x60''"\s;]|\\[nr]|$)'
+- id: gl-launchdarkly-access-token
+  sev: high
+  kind: secret
+  desc: 'Uncovered a Launchdarkly Access Token, potentially compromising feature flag management and application functionality.'
+  kw: ["launchdarkly"]
+  rx: '[\w.-]{0,50}?(?:launchdarkly)(?:[ \t\w.-]{0,20})[\s''"]{0,3}(?:=|>|:{1,3}=|\|\||:|=>|\?=|,)[\x60''"\s=]{0,5}([a-z0-9=_\-]{40})(?:[\x60''"\s;]|\\[nr]|$)'
+- id: gl-linear-api-key
+  sev: high
+  kind: secret
+  desc: 'Detected a Linear API Token, posing a risk to project management tools and sensitive task data.'
+  kw: ["lin_api_"]
+  rx: 'lin_api_[a-z0-9]{40}'
+- id: gl-linear-client-secret
+  sev: high
+  kind: secret
+  desc: 'Identified a Linear Client Secret, which may compromise secure integrations and sensitive project management data.'
+  kw: ["linear"]
+  rx: '[\w.-]{0,50}?(?:linear)(?:[ \t\w.-]{0,20})[\s''"]{0,3}(?:=|>|:{1,3}=|\|\||:|=>|\?=|,)[\x60''"\s=]{0,5}([a-f0-9]{32})(?:[\x60''"\s;]|\\[nr]|$)'
+- id: gl-linkedin-client-id
+  sev: high
+  kind: secret
+  desc: 'Found a LinkedIn Client ID, risking unauthorized access to LinkedIn integrations and professional data exposure.'
+  kw: ["linkedin", "linked_in", "linked-in"]
+  rx: '[\w.-]{0,50}?(?:linked[_-]?in)(?:[ \t\w.-]{0,20})[\s''"]{0,3}(?:=|>|:{1,3}=|\|\||:|=>|\?=|,)[\x60''"\s=]{0,5}([a-z0-9]{14})(?:[\x60''"\s;]|\\[nr]|$)'
+- id: gl-linkedin-client-secret
+  sev: high
+  kind: secret
+  desc: 'Discovered a LinkedIn Client secret, potentially compromising LinkedIn application integrations and user data.'
+  kw: ["linkedin", "linked_in", "linked-in"]
+  rx: '[\w.-]{0,50}?(?:linked[_-]?in)(?:[ \t\w.-]{0,20})[\s''"]{0,3}(?:=|>|:{1,3}=|\|\||:|=>|\?=|,)[\x60''"\s=]{0,5}([a-z0-9]{16})(?:[\x60''"\s;]|\\[nr]|$)'
+- id: gl-lob-api-key
+  sev: high
+  kind: secret
+  desc: 'Uncovered a Lob API Key, which could lead to unauthorized access to mailing and address verification services.'
+  kw: ["test_", "live_"]
+  rx: '[\w.-]{0,50}?(?:lob)(?:[ \t\w.-]{0,20})[\s''"]{0,3}(?:=|>|:{1,3}=|\|\||:|=>|\?=|,)[\x60''"\s=]{0,5}((live|test)_[a-f0-9]{35})(?:[\x60''"\s;]|\\[nr]|$)'
+- id: gl-lob-pub-api-key
+  sev: high
+  kind: secret
+  desc: 'Detected a Lob Publishable API Key, posing a risk of exposing mail and print service integrations.'
+  kw: ["test_pub", "live_pub", "_pub"]
+  rx: '[\w.-]{0,50}?(?:lob)(?:[ \t\w.-]{0,20})[\s''"]{0,3}(?:=|>|:{1,3}=|\|\||:|=>|\?=|,)[\x60''"\s=]{0,5}((test|live)_pub_[a-f0-9]{31})(?:[\x60''"\s;]|\\[nr]|$)'
+- id: gl-looker-client-id
+  sev: high
+  kind: secret
+  desc: 'Found a Looker Client ID, risking unauthorized access to a Looker account and exposing sensitive data.'
+  kw: ["looker"]
+  rx: '[\w.-]{0,50}?(?:looker)(?:[ \t\w.-]{0,20})[\s''"]{0,3}(?:=|>|:{1,3}=|\|\||:|=>|\?=|,)[\x60''"\s=]{0,5}([a-z0-9]{20})(?:[\x60''"\s;]|\\[nr]|$)'
+- id: gl-looker-client-secret
+  sev: high
+  kind: secret
+  desc: 'Found a Looker Client Secret, risking unauthorized access to a Looker account and exposing sensitive data.'
+  kw: ["looker"]
+  rx: '[\w.-]{0,50}?(?:looker)(?:[ \t\w.-]{0,20})[\s''"]{0,3}(?:=|>|:{1,3}=|\|\||:|=>|\?=|,)[\x60''"\s=]{0,5}([a-z0-9]{24})(?:[\x60''"\s;]|\\[nr]|$)'
+- id: gl-mailchimp-api-key
+  sev: high
+  kind: secret
+  desc: 'Identified a Mailchimp API key, potentially compromising email marketing campaigns and subscriber data.'
+  kw: ["mailchimp"]
+  rx: '[\w.-]{0,50}?(?:MailchimpSDK.initialize|mailchimp)(?:[ \t\w.-]{0,20})[\s''"]{0,3}(?:=|>|:{1,3}=|\|\||:|=>|\?=|,)[\x60''"\s=]{0,5}([a-f0-9]{32}-us\d\d)(?:[\x60''"\s;]|\\[nr]|$)'
+- id: gl-mailgun-private-api-token
+  sev: high
+  kind: secret
+  desc: 'Found a Mailgun private API token, risking unauthorized email service operations and data breaches.'
+  kw: ["mailgun"]
+  rx: '[\w.-]{0,50}?(?:mailgun)(?:[ \t\w.-]{0,20})[\s''"]{0,3}(?:=|>|:{1,3}=|\|\||:|=>|\?=|,)[\x60''"\s=]{0,5}(key-[a-f0-9]{32})(?:[\x60''"\s;]|\\[nr]|$)'
+- id: gl-mailgun-pub-key
+  sev: high
+  kind: secret
+  desc: 'Discovered a Mailgun public validation key, which could expose email verification processes and associated data.'
+  kw: ["mailgun"]
+  rx: '[\w.-]{0,50}?(?:mailgun)(?:[ \t\w.-]{0,20})[\s''"]{0,3}(?:=|>|:{1,3}=|\|\||:|=>|\?=|,)[\x60''"\s=]{0,5}(pubkey-[a-f0-9]{32})(?:[\x60''"\s;]|\\[nr]|$)'
+- id: gl-mailgun-signing-key
+  sev: high
+  kind: secret
+  desc: 'Uncovered a Mailgun webhook signing key, potentially compromising email automation and data integrity.'
+  kw: ["mailgun"]
+  rx: '[\w.-]{0,50}?(?:mailgun)(?:[ \t\w.-]{0,20})[\s''"]{0,3}(?:=|>|:{1,3}=|\|\||:|=>|\?=|,)[\x60''"\s=]{0,5}([a-h0-9]{32}-[a-h0-9]{8}-[a-h0-9]{8})(?:[\x60''"\s;]|\\[nr]|$)'
+- id: gl-mapbox-api-token
+  sev: high
+  kind: secret
+  desc: 'Detected a MapBox API token, posing a risk to geospatial services and sensitive location data exposure.'
+  kw: ["mapbox"]
+  rx: '[\w.-]{0,50}?(?:mapbox)(?:[ \t\w.-]{0,20})[\s''"]{0,3}(?:=|>|:{1,3}=|\|\||:|=>|\?=|,)[\x60''"\s=]{0,5}(pk\.[a-z0-9]{60}\.[a-z0-9]{22})(?:[\x60''"\s;]|\\[nr]|$)'
+- id: gl-mattermost-access-token
+  sev: high
+  kind: secret
+  desc: 'Identified a Mattermost Access Token, which may compromise team communication channels and data privacy.'
+  kw: ["mattermost"]
+  rx: '[\w.-]{0,50}?(?:mattermost)(?:[ \t\w.-]{0,20})[\s''"]{0,3}(?:=|>|:{1,3}=|\|\||:|=>|\?=|,)[\x60''"\s=]{0,5}([a-z0-9]{26})(?:[\x60''"\s;]|\\[nr]|$)'
+- id: gl-maxmind-license-key
+  sev: high
+  kind: secret
+  desc: 'Discovered a potential MaxMind license key.'
+  kw: ["_mmk"]
+  rx: '\b([A-Za-z0-9]{6}_[A-Za-z0-9]{29}_mmk)(?:[\x60''"\s;]|\\[nr]|$)'
+- id: gl-messagebird-api-token
+  sev: high
+  kind: secret
+  desc: 'Found a MessageBird API token, risking unauthorized access to communication platforms and message data.'
+  kw: ["messagebird", "message-bird", "message_bird"]
+  rx: '[\w.-]{0,50}?(?:message[_-]?bird)(?:[ \t\w.-]{0,20})[\s''"]{0,3}(?:=|>|:{1,3}=|\|\||:|=>|\?=|,)[\x60''"\s=]{0,5}([a-z0-9]{25})(?:[\x60''"\s;]|\\[nr]|$)'
+- id: gl-messagebird-client-id
+  sev: high
+  kind: secret
+  desc: 'Discovered a MessageBird client ID, potentially compromising API integrations and sensitive communication data.'
+  kw: ["messagebird", "message-bird", "message_bird"]
+  rx: '[\w.-]{0,50}?(?:message[_-]?bird)(?:[ \t\w.-]{0,20})[\s''"]{0,3}(?:=|>|:{1,3}=|\|\||:|=>|\?=|,)[\x60''"\s=]{0,5}([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})(?:[\x60''"\s;]|\\[nr]|$)'
+- id: gl-microsoft-teams-webhook
+  sev: high
+  kind: secret
+  desc: 'Uncovered a Microsoft Teams Webhook, which could lead to unauthorized access to team collaboration tools and data leaks.'
+  kw: ["webhook.office.com", "webhookb2", "incomingwebhook"]
+  rx: 'https://[a-z0-9]+\.webhook\.office\.com/webhookb2/[a-z0-9]{8}-([a-z0-9]{4}-){3}[a-z0-9]{12}@[a-z0-9]{8}-([a-z0-9]{4}-){3}[a-z0-9]{12}/IncomingWebhook/[a-z0-9]{32}/[a-z0-9]{8}-([a-z0-9]{4}-){3}[a-z0-9]{12}'
+- id: gl-netlify-access-token
+  sev: high
+  kind: secret
+  desc: 'Detected a Netlify Access Token, potentially compromising web hosting services and site management.'
+  kw: ["netlify"]
+  rx: '[\w.-]{0,50}?(?:netlify)(?:[ \t\w.-]{0,20})[\s''"]{0,3}(?:=|>|:{1,3}=|\|\||:|=>|\?=|,)[\x60''"\s=]{0,5}([a-z0-9=_\-]{40,46})(?:[\x60''"\s;]|\\[nr]|$)'
+- id: gl-new-relic-browser-api-token
+  sev: high
+  kind: secret
+  desc: 'Identified a New Relic ingest browser API token, risking unauthorized access to application performance data and analyti'
+  kw: ["nrjs-"]
+  rx: '[\w.-]{0,50}?(?:new-relic|newrelic|new_relic)(?:[ \t\w.-]{0,20})[\s''"]{0,3}(?:=|>|:{1,3}=|\|\||:|=>|\?=|,)[\x60''"\s=]{0,5}(NRJS-[a-f0-9]{19})(?:[\x60''"\s;]|\\[nr]|$)'
+- id: gl-new-relic-insert-key
+  sev: high
+  kind: secret
+  desc: 'Discovered a New Relic insight insert key, compromising data injection into the platform.'
+  kw: ["nrii-"]
+  rx: '[\w.-]{0,50}?(?:new-relic|newrelic|new_relic)(?:[ \t\w.-]{0,20})[\s''"]{0,3}(?:=|>|:{1,3}=|\|\||:|=>|\?=|,)[\x60''"\s=]{0,5}(NRII-[a-z0-9-]{32})(?:[\x60''"\s;]|\\[nr]|$)'
+- id: gl-new-relic-user-api-id
+  sev: high
+  kind: secret
+  desc: 'Found a New Relic user API ID, posing a risk to application monitoring services and data integrity.'
+  kw: ["new-relic", "newrelic", "new_relic"]
+  rx: '[\w.-]{0,50}?(?:new-relic|newrelic|new_relic)(?:[ \t\w.-]{0,20})[\s''"]{0,3}(?:=|>|:{1,3}=|\|\||:|=>|\?=|,)[\x60''"\s=]{0,5}([a-z0-9]{64})(?:[\x60''"\s;]|\\[nr]|$)'
+- id: gl-new-relic-user-api-key
+  sev: high
+  kind: secret
+  desc: 'Discovered a New Relic user API Key, which could lead to compromised application insights and performance monitoring.'
+  kw: ["nrak"]
+  rx: '[\w.-]{0,50}?(?:new-relic|newrelic|new_relic)(?:[ \t\w.-]{0,20})[\s''"]{0,3}(?:=|>|:{1,3}=|\|\||:|=>|\?=|,)[\x60''"\s=]{0,5}(NRAK-[a-z0-9]{27})(?:[\x60''"\s;]|\\[nr]|$)'
+- id: gl-notion-api-token
+  sev: high
+  kind: secret
+  desc: 'Notion API token'
+  kw: ["ntn_"]
+  rx: '\b(ntn_[0-9]{11}[A-Za-z0-9]{32}[A-Za-z0-9]{3})(?:[\x60''"\s;]|\\[nr]|$)'
+- id: gl-npm-access-token
+  sev: high
+  kind: secret
+  desc: 'Uncovered an npm access token, potentially compromising package management and code repository access.'
+  kw: ["npm_"]
+  rx: '\b(npm_[a-z0-9]{36})(?:[\x60''"\s;]|\\[nr]|$)'
+- id: gl-nuget-config-password
+  sev: high
+  kind: secret
+  desc: 'Identified a password within a Nuget config file, potentially compromising package management access.'
+  kw: ["<add key="]
+  rx: '<add key=\"(?:(?:ClearText)?Password)\"\s*value=\"(.{8,})\"\s*/>'
+- id: gl-nytimes-access-token
+  sev: high
+  kind: secret
+  desc: 'Detected a Nytimes Access Token, risking unauthorized access to New York Times APIs and content services.'
+  kw: ["nytimes", "new-york-times", "newyorktimes"]
+  rx: '[\w.-]{0,50}?(?:nytimes|new-york-times,|newyorktimes)(?:[ \t\w.-]{0,20})[\s''"]{0,3}(?:=|>|:{1,3}=|\|\||:|=>|\?=|,)[\x60''"\s=]{0,5}([a-z0-9=_\-]{32})(?:[\x60''"\s;]|\\[nr]|$)'
+- id: gl-octopus-deploy-api-key
+  sev: high
+  kind: secret
+  desc: 'Discovered a potential Octopus Deploy API key, risking application deployments and operational security.'
+  kw: ["api-"]
+  rx: '\b(API-[A-Z0-9]{26})(?:[\x60''"\s;]|\\[nr]|$)'
+- id: gl-okta-access-token
+  sev: high
+  kind: secret
+  desc: 'Identified an Okta Access Token, which may compromise identity management services and user authentication data.'
+  kw: ["okta"]
+  rx: '[\w.-]{0,50}?(?i:[\w.-]{0,50}?(?:(?-i:[Oo]kta|OKTA))(?:[ \t\w.-]{0,20})[\s''"]{0,3})(?:=|>|:{1,3}=|\|\||:|=>|\?=|,)[\x60''"\s=]{0,5}(00[\w=\-]{40})(?:[\x60''"\s;]|\\[nr]|$)'
+- id: gl-openai-api-key
+  sev: high
+  kind: secret
+  desc: 'Found an OpenAI API Key, posing a risk of unauthorized access to AI services and data manipulation.'
+  kw: ["t3blbkfj"]
+  rx: '\b(sk-(?:proj|svcacct|admin)-(?:[A-Za-z0-9_-]{74}|[A-Za-z0-9_-]{58})T3BlbkFJ(?:[A-Za-z0-9_-]{74}|[A-Za-z0-9_-]{58})\b|sk-[a-zA-Z0-9]{20}T3BlbkFJ[a-zA-Z0-9]{20})(?:[\x60''"\s;]|\\[nr]|$)'
+- id: gl-perplexity-api-key
+  sev: high
+  kind: secret
+  desc: 'Detected a Perplexity API key, which could lead to unauthorized access to Perplexity AI services and data exposure.'
+  kw: ["pplx-"]
+  rx: '\b(pplx-[a-zA-Z0-9]{48})(?:[\x60''"\s;]|\\[nr]|$|\b)'
+- id: gl-plaid-api-token
+  sev: high
+  kind: secret
+  desc: 'Discovered a Plaid API Token, potentially compromising financial data aggregation and banking services.'
+  kw: ["plaid"]
+  rx: '[\w.-]{0,50}?(?:plaid)(?:[ \t\w.-]{0,20})[\s''"]{0,3}(?:=|>|:{1,3}=|\|\||:|=>|\?=|,)[\x60''"\s=]{0,5}(access-(?:sandbox|development|production)-[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})(?:[\x60''"\s;]|\\[nr]|$)'
+- id: gl-plaid-client-id
+  sev: high
+  kind: secret
+  desc: 'Uncovered a Plaid Client ID, which could lead to unauthorized financial service integrations and data breaches.'
+  kw: ["plaid"]
+  rx: '[\w.-]{0,50}?(?:plaid)(?:[ \t\w.-]{0,20})[\s''"]{0,3}(?:=|>|:{1,3}=|\|\||:|=>|\?=|,)[\x60''"\s=]{0,5}([a-z0-9]{24})(?:[\x60''"\s;]|\\[nr]|$)'
+- id: gl-plaid-secret-key
+  sev: high
+  kind: secret
+  desc: 'Detected a Plaid Secret key, risking unauthorized access to financial accounts and sensitive transaction data.'
+  kw: ["plaid"]
+  rx: '[\w.-]{0,50}?(?:plaid)(?:[ \t\w.-]{0,20})[\s''"]{0,3}(?:=|>|:{1,3}=|\|\||:|=>|\?=|,)[\x60''"\s=]{0,5}([a-z0-9]{30})(?:[\x60''"\s;]|\\[nr]|$)'
+- id: gl-planetscale-api-token
+  sev: high
+  kind: secret
+  desc: 'Identified a PlanetScale API token, potentially compromising database management and operations.'
+  kw: ["pscale_tkn_"]
+  rx: '\b(pscale_tkn_[\w=\.-]{32,64})(?:[\x60''"\s;]|\\[nr]|$)'
+- id: gl-planetscale-oauth-token
+  sev: high
+  kind: secret
+  desc: 'Found a PlanetScale OAuth token, posing a risk to database access control and sensitive data integrity.'
+  kw: ["pscale_oauth_"]
+  rx: '\b(pscale_oauth_[\w=\.-]{32,64})(?:[\x60''"\s;]|\\[nr]|$)'
+- id: gl-planetscale-password
+  sev: high
+  kind: secret
+  desc: 'Discovered a PlanetScale password, which could lead to unauthorized database operations and data breaches.'
+  kw: ["pscale_pw_"]
+  rx: '\b(pscale_pw_[\w=\.-]{32,64})(?:[\x60''"\s;]|\\[nr]|$)'
+- id: gl-postman-api-token
+  sev: high
+  kind: secret
+  desc: 'Uncovered a Postman API token, potentially compromising API testing and development workflows.'
+  kw: ["pmak-"]
+  rx: '\b(PMAK-[a-f0-9]{24}\-[a-f0-9]{34})(?:[\x60''"\s;]|\\[nr]|$)'
+- id: gl-prefect-api-token
+  sev: high
+  kind: secret
+  desc: 'Detected a Prefect API token, risking unauthorized access to workflow management and automation services.'
+  kw: ["pnu_"]
+  rx: '\b(pnu_[a-zA-Z0-9]{36})(?:[\x60''"\s;]|\\[nr]|$)'
+- id: gl-private-key
+  sev: critical
+  kind: secret
+  desc: 'Identified a Private Key, which may compromise cryptographic security and sensitive data encryption.'
+  kw: ["-----begin"]
+  rx: '-----BEGIN[ A-Z0-9_-]{0,100}PRIVATE KEY(?: BLOCK)?-----[\s\S-]{64,}?KEY(?: BLOCK)?-----'
+- id: gl-privateai-api-token
+  sev: high
+  kind: secret
+  desc: 'Identified a PrivateAI Token, posing a risk of unauthorized access to AI services and data manipulation.'
+  kw: ["privateai", "private_ai", "private-ai"]
+  rx: '[\w.-]{0,50}?(?i:[\w.-]{0,50}?(?:private[_-]?ai)(?:[ \t\w.-]{0,20})[\s''"]{0,3})(?:=|>|:{1,3}=|\|\||:|=>|\?=|,)[\x60''"\s=]{0,5}([a-z0-9]{32})(?:[\x60''"\s;]|\\[nr]|$)'
+- id: gl-pulumi-api-token
+  sev: high
+  kind: secret
+  desc: 'Found a Pulumi API token, posing a risk to infrastructure as code services and cloud resource management.'
+  kw: ["pul-"]
+  rx: '\b(pul-[a-f0-9]{40})(?:[\x60''"\s;]|\\[nr]|$)'
+- id: gl-pypi-upload-token
+  sev: high
+  kind: secret
+  desc: 'Discovered a PyPI upload token, potentially compromising Python package distribution and repository integrity.'
+  kw: ["pypi-ageichlwas5vcmc"]
+  rx: 'pypi-AgEIcHlwaS5vcmc[\w-]{50,1000}'
+- id: gl-rapidapi-access-token
+  sev: high
+  kind: secret
+  desc: 'Uncovered a RapidAPI Access Token, which could lead to unauthorized access to various APIs and data services.'
+  kw: ["rapidapi"]
+  rx: '[\w.-]{0,50}?(?:rapidapi)(?:[ \t\w.-]{0,20})[\s''"]{0,3}(?:=|>|:{1,3}=|\|\||:|=>|\?=|,)[\x60''"\s=]{0,5}([a-z0-9_-]{50})(?:[\x60''"\s;]|\\[nr]|$)'
+- id: gl-readme-api-token
+  sev: high
+  kind: secret
+  desc: 'Detected a Readme API token, risking unauthorized documentation management and content exposure.'
+  kw: ["rdme_"]
+  rx: '\b(rdme_[a-z0-9]{70})(?:[\x60''"\s;]|\\[nr]|$)'
+- id: gl-rubygems-api-token
+  sev: high
+  kind: secret
+  desc: 'Identified a Rubygem API token, potentially compromising Ruby library distribution and package management.'
+  kw: ["rubygems_"]
+  rx: '\b(rubygems_[a-f0-9]{48})(?:[\x60''"\s;]|\\[nr]|$)'
+- id: gl-scalingo-api-token
+  sev: high
+  kind: secret
+  desc: 'Found a Scalingo API token, posing a risk to cloud platform services and application deployment security.'
+  kw: ["tk-us-"]
+  rx: '\b(tk-us-[\w-]{48})(?:[\x60''"\s;]|\\[nr]|$)'
+- id: gl-sendbird-access-id
+  sev: high
+  kind: secret
+  desc: 'Discovered a Sendbird Access ID, which could compromise chat and messaging platform integrations.'
+  kw: ["sendbird"]
+  rx: '[\w.-]{0,50}?(?:sendbird)(?:[ \t\w.-]{0,20})[\s''"]{0,3}(?:=|>|:{1,3}=|\|\||:|=>|\?=|,)[\x60''"\s=]{0,5}([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})(?:[\x60''"\s;]|\\[nr]|$)'
+- id: gl-sendbird-access-token
+  sev: high
+  kind: secret
+  desc: 'Uncovered a Sendbird Access Token, potentially risking unauthorized access to communication services and user data.'
+  kw: ["sendbird"]
+  rx: '[\w.-]{0,50}?(?:sendbird)(?:[ \t\w.-]{0,20})[\s''"]{0,3}(?:=|>|:{1,3}=|\|\||:|=>|\?=|,)[\x60''"\s=]{0,5}([a-f0-9]{40})(?:[\x60''"\s;]|\\[nr]|$)'
+- id: gl-sendgrid-api-token
+  sev: high
+  kind: secret
+  desc: 'Detected a SendGrid API token, posing a risk of unauthorized email service operations and data exposure.'
+  kw: ["sg."]
+  rx: '\b(SG\.[a-z0-9=_\-\.]{66})(?:[\x60''"\s;]|\\[nr]|$)'
+- id: gl-sendinblue-api-token
+  sev: high
+  kind: secret
+  desc: 'Identified a Sendinblue API token, which may compromise email marketing services and subscriber data privacy.'
+  kw: ["xkeysib-"]
+  rx: '\b(xkeysib-[a-f0-9]{64}\-[a-z0-9]{16})(?:[\x60''"\s;]|\\[nr]|$)'
+- id: gl-sentry-access-token
+  sev: high
+  kind: secret
+  desc: 'Found a Sentry.io Access Token (old format), risking unauthorized access to error tracking services and sensitive applic'
+  kw: ["sentry"]
+  rx: '[\w.-]{0,50}?(?:sentry)(?:[ \t\w.-]{0,20})[\s''"]{0,3}(?:=|>|:{1,3}=|\|\||:|=>|\?=|,)[\x60''"\s=]{0,5}([a-f0-9]{64})(?:[\x60''"\s;]|\\[nr]|$)'
+- id: gl-sentry-user-token
+  sev: high
+  kind: secret
+  desc: 'Found a Sentry.io User Token, risking unauthorized access to error tracking services and sensitive application data.'
+  kw: ["sntryu_"]
+  rx: '\b(sntryu_[a-f0-9]{64})(?:[\x60''"\s;]|\\[nr]|$)'
+- id: gl-settlemint-application-access-token
+  sev: high
+  kind: secret
+  desc: 'Found a Settlemint Application Access Token.'
+  kw: ["sm_aat"]
+  rx: '\b(sm_aat_[a-zA-Z0-9]{16})(?:[\x60''"\s;]|\\[nr]|$)'
+- id: gl-settlemint-personal-access-token
+  sev: high
+  kind: secret
+  desc: 'Found a Settlemint Personal Access Token.'
+  kw: ["sm_pat"]
+  rx: '\b(sm_pat_[a-zA-Z0-9]{16})(?:[\x60''"\s;]|\\[nr]|$)'
+- id: gl-settlemint-service-access-token
+  sev: high
+  kind: secret
+  desc: 'Found a Settlemint Service Access Token.'
+  kw: ["sm_sat"]
+  rx: '\b(sm_sat_[a-zA-Z0-9]{16})(?:[\x60''"\s;]|\\[nr]|$)'
+- id: gl-shippo-api-token
+  sev: high
+  kind: secret
+  desc: 'Discovered a Shippo API token, potentially compromising shipping services and customer order data.'
+  kw: ["shippo_"]
+  rx: '\b(shippo_(?:live|test)_[a-fA-F0-9]{40})(?:[\x60''"\s;]|\\[nr]|$)'
+- id: gl-shopify-access-token
+  sev: high
+  kind: secret
+  desc: 'Uncovered a Shopify access token, which could lead to unauthorized e-commerce platform access and data breaches.'
+  kw: ["shpat_"]
+  rx: 'shpat_[a-fA-F0-9]{32}'
+- id: gl-shopify-custom-access-token
+  sev: high
+  kind: secret
+  desc: 'Detected a Shopify custom access token, potentially compromising custom app integrations and e-commerce data security.'
+  kw: ["shpca_"]
+  rx: 'shpca_[a-fA-F0-9]{32}'
+- id: gl-shopify-private-app-access-token
+  sev: high
+  kind: secret
+  desc: 'Identified a Shopify private app access token, risking unauthorized access to private app data and store operations.'
+  kw: ["shppa_"]
+  rx: 'shppa_[a-fA-F0-9]{32}'
+- id: gl-shopify-shared-secret
+  sev: high
+  kind: secret
+  desc: 'Found a Shopify shared secret, posing a risk to application authentication and e-commerce platform security.'
+  kw: ["shpss_"]
+  rx: 'shpss_[a-fA-F0-9]{32}'
+- id: gl-sidekiq-secret
+  sev: high
+  kind: secret
+  desc: 'Discovered a Sidekiq Secret, which could lead to compromised background job processing and application data breaches.'
+  kw: ["bundle_enterprise__contribsys__com", "bundle_gems__contribsys__com"]
+  rx: '[\w.-]{0,50}?(?:BUNDLE_ENTERPRISE__CONTRIBSYS__COM|BUNDLE_GEMS__CONTRIBSYS__COM)(?:[ \t\w.-]{0,20})[\s''"]{0,3}(?:=|>|:{1,3}=|\|\||:|=>|\?=|,)[\x60''"\s=]{0,5}([a-f0-9]{8}:[a-f0-9]{8})(?:[\x60''"\s;]|\\[nr]|$)'
+- id: gl-sidekiq-sensitive-url
+  sev: high
+  kind: secret
+  desc: 'Uncovered a Sidekiq Sensitive URL, potentially exposing internal job queues and sensitive operation details.'
+  kw: ["gems.contribsys.com", "enterprise.contribsys.com"]
+  rx: '\bhttps?://([a-f0-9]{8}:[a-f0-9]{8})@(?:gems.contribsys.com|enterprise.contribsys.com)(?:[\/|\#|\?|:]|$)'
+- id: gl-slack-app-token
+  sev: high
+  kind: secret
+  desc: 'Detected a Slack App-level token, risking unauthorized access to Slack applications and workspace data.'
+  kw: ["xapp"]
+  rx: 'xapp-\d-[A-Z0-9]+-\d+-[a-z0-9]+'
+- id: gl-slack-bot-token
+  sev: high
+  kind: secret
+  desc: 'Identified a Slack Bot token, which may compromise bot integrations and communication channel security.'
+  kw: ["xoxb"]
+  rx: 'xoxb-[0-9]{10,13}-[0-9]{10,13}[a-zA-Z0-9-]*'
+- id: gl-slack-config-access-token
+  sev: high
+  kind: secret
+  desc: 'Found a Slack Configuration access token, posing a risk to workspace configuration and sensitive data access.'
+  kw: ["xoxe.xoxb-", "xoxe.xoxp-"]
+  rx: 'xoxe.xox[bp]-\d-[A-Z0-9]{163,166}'
+- id: gl-slack-config-refresh-token
+  sev: high
+  kind: secret
+  desc: 'Discovered a Slack Configuration refresh token, potentially allowing prolonged unauthorized access to configuration sett'
+  kw: ["xoxe-"]
+  rx: 'xoxe-\d-[A-Z0-9]{146}'
+- id: gl-slack-legacy-bot-token
+  sev: high
+  kind: secret
+  desc: 'Uncovered a Slack Legacy bot token, which could lead to compromised legacy bot operations and data exposure.'
+  kw: ["xoxb"]
+  rx: 'xoxb-[0-9]{8,14}-[a-zA-Z0-9]{18,26}'
+- id: gl-slack-legacy-token
+  sev: high
+  kind: secret
+  desc: 'Detected a Slack Legacy token, risking unauthorized access to older Slack integrations and user data.'
+  kw: ["xoxo", "xoxs"]
+  rx: 'xox[os]-\d+-\d+-\d+-[a-fA-F\d]+'
+- id: gl-slack-legacy-workspace-token
+  sev: high
+  kind: secret
+  desc: 'Identified a Slack Legacy Workspace token, potentially compromising access to workspace data and legacy features.'
+  kw: ["xoxa", "xoxr"]
+  rx: 'xox[ar]-(?:\d-)?[0-9a-zA-Z]{8,48}'
+- id: gl-slack-user-token
+  sev: high
+  kind: secret
+  desc: 'Found a Slack User token, posing a risk of unauthorized user impersonation and data access within Slack workspaces.'
+  kw: ["xoxp-", "xoxe-"]
+  rx: 'xox[pe](?:-[0-9]{10,13}){3}-[a-zA-Z0-9-]{28,34}'
+- id: gl-slack-webhook-url
+  sev: high
+  kind: secret
+  desc: 'Discovered a Slack Webhook, which could lead to unauthorized message posting and data leakage in Slack channels.'
+  kw: ["hooks.slack.com"]
+  rx: '(?:https?://)?hooks.slack.com/(?:services|workflows|triggers)/[A-Za-z0-9+/]{43,56}'
+- id: gl-snyk-api-token
+  sev: high
+  kind: secret
+  desc: 'Uncovered a Snyk API token, potentially compromising software vulnerability scanning and code security.'
+  kw: ["snyk"]
+  rx: '[\w.-]{0,50}?(?:snyk[_.-]?(?:(?:api|oauth)[_.-]?)?(?:key|token))(?:[ \t\w.-]{0,20})[\s''"]{0,3}(?:=|>|:{1,3}=|\|\||:|=>|\?=|,)[\x60''"\s=]{0,5}([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})(?:[\x60''"\s;]|\\[nr]|$)'
+- id: gl-sonar-api-token
+  sev: high
+  kind: secret
+  desc: 'Uncovered a Sonar API token, potentially compromising software vulnerability scanning and code security.'
+  kw: ["sonar"]
+  rx: '[\w.-]{0,50}?(?:sonar[_.-]?(login|token))(?:[ \t\w.-]{0,20})[\s''"]{0,3}(?:=|>|:{1,3}=|\|\||:|=>|\?=|,)[\x60''"\s=]{0,5}((?:squ_|sqp_|sqa_)?[a-z0-9=_\-]{40})(?:[\x60''"\s;]|\\[nr]|$)'
+- id: gl-sourcegraph-access-token
+  sev: high
+  kind: secret
+  desc: 'Sourcegraph is a code search and navigation engine.'
+  kw: ["sgp_", "sourcegraph"]
+  rx: '\b(\b(sgp_(?:[a-fA-F0-9]{16}|local)_[a-fA-F0-9]{40}|sgp_[a-fA-F0-9]{40}|[a-fA-F0-9]{40})\b)(?:[\x60''"\s;]|\\[nr]|$)'
+- id: gl-square-access-token
+  sev: high
+  kind: secret
+  desc: 'Detected a Square Access Token, risking unauthorized payment processing and financial transaction exposure.'
+  kw: ["sq0atp-", "eaaa"]
+  rx: '\b((?:EAAA|sq0atp-)[\w-]{22,60})(?:[\x60''"\s;]|\\[nr]|$)'
+- id: gl-squarespace-access-token
+  sev: high
+  kind: secret
+  desc: 'Identified a Squarespace Access Token, which may compromise website management and content control on Squarespace.'
+  kw: ["squarespace"]
+  rx: '[\w.-]{0,50}?(?:squarespace)(?:[ \t\w.-]{0,20})[\s''"]{0,3}(?:=|>|:{1,3}=|\|\||:|=>|\?=|,)[\x60''"\s=]{0,5}([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})(?:[\x60''"\s;]|\\[nr]|$)'
+- id: gl-stripe-access-token
+  sev: critical
+  kind: secret
+  desc: 'Found a Stripe Access Token, posing a risk to payment processing services and sensitive financial data.'
+  kw: ["sk_test", "sk_live", "sk_prod", "rk_test", "rk_live", "rk_prod"]
+  rx: '\b((?:sk|rk)_(?:test|live|prod)_[a-zA-Z0-9]{10,99})(?:[\x60''"\s;]|\\[nr]|$)'
+- id: gl-sumologic-access-id
+  sev: high
+  kind: secret
+  desc: 'Discovered a SumoLogic Access ID, potentially compromising log management services and data analytics integrity.'
+  kw: ["sumo"]
+  rx: '[\w.-]{0,50}?(?i:[\w.-]{0,50}?(?:(?-i:[Ss]umo|SUMO))(?:[ \t\w.-]{0,20})[\s''"]{0,3})(?:=|>|:{1,3}=|\|\||:|=>|\?=|,)[\x60''"\s=]{0,5}(su[a-zA-Z0-9]{12})(?:[\x60''"\s;]|\\[nr]|$)'
+- id: gl-sumologic-access-token
+  sev: high
+  kind: secret
+  desc: 'Uncovered a SumoLogic Access Token, which could lead to unauthorized access to log data and analytics insights.'
+  kw: ["sumo"]
+  rx: '[\w.-]{0,50}?(?:(?-i:[Ss]umo|SUMO))(?:[ \t\w.-]{0,20})[\s''"]{0,3}(?:=|>|:{1,3}=|\|\||:|=>|\?=|,)[\x60''"\s=]{0,5}([a-z0-9]{64})(?:[\x60''"\s;]|\\[nr]|$)'
+- id: gl-telegram-bot-api-token
+  sev: high
+  kind: secret
+  desc: 'Detected a Telegram Bot API Token, risking unauthorized bot operations and message interception on Telegram.'
+  kw: ["telegr"]
+  rx: '[\w.-]{0,50}?(?:telegr)(?:[ \t\w.-]{0,20})[\s''"]{0,3}(?:=|>|:{1,3}=|\|\||:|=>|\?=|,)[\x60''"\s=]{0,5}([0-9]{5,16}:(?-i:A)[a-z0-9_\-]{34})(?:[\x60''"\s;]|\\[nr]|$)'
+- id: gl-travisci-access-token
+  sev: high
+  kind: secret
+  desc: 'Identified a Travis CI Access Token, potentially compromising continuous integration services and codebase security.'
+  kw: ["travis"]
+  rx: '[\w.-]{0,50}?(?:travis)(?:[ \t\w.-]{0,20})[\s''"]{0,3}(?:=|>|:{1,3}=|\|\||:|=>|\?=|,)[\x60''"\s=]{0,5}([a-z0-9]{22})(?:[\x60''"\s;]|\\[nr]|$)'
+- id: gl-twitch-api-token
+  sev: high
+  kind: secret
+  desc: 'Discovered a Twitch API token, which could compromise streaming services and account integrations.'
+  kw: ["twitch"]
+  rx: '[\w.-]{0,50}?(?:twitch)(?:[ \t\w.-]{0,20})[\s''"]{0,3}(?:=|>|:{1,3}=|\|\||:|=>|\?=|,)[\x60''"\s=]{0,5}([a-z0-9]{30})(?:[\x60''"\s;]|\\[nr]|$)'
+- id: gl-twitter-access-secret
+  sev: high
+  kind: secret
+  desc: 'Uncovered a Twitter Access Secret, potentially risking unauthorized Twitter integrations and data breaches.'
+  kw: ["twitter"]
+  rx: '[\w.-]{0,50}?(?:twitter)(?:[ \t\w.-]{0,20})[\s''"]{0,3}(?:=|>|:{1,3}=|\|\||:|=>|\?=|,)[\x60''"\s=]{0,5}([a-z0-9]{45})(?:[\x60''"\s;]|\\[nr]|$)'
+- id: gl-twitter-access-token
+  sev: high
+  kind: secret
+  desc: 'Detected a Twitter Access Token, posing a risk of unauthorized account operations and social media data exposure.'
+  kw: ["twitter"]
+  rx: '[\w.-]{0,50}?(?:twitter)(?:[ \t\w.-]{0,20})[\s''"]{0,3}(?:=|>|:{1,3}=|\|\||:|=>|\?=|,)[\x60''"\s=]{0,5}([0-9]{15,25}-[a-zA-Z0-9]{20,40})(?:[\x60''"\s;]|\\[nr]|$)'
+- id: gl-twitter-api-key
+  sev: high
+  kind: secret
+  desc: 'Identified a Twitter API Key, which may compromise Twitter application integrations and user data security.'
+  kw: ["twitter"]
+  rx: '[\w.-]{0,50}?(?:twitter)(?:[ \t\w.-]{0,20})[\s''"]{0,3}(?:=|>|:{1,3}=|\|\||:|=>|\?=|,)[\x60''"\s=]{0,5}([a-z0-9]{25})(?:[\x60''"\s;]|\\[nr]|$)'
+- id: gl-twitter-api-secret
+  sev: high
+  kind: secret
+  desc: 'Found a Twitter API Secret, risking the security of Twitter app integrations and sensitive data access.'
+  kw: ["twitter"]
+  rx: '[\w.-]{0,50}?(?:twitter)(?:[ \t\w.-]{0,20})[\s''"]{0,3}(?:=|>|:{1,3}=|\|\||:|=>|\?=|,)[\x60''"\s=]{0,5}([a-z0-9]{50})(?:[\x60''"\s;]|\\[nr]|$)'
+- id: gl-twitter-bearer-token
+  sev: high
+  kind: secret
+  desc: 'Discovered a Twitter Bearer Token, potentially compromising API access and data retrieval from Twitter.'
+  kw: ["twitter"]
+  rx: '[\w.-]{0,50}?(?:twitter)(?:[ \t\w.-]{0,20})[\s''"]{0,3}(?:=|>|:{1,3}=|\|\||:|=>|\?=|,)[\x60''"\s=]{0,5}(A{22}[a-zA-Z0-9%]{80,100})(?:[\x60''"\s;]|\\[nr]|$)'
+- id: gl-typeform-api-token
+  sev: high
+  kind: secret
+  desc: 'Uncovered a Typeform API token, which could lead to unauthorized survey management and data collection.'
+  kw: ["tfp_"]
+  rx: '[\w.-]{0,50}?(?:typeform)(?:[ \t\w.-]{0,20})[\s''"]{0,3}(?:=|>|:{1,3}=|\|\||:|=>|\?=|,)[\x60''"\s=]{0,5}(tfp_[a-z0-9\-_\.=]{59})(?:[\x60''"\s;]|\\[nr]|$)'
+- id: gl-vault-batch-token
+  sev: high
+  kind: secret
+  desc: 'Detected a Vault Batch Token, risking unauthorized access to secret management services and sensitive data.'
+  kw: ["hvb."]
+  rx: '\b(hvb\.[\w-]{138,300})(?:[\x60''"\s;]|\\[nr]|$)'
+- id: gl-vault-service-token
+  sev: high
+  kind: secret
+  desc: 'Identified a Vault Service Token, potentially compromising infrastructure security and access to sensitive credentials.'
+  kw: ["hvs."]
+  rx: '\b((?:hvs\.[\w-]{90,120}|s\.(?i:[a-z0-9]{24})))(?:[\x60''"\s;]|\\[nr]|$)'
+- id: gl-yandex-access-token
+  sev: high
+  kind: secret
+  desc: 'Found a Yandex Access Token, posing a risk to Yandex service integrations and user data privacy.'
+  kw: ["yandex"]
+  rx: '[\w.-]{0,50}?(?:yandex)(?:[ \t\w.-]{0,20})[\s''"]{0,3}(?:=|>|:{1,3}=|\|\||:|=>|\?=|,)[\x60''"\s=]{0,5}(t1\.[A-Z0-9a-z_-]+[=]{0,2}\.[A-Z0-9a-z_-]{86}[=]{0,2})(?:[\x60''"\s;]|\\[nr]|$)'
+- id: gl-yandex-api-key
+  sev: high
+  kind: secret
+  desc: 'Discovered a Yandex API Key, which could lead to unauthorized access to Yandex services and data manipulation.'
+  kw: ["yandex"]
+  rx: '[\w.-]{0,50}?(?:yandex)(?:[ \t\w.-]{0,20})[\s''"]{0,3}(?:=|>|:{1,3}=|\|\||:|=>|\?=|,)[\x60''"\s=]{0,5}(AQVN[A-Za-z0-9_\-]{35,38})(?:[\x60''"\s;]|\\[nr]|$)'
+- id: gl-yandex-aws-access-token
+  sev: critical
+  kind: secret
+  desc: 'Uncovered a Yandex AWS Access Token, potentially compromising cloud resource access and data security on Yandex Cloud.'
+  kw: ["yandex"]
+  rx: '[\w.-]{0,50}?(?:yandex)(?:[ \t\w.-]{0,20})[\s''"]{0,3}(?:=|>|:{1,3}=|\|\||:|=>|\?=|,)[\x60''"\s=]{0,5}(YC[a-zA-Z0-9_\-]{38})(?:[\x60''"\s;]|\\[nr]|$)'
+- id: gl-zendesk-secret-key
+  sev: high
+  kind: secret
+  desc: 'Detected a Zendesk Secret Key, risking unauthorized access to customer support services and sensitive ticketing data.'
+  kw: ["zendesk"]
+  rx: '[\w.-]{0,50}?(?:zendesk)(?:[ \t\w.-]{0,20})[\s''"]{0,3}(?:=|>|:{1,3}=|\|\||:|=>|\?=|,)[\x60''"\s=]{0,5}([a-z0-9]{40})(?:[\x60''"\s;]|\\[nr]|$)'

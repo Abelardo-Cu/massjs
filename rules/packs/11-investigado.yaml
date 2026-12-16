@@ -1,0 +1,300 @@
+# =====================================================================
+# 11-investigado - patrones sacados de la investigacion sobre gitleaks
+# v8.25, trufflehog, detect-secrets, nuclei-templates, semgrep-rules,
+# noseyparker y presidio.
+#
+# Dos criterios frente a las 632 originales:
+#   1. donde se puede, el patron ancla en un dato estructural (iss del JWT,
+#      nombre de variable, cabecera) en vez de aceptar la forma
+#   2. cada una existe porque gitleaks NO la tiene o la tiene peor
+# =====================================================================
+- id: v2-supabase-jwt
+  sev: medium
+  kind: secret
+  desc: JWT de Supabase (iss=supabase); el rol service_role se resuelve decodificando el payload
+  kw:
+  - eyJpc3MiOiJzdXBhYmFzZSI
+  rx: \b(eyJ[A-Za-z0-9_\-]{10,400}\.eyJpc3MiOiJzdXBhYmFzZSI[A-Za-z0-9_\-]{10,2000}\.[A-Za-z0-9_\-]{10,400})
+- id: v2-supabase-pat
+  sev: critical
+  kind: secret
+  desc: Personal access token de Supabase
+  kw:
+  - sbp_
+  rx: \b(sbp_[a-z0-9]{40})\b
+- id: v2-supabase-service-env
+  sev: critical
+  kind: secret
+  desc: Clave service_role de Supabase en variable inline
+  kw:
+  - SERVICE_ROLE
+  - service_role_key
+  - SERVICE_KEY
+  rx: (?i)(?:SUPABASE_(?:SERVICE_ROLE|SERVICE|SECRET)_KEY|service_role_key)\s{0,3}[:=]\s{0,3}["'](eyJ[A-Za-z0-9_.=\-]{40,2000})
+- id: v2-stripe-webhook-secret
+  sev: high
+  kind: secret
+  desc: Secret de webhook de Stripe; permite forjar eventos de pago
+  kw:
+  - whsec_
+  rx: \b(whsec_[A-Za-z0-9]{24,64})\b
+- id: v2-resend-key
+  sev: high
+  kind: secret
+  desc: Clave de API de Resend (envio de correo)
+  kw:
+  - re_
+  rx: \b(re_[1-9A-HJ-NP-Za-km-z]{8}_[1-9A-HJ-NP-Za-km-z]{24})\b
+- id: v2-postmark-server-token
+  sev: high
+  kind: secret
+  desc: Server token de Postmark
+  kw:
+  - postmark
+  rx: (?i)postmark[^\n"']{0,40}["']([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})["']
+- id: v2-twilio-auth-token
+  sev: high
+  kind: secret
+  desc: Auth token de Twilio con contexto (gitleaks da falsos positivos)
+  kw:
+  - twilio
+  rx: (?i)twilio[^\n"']{0,40}(?:auth[_-]?token|token)[^\n"']{0,10}[:=]\s{0,3}["']([0-9a-f]{32})["']
+- id: v2-conekta-private
+  sev: critical
+  kind: secret
+  desc: Llave privada de Conekta (pasarela mexicana)
+  kw:
+  - key_G
+  - conekta
+  rx: \b(key_G[A-Za-z0-9_\-]{16,80})\b
+- id: v2-openpay-private
+  sev: critical
+  kind: secret
+  desc: Llave privada de OpenPay con contexto
+  kw:
+  - openpay
+  - OPENPAY
+  rx: (?i)openpay[^\n"']{0,40}["'](sk_[a-f0-9]{32})["']
+- id: v2-groq-key
+  sev: high
+  kind: secret
+  desc: Clave de API de Groq
+  kw:
+  - gsk_
+  rx: \b(gsk_[A-Za-z0-9]{52})\b
+- id: v2-xai-key
+  sev: high
+  kind: secret
+  desc: Clave de API de xAI
+  kw:
+  - xai-
+  rx: \b(xai-[A-Za-z0-9]{80})\b
+- id: v2-figma-pat
+  sev: high
+  kind: secret
+  desc: Token personal de Figma
+  kw:
+  - figd_
+  rx: \b(figd_[A-Za-z0-9_\-]{40,60})\b
+- id: v2-sanity-token
+  sev: high
+  kind: secret
+  desc: Token de Sanity CMS con permiso de escritura
+  kw:
+  - sanity
+  rx: (?i)sanity[^\n"']{0,40}["'](sk[A-Za-z0-9]{79})["']
+- id: v2-strapi-token
+  sev: medium
+  kind: secret
+  desc: API token de Strapi v4
+  kw:
+  - strapi
+  rx: (?i)strapi[^\n"']{0,40}["']([A-Za-z0-9]{64})["']
+- id: v2-mapbox-secret
+  sev: high
+  kind: secret
+  desc: Token secreto de Mapbox
+  kw:
+  - sk.eyJ1
+  rx: \b(sk\.eyJ1[A-Za-z0-9._\-]{40,240})
+- id: v2-contentful-pat
+  sev: high
+  kind: secret
+  desc: Personal access token de Contentful
+  kw:
+  - CFPAT-
+  rx: \b(CFPAT-[A-Za-z0-9_\-]{43})\b
+- id: v2-newrelic-license
+  sev: high
+  kind: secret
+  desc: License key de New Relic con sufijo NRAL
+  kw:
+  - NRAL
+  rx: \b([0-9a-f]{40}NRAL)\b
+- id: v2-dockerhub-pat
+  sev: high
+  kind: secret
+  desc: Personal access token de Docker Hub
+  kw:
+  - dckr_pat_
+  rx: \b(dckr_pat_[A-Za-z0-9_\-]{27,40})\b
+- id: v2-gitlab-workspace-token
+  sev: high
+  kind: secret
+  desc: Workspace token de GitLab
+  kw:
+  - glwt-
+  rx: \b(glwt-[0-9A-Za-z_\-]{20,64})\b
+- id: v2-gitlab-oauth-app-secret
+  sev: high
+  kind: secret
+  desc: Secret de aplicacion OAuth de GitLab
+  kw:
+  - gloas-
+  rx: \b(gloas-[0-9A-Za-z_\-]{64})\b
+- id: v2-google-oauth-refresh
+  sev: high
+  kind: secret
+  desc: Refresh token de Google OAuth
+  kw:
+  - 1//0
+  rx: \b(1//0[0-9A-Za-z_\-]{28,60})\b
+- id: v2-google-oauth-access
+  sev: high
+  kind: secret
+  desc: Access token de Google OAuth
+  kw:
+  - ya29.
+  rx: \b(ya29\.[0-9A-Za-z_\-]{20,200})
+- id: v2-aws-sts-session
+  sev: critical
+  kind: secret
+  desc: Session token de AWS STS
+  kw:
+  - FwoGZXIvYXdz
+  rx: \b(FwoGZXIvYXdz[A-Za-z0-9+/=]{100,2000})
+- id: v2-aws-secret-json
+  sev: critical
+  kind: secret
+  desc: SecretAccessKey dentro de un objeto JSON de credenciales
+  kw:
+  - SecretAccessKey
+  rx: '"SecretAccessKey"\s{0,3}:\s{0,3}"([A-Za-z0-9/+=]{40})"'
+- id: v2-k8s-service-account-jwt
+  sev: critical
+  kind: secret
+  desc: Token de service account de Kubernetes
+  kw:
+  - eyJpc3MiOiJrdWJlcm5ldGVzL3NlcnZpY2VhY2NvdW50
+  rx: (eyJhbGciOiJSUzI1NiIsImtpZCI6[A-Za-z0-9_\-]{10,200}\.eyJpc3MiOiJrdWJlcm5ldGVzL3NlcnZpY2VhY2NvdW50[A-Za-z0-9_\-]{50,2000})
+- id: v2-azure-sas-sig
+  sev: high
+  kind: secret
+  desc: Firma SAS de Azure Storage
+  kw:
+  - sig=
+  rx: '[?&]sig=([A-Za-z0-9%+/=]{10,400})'
+- id: v2-firebase-config-object
+  sev: high
+  kind: secret
+  desc: Objeto apiKey de Firebase en cliente (habilita signUp no verificado)
+  kw:
+  - apiKey
+  - AIza
+  rx: (?i)["']?apiKey["']?\s{0,3}:\s{0,3}["'](AIza[0-9A-Za-z_\-]{35})["']
+- id: v2-firebase-cloudfunction
+  sev: medium
+  kind: endpoint
+  desc: Funcion cloud invocable del proyecto
+  kw:
+  - cloudfunctions.net
+  rx: https?://([a-z0-9\-]{2,40}-[a-z0-9\-]{2,60})\.cloudfunctions\.net(?:/[A-Za-z0-9_\-/]{0,60})?
+- id: v2-thingsboard-device-token
+  sev: high
+  kind: secret
+  desc: Token de dispositivo de ThingsBoard
+  kw:
+  - /api/v1/
+  rx: https?://[^\s"'<>]{1,120}/api/v1/([a-z0-9]{20})(?:[/"'\s]|$)
+- id: v2-thingsboard-xauth
+  sev: high
+  kind: secret
+  desc: Cabecera X-Authorization de ThingsBoard con JWT
+  kw:
+  - X-Authorization
+  - x-authorization
+  rx: (?i)x-authorization["']?\s{0,3}[:=]\s{0,3}["']?Bearer\s{1,4}(eyJ[A-Za-z0-9_\-]{10,400}\.[A-Za-z0-9_\-]{10,1000}\.[A-Za-z0-9_\-]{10,400})
+- id: v2-spring-actuator-open
+  sev: high
+  kind: endpoint
+  desc: Endpoint sensible de Spring Boot Actuator
+  kw:
+  - /actuator/
+  - management/
+  rx: (?i)/(?:actuator|management)/(env|heapdump|threaddump|mappings|beans|configprops|httptrace|jolokia)
+- id: v2-go-pprof-open
+  sev: high
+  kind: endpoint
+  desc: Perfilado de Go expuesto (fuga de memoria y variables)
+  kw:
+  - /debug/pprof/
+  rx: (?i)/debug/pprof/(heap|goroutine|profile|cmdline|symbol)
+- id: v2-elasticsearch-open
+  sev: high
+  kind: endpoint
+  desc: API de Elasticsearch sin autenticacion
+  kw:
+  - _cat/indices
+  - _cluster/health
+  - _nodes/stats
+  rx: (?i)/(?:_cat/indices|_cluster/health|_nodes/stats|_search\?pretty)
+- id: v2-curp-validada
+  sev: medium
+  kind: pii
+  desc: CURP con entidad federativa RENAPO valida
+  kw:
+  - CURP
+  - curp
+  rx: \b([A-Z][AEIOUX][A-Z]{2}[0-9]{6}[HM](?:AS|BC|BS|CC|CH|CL|CM|CS|DF|DG|GR|GT|HG|JC|MC|MN|MS|NE|NL|NT|OC|PL|QR|QT|SL|SP|SR|TC|TL|TS|VZ|YN|ZS)[B-DF-HJ-NP-TV-Z]{3}[0-9A-J][0-9])\b
+- id: v2-rfc-persona-fisica
+  sev: high
+  kind: pii
+  desc: RFC de persona fisica con fecha valida
+  kw:
+  - RFC
+  - rfc
+  rx: \b([A-Z&Ñ]{4}[0-9]{2}(?:0[1-9]|1[0-2])(?:0[1-9]|[12][0-9]|3[01])[A-Z0-9]{3})\b
+- id: v2-clabe-18
+  sev: high
+  kind: pii
+  desc: CLABE interbancaria de 18 digitos con contexto
+  kw:
+  - clabe
+  - CLABE
+  rx: (?i)clabe[^\n]{0,40}?\b([0-9]{18})\b
+- id: v2-tarjeta-pan
+  sev: high
+  kind: pii
+  desc: Numero de tarjeta por prefijo de red con contexto
+  kw:
+  - tarjeta
+  - card_number
+  - visa
+  - mastercard
+  rx: (?i)(?:tarjeta|card[_-]?number)[^0-9]{0,20}(4[0-9]{12}(?:[0-9]{3})?|5[1-5][0-9]{14}|3[47][0-9]{13}|6(?:011|5[0-9]{2})[0-9]{12})
+- id: v2-nss-imss
+  sev: medium
+  kind: pii
+  desc: Numero de Seguridad Social del IMSS
+  kw:
+  - nss
+  - NSS
+  - seguridad social
+  rx: (?i)(?:nss|n[uú]mero de seguridad social)[^\n]{0,30}?\b([0-9]{11})\b
+- id: v2-clave-catastral
+  sev: medium
+  kind: pii
+  desc: Clave catastral; permite consultar el predio en portales de adeudo
+  kw:
+  - catastral
+  rx: (?i)clave catastral[^\n]{0,30}?\b([0-9A-Z]{12,20})\b

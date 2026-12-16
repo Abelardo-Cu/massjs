@@ -1,0 +1,178 @@
+# identidad: OAuth, OIDC, SAML, SSO, sesión y control de acceso
+
+- id: oauth-client-id
+  sev: low
+  kind: oauth
+  desc: client_id de OAuth (inventario)
+  kw: ["client_id", "clientid"]
+  rx: '(?i)client_?id["'']?\s*[:=]\s*["'']([A-Za-z0-9_\-\.]{10,120})["'']'
+
+- id: oauth-client-secret-generic
+  sev: critical
+  kind: oauth
+  desc: client_secret de OAuth
+  kw: ["client_secret", "clientsecret"]
+  rx: '(?i)client_?secret["'']?\s*[:=]\s*["'']([A-Za-z0-9_\-\.~+/=]{12,200})["'']'
+
+- id: oauth-redirect-uri
+  sev: low
+  kind: oauth
+  desc: redirect_uri declarada
+  kw: ["redirect_uri"]
+  rx: '(?i)redirect_uri["'']?\s*[:=]\s*["'']([^"'']{6,200})["'']'
+
+- id: oauth-implicit-flow
+  sev: medium
+  kind: oauth
+  desc: flujo implícito (response_type=token)
+  kw: ["response_type=token"]
+  rx: '(?i)response_type=token'
+
+- id: oauth-open-redirect
+  sev: medium
+  kind: oauth
+  desc: redirect_uri con dominio externo o comodín
+  kw: ["redirect_uri"]
+  rx: '(?i)redirect_uri["'']?\s*[:=]\s*["'']([^"'']*(?:\*|https?://)[^"'']{4,200})["'']'
+
+
+
+
+- id: oidc-issuer
+  sev: info
+  kind: oauth
+  desc: issuer de OIDC (endpoint de descubrimiento)
+  kw: ["openid-configuration", "issuer"]
+  rx: '(?i)(https://[^\s"''<>]{4,200}/\.well-known/openid-configuration)'
+
+- id: oidc-jwks
+  sev: info
+  kind: oauth
+  desc: endpoint JWKS
+  kw: ["jwks_uri", "/.well-known/jwks"]
+  rx: '(?i)(https://[^\s"''<>]{4,200}/(?:jwks|\.well-known/jwks\.json))'
+
+- id: saml-endpoint
+  nowin: true
+  sev: low
+  kind: sso
+  desc: endpoint SAML (SSO/ACS/metadata)
+  kw: ["saml", "sso", "assertionconsumerservice"]
+  rx: '(?i)(/[A-Za-z0-9_\-/]{0,40}(?:saml2?|sso|adfs|assertionconsumerservice|metadata)[A-Za-z0-9_\-/]{0,40})'
+
+- id: saml-xml-signature
+  sev: medium
+  kind: sso
+  desc: respuesta SAML con firma (punto de ataque XSW)
+  kw: ["ds:signature", "samlresponse"]
+  rx: '(?i)(SAMLResponse|ds:SignatureValue|ds:X509Certificate)'
+
+- id: saml-no-signature-check
+  sev: high
+  kind: sso
+  desc: respuesta SAML sin firma esperada
+  kw: ["samlresponse"]
+  rx: '(?i)SAMLResponse=([A-Za-z0-9%]{40,})'
+  unless: '(?i)signature'
+  unless_win: 80
+
+
+- id: jwt-alg-hs256
+  sev: info
+  kind: jwt
+  desc: JWT firmado con HS256 (probar clave débil)
+  kw: ["hs256"]
+  rx: '(?i)"alg"\s*:\s*"HS256"'
+
+- id: jwt-in-storage
+  sev: medium
+  kind: jwt
+  desc: token guardado en localStorage (robable por XSS)
+  kw: ["localstorage.setitem", "sessionstorage.setitem"]
+  rx: "(?i)(?:localStorage|sessionStorage)\\.setItem\\s*\\(\\s*['\"]([^'\"]{2,40})['\"]\\s*,\\s*['\"]?(eyJ[A-Za-z0-9_\\-]{8,}\\.[A-Za-z0-9_\\-]{8,}\\.[A-Za-z0-9_\\-]{4,})"
+
+- id: jwt-in-url
+  sev: high
+  kind: jwt
+  desc: token en la URL (queda en logs y Referer)
+  kw: ["eyj"]
+  rx: '(?i)[?&](token|access_token|id_token|jwt|auth)\s*=\s*(eyJ[A-Za-z0-9_\-]{10,}\.[A-Za-z0-9_\-]{10,}\.[A-Za-z0-9_\-]{5,})'
+
+- id: session-id-in-url
+  sev: high
+  kind: cookie
+  desc: identificador de sesión en la URL
+  kw: ["jsessionid", "phpsessid", "asp.net_sessionid", "sid="]
+  rx: '(?i)(?:;jsessionid=|phpsessid=|asp\.net_sessionid=|sid=)([A-Za-z0-9]{16,64})'
+
+- id: basic-auth-header-cleartext
+  sev: high
+  kind: auth
+  desc: credenciales Basic en base64 trivial
+  kw: ["basic"]
+  rx: '(?i)basic\s+([A-Za-z0-9+/=]{8,})'
+
+- id: login-endpoint
+  sev: info
+  kind: endpoint
+  desc: endpoint de autenticación
+  kw: ["/login", "/signin", "/auth"]
+  rx: '(?i)(?:^|/)(login|signin|sign-in|auth|authenticate|session/new|users/sign_in|wp-login\.php)(?:/|$|[?"''\s])'
+
+- id: password-reset-endpoint
+  sev: medium
+  kind: endpoint
+  desc: endpoint de recuperación de contraseña (enumeración de usuarios)
+  kw: ["forgot", "reset", "recover"]
+  rx: '(?i)(?:^|/)(forgot[-_]?password|password[-_]?reset|reset[-_]?password|recover|recuperar)(?:/|$|[?"''\s])'
+
+- id: registration-endpoint
+  nowin: true
+  sev: low
+  kind: endpoint
+  desc: endpoint de registro (abuso de cuentas)
+  kw: ["/register", "/signup", "/create-account"]
+  rx: '(?i)(?:^|/)(register|signup|sign-up|registro|create[-_]?account|users/new)(?:/|$|[?"''\s])'
+
+- id: admin-role-claim
+  nowin: true
+  sev: medium
+  kind: role
+  desc: rol o permiso en el cliente (gating solo en front)
+  kw: ["isadmin", "is_admin", "permissions", "role:", "roles"]
+  rx: '(?i)\b(isAdmin|is_admin|isSuperUser|is_staff)\s*[:=]\s*(true|false|1|0)|["''](roles?|permissions|scope)["'']\s*:\s*\[?\s*["'']([a-z0-9_.:-]{2,40})["'']'
+
+- id: role-gating-client-only
+  sev: medium
+  kind: role
+  desc: condición de rol evaluada solo en JavaScript
+  kw: ["if (role", "if(role", "user.role", "hasrole"]
+  rx: '(?i)if\s*\(\s*[\w.]*(?:role|isAdmin|permission)[\w.]*\s*(?:===?|!==?)\s*["'']?([A-Za-z_]{2,30})'
+
+- id: idor-numeric-route
+  sev: low
+  kind: id
+  desc: recurso por identificador secuencial en la ruta
+  kw: ["/user/", "/account/", "/invoice/", "/order/"]
+  rx: '(?i)/(?:users?|accounts?|customers?|invoices?|orders?|documents?|profiles?)/(\d{1,10})(?:/|$|[?"''\s])'
+
+- id: api-version-endpoint
+  sev: info
+  kind: endpoint
+  desc: endpoint versionado de API
+  kw: ["/api/v"]
+  rx: '(?i)(/api/v[0-9]{1,2}/[A-Za-z0-9_\-/]{2,80})'
+
+- id: internal-api-endpoint
+  sev: medium
+  kind: endpoint
+  desc: endpoint con pinta de interno expuesto
+  kw: ["internal", "private", "backend", "admin/api"]
+  rx: '(?i)(/(?:internal|private|backend|admin)[A-Za-z0-9_\-/]{0,40}/api/[A-Za-z0-9_\-/]{2,60})'
+
+- id: cors-credentials-reflect
+  sev: high
+  kind: cors
+  desc: combinación CORS permisiva con credenciales
+  kw: ["access-control-allow-credentials"]
+  rx: '(?is)access-control-allow-origin\s*:\s*([^\r\n]{1,120}).{0,300}?access-control-allow-credentials\s*:\s*true'

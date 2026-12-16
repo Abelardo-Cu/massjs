@@ -1,0 +1,387 @@
+rules:
+- id: db-mysql-uri
+  sev: critical
+  kind: secret
+  kw:
+  - mysql://
+  rx: ((?:mysql|mariadb)://[^\s\"\x27<>]{2,40}:[^\s\"\x27<>@]{1,60}@[^\s\"\x27<>]{3,120})
+  desc: URI de MySQL/MariaDB con usuario y contrasena.
+  conf: alta
+- id: db-postgres-uri
+  sev: critical
+  kind: secret
+  kw:
+  - postgresql://
+  rx: ((?:postgres|postgresql)://[^\s\"\x27<>]{2,40}:[^\s\"\x27<>@]{1,60}@[^\s\"\x27<>]{3,120})
+  desc: URI de PostgreSQL con credenciales.
+  conf: alta
+- id: db-mssql-uri
+  sev: critical
+  kind: secret
+  kw:
+  - sqlserver://
+  rx: ((?:sqlserver|mssql)://[^\s\"\x27<>]{2,40}:[^\s\"\x27<>@]{1,60}@[^\s\"\x27<>]{3,120})
+  desc: URI de SQL Server con credenciales.
+  conf: alta
+- id: db-oracle-uri
+  sev: critical
+  kind: secret
+  kw:
+  - jdbc:oracle
+  rx: (jdbc:oracle:[a-z]*:?@?[^\s\"\x27<>]{4,60}/[^\s\"\x27<>]{1,40}@[^\s\"\x27<>]{3,100})
+  desc: Cadena de conexion de Oracle con credenciales.
+  conf: alta
+- id: db-mongo-uri
+  sev: critical
+  kind: secret
+  kw:
+  - mongodb://
+  rx: (mongodb(?:\+srv)?://[^\s\"\x27<>]{2,40}:[^\s\"\x27<>@]{1,60}@[^\s\"\x27<>]{3,150})
+  desc: URI de MongoDB con credenciales.
+  conf: alta
+- id: db-redis-uri
+  sev: critical
+  kind: secret
+  kw:
+  - redis://
+  rx: ((?:redis|rediss)://(?:[^\s\"\x27<>@]{0,40}:)?[^\s\"\x27<>@]{1,60}@[^\s\"\x27<>]{3,120})
+  desc: URI de Redis con contrasena.
+  conf: alta
+- id: db-cassandra-uri
+  sev: high
+  kind: secret
+  kw:
+  - cassandra://
+  rx: (cassandra://[^\s\"\x27<>]{2,40}:[^\s\"\x27<>@]{1,60}@[^\s\"\x27<>]{3,120})
+  desc: URI de Cassandra con credenciales.
+  conf: alta
+- id: db-neo4j-uri
+  sev: high
+  kind: secret
+  kw:
+  - bolt://
+  rx: ((?:neo4j|bolt)://[^\s\"\x27<>]{2,40}:[^\s\"\x27<>@]{1,60}@[^\s\"\x27<>]{3,120})
+  desc: URI de Neo4j con credenciales.
+  conf: alta
+- id: db-clickhouse-uri
+  sev: high
+  kind: secret
+  kw:
+  - clickhouse://
+  rx: (clickhouse://[^\s\"\x27<>]{2,40}:[^\s\"\x27<>@]{1,60}@[^\s\"\x27<>]{3,120})
+  desc: URI de ClickHouse con credenciales.
+  conf: alta
+- id: db-influx-uri
+  sev: high
+  kind: secret
+  kw:
+  - influxdb://
+  rx: ((?:influxdb|influx)://[^\s\"\x27<>]{2,40}:[^\s\"\x27<>@]{1,60}@[^\s\"\x27<>]{3,120})
+  desc: URI de InfluxDB con credenciales.
+  conf: alta
+- id: db-elastic-uri
+  sev: high
+  kind: secret
+  kw:
+  - 'elastic:'
+  rx: (https?://[^\s\"\x27<>]{2,40}:[^\s\"\x27<>@]{3,60}@[^\s\"\x27<>]*(?:elastic|9200|opensearch)[^\s\"\x27<>]{0,60})
+  desc: Endpoint de Elasticsearch con credenciales embebidas.
+  conf: alta
+- id: db-couch-uri
+  sev: high
+  kind: secret
+  kw:
+  - couchdb://
+  rx: ((?:couchdb|couchbase)://[^\s\"\x27<>]{2,40}:[^\s\"\x27<>@]{1,60}@[^\s\"\x27<>]{3,120})
+  desc: URI de CouchDB/Couchbase con credenciales.
+  conf: alta
+- id: db-snowflake-uri
+  sev: high
+  kind: secret
+  kw:
+  - snowflake://
+  rx: (snowflake://[^\s\"\x27<>]{2,40}:[^\s\"\x27<>@]{1,60}@[^\s\"\x27<>]{3,120})
+  desc: URI de Snowflake con credenciales.
+  conf: alta
+- id: db-redshift-uri
+  sev: high
+  kind: secret
+  kw:
+  - redshift.amazonaws.com
+  rx: ((?:postgres|postgresql)://[^\s\"\x27<>]{2,40}:[^\s\"\x27<>@]{1,60}@[^\s\"\x27<>]{3,80}\.redshift\.amazonaws\.com[^\s\"\x27<>]{0,60})
+  desc: URI de Amazon Redshift con credenciales.
+  conf: alta
+- id: db-upstash-uri
+  sev: high
+  kind: secret
+  kw:
+  - upstash.io
+  rx: (rediss?://[^\s\"\x27<>]{0,40}:[^\s\"\x27<>@]{1,60}@[^\s\"\x27<>]{3,60}\.upstash\.io[^\s\"\x27<>]{0,20})
+  desc: URI de Upstash Redis con contrasena.
+  conf: alta
+- id: db-aiven-uri
+  sev: high
+  kind: secret
+  kw:
+  - aivencloud.com
+  rx: ([a-z]+://[^\s\"\x27<>]{2,40}:[^\s\"\x27<>@]{1,60}@[^\s\"\x27<>]{3,80}\.aivencloud\.com[^\s\"\x27<>]{0,40})
+  desc: URI de un servicio Aiven con credenciales.
+  conf: alta
+- id: db-h2-uri
+  sev: critical
+  kind: secret
+  kw:
+  - jdbc:h2
+  rx: (jdbc:h2:[^\s\"\x27<>]{4,120};[^\s\"\x27<>]{0,60}(?:USER|user)=[^\s\"\x27&;]{1,40}[;&][^\s\"\x27<>]{0,40}(?:PASSWORD|password)=[^\s\"\x27&;]{1,60})
+  desc: JDBC de H2 con USER y PASSWORD en la URL.
+  conf: alta
+- id: db-db2-uri
+  sev: critical
+  kind: secret
+  kw:
+  - jdbc:db2
+  rx: (jdbc:db2://[^\s\"\x27<>]{3,100};[^\s\"\x27<>]{0,60}pwd=[^\s\"\x27&;]{1,60})
+  desc: JDBC de DB2 con contrasena.
+  conf: alta
+- id: db-firebird-uri
+  sev: critical
+  kind: secret
+  kw:
+  - firebirdsql
+  rx: (jdbc:firebirdsql://[^\s\"\x27<>]{3,120}\?[^\s\"\x27<>]{0,60}password=[^\s\"\x27&]{1,60})
+  desc: JDBC de Firebird con contrasena.
+  conf: alta
+- id: db-sybase-uri
+  sev: critical
+  kind: secret
+  kw:
+  - jdbc:sybase
+  rx: (jdbc:sybase:Tds:[^\s\"\x27<>]{3,100}\?[^\s\"\x27<>]{0,80}(?:PASSWORD|password)=[^\s\"\x27&]{1,60})
+  desc: JDBC de Sybase con contrasena.
+  conf: alta
+- id: db-teradata-uri
+  sev: critical
+  kind: secret
+  kw:
+  - jdbc:teradata
+  rx: (jdbc:teradata://[^\s\"\x27<>]{3,100}DBS_PORT=[^\s\"\x27,]{1,10},[^\s\"\x27<>]{0,40}USER=[^\s\"\x27,]{1,40},PASSWORD=[^\s\"\x27<>]{1,60})
+  desc: JDBC de Teradata con USER y PASSWORD.
+  conf: alta
+- id: db-vertica-uri
+  sev: critical
+  kind: secret
+  kw:
+  - jdbc:vertica
+  rx: (jdbc:vertica://[^\s\"\x27<>]{3,120}\?[^\s\"\x27<>]{0,60}password=[^\s\"\x27&]{1,60})
+  desc: JDBC de Vertica con contrasena.
+  conf: alta
+- id: db-trino-uri
+  sev: high
+  kind: secret
+  kw:
+  - jdbc:trino
+  rx: (jdbc:(?:trino|presto)://[^\s\"\x27<>]{3,120}\?[^\s\"\x27<>]{0,60}password=[^\s\"\x27&]{1,60})
+  desc: JDBC de Trino/Presto con contrasena.
+  conf: alta
+- id: db-hive-uri
+  sev: high
+  kind: secret
+  kw:
+  - jdbc:hive2
+  rx: (jdbc:hive2://[^\s\"\x27<>]{3,120};[^\s\"\x27<>]{0,60}password=[^\s\"\x27&;]{1,60})
+  desc: JDBC de Hive con contrasena.
+  conf: alta
+- id: db-impala-uri
+  sev: high
+  kind: secret
+  kw:
+  - jdbc:impala
+  rx: (jdbc:impala://[^\s\"\x27<>]{3,120};[^\s\"\x27<>]{0,60}(?:PWD|pwd)=[^\s\"\x27&;]{1,60})
+  desc: JDBC de Impala con contrasena.
+  conf: alta
+- id: db-adonet-conn
+  sev: high
+  kind: secret
+  kw:
+  - password=
+  rx: (?i)([^\"\x27\s]{0,80}(?:server|data source|host|initial catalog|database)\s*=[^;\n]{1,120};[^\"\x27\n]{0,160}(?:user id|uid|user|username)\s*=[^;\n]{1,60};[^\"\x27\n]{0,80}(?:password|pwd)\s*=[^;\n\"]{1,80})
+  desc: Cadena de conexion ADO.NET/ODBC con usuario y contrasena.
+  conf: alta
+- id: db-jdbc-params
+  sev: critical
+  kind: secret
+  kw:
+  - 'jdbc:'
+  rx: (?i)(jdbc:[a-z0-9]+://[^\s\"\x27]{3,100}[?;&][^\s\"\x27]{0,80}user=[^\s\"\x27&]{1,40}[&;][^\s\"\x27]{0,60}password=[^\s\"\x27&]{1,60})
+  desc: Cadena JDBC con user y password en la query.
+  conf: alta
+- id: db-dsn-generic
+  sev: critical
+  kind: secret
+  kw:
+  - dsn
+  rx: (?i)(?:dsn|connection[_\-]?string)[\"\x27]?\s*[:=]\s*[\"\x27]?([^\n\"\x27]{8,140}(?:password|pwd)=[^\s\"\x27;]{1,60}[^\n\"\x27]{0,40})
+  desc: DSN o connection string con contrasena.
+  conf: media
+- id: db-cosmos-key
+  sev: critical
+  kind: secret
+  kw:
+  - accountkey=
+  rx: (?i)(AccountEndpoint=https://[^\s\"\x27;]{6,80};AccountKey=[A-Za-z0-9+/=]{60,90})
+  desc: 'Clave maestra de Cosmos DB: acceso total a la base documental.'
+  conf: alta
+- id: db-env-password
+  sev: critical
+  kind: secret
+  kw:
+  - db_password
+  rx: (?i)(?:DB_PASSWORD|DATABASE_PASSWORD|POSTGRES_PASSWORD|MYSQL_PASSWORD|MYSQL_ROOT_PASSWORD|PGPASSWORD|MYSQL_PWD|DB_PASS)[\"\x27]?\s*[:=]\s*[\"\x27]?([^\s\"\x27,;]{4,80})
+  desc: Contrasena de base de datos en variable de entorno.
+  conf: alta
+- id: db-env-url
+  sev: critical
+  kind: secret
+  kw:
+  - database_url
+  rx: (?i)(?:DATABASE_URL|DB_URL|SQLALCHEMY_DATABASE_URI|JDBC_DATABASE_URL|POSTGRES_URL|MONGO_URI|REDIS_URL)[\"\x27]?\s*[:=]\s*[\"\x27]?([^\s\"\x27<>{]{0,60}://[^\s\"\x27<>:/]{2,40}:[^\s\"\x27<>@]{1,60}@[^\s\"\x27<>]{3,160})
+  desc: URL de base de datos completa en variable de entorno.
+  conf: alta
+- id: db-spring-datasource
+  sev: critical
+  kind: secret
+  kw:
+  - spring.datasource
+  rx: (?i)(?:spring[._]datasource[._]password|datasource[._]password)[\"\x27]?\s*[:=]\s*[\"\x27]?([^\s\"\x27,]{3,80})
+  desc: spring.datasource.password en application.yml o properties.
+  conf: alta
+- id: db-pgpass-line
+  sev: critical
+  kind: secret
+  kw:
+  - pgpass
+  rx: (?m)^([^\s:#\\]{1,60}:\d{1,5}:[^\s:]{1,60}:[^\s:]{1,60}:[^\s:]{1,80})$
+  desc: Linea de un fichero .pgpass con la contrasena en claro.
+  conf: alta
+- id: db-redis-requirepass
+  sev: critical
+  kind: secret
+  kw:
+  - requirepass
+  rx: (?im)^\s*requirepass\s+([^\s#]{4,80})
+  desc: 'requirepass de redis.conf: contrasena del servidor Redis.'
+  conf: alta
+- id: db-mycnf-password
+  sev: critical
+  kind: secret
+  kw:
+  - '[client]'
+  rx: (?i)(?:\[client\]|\[mysqld\])[\s\S]{0,200}?password\s*=\s*([^\s\"\x27]{3,80})
+  desc: my.cnf con la contrasena de MySQL en claro.
+  conf: alta
+- id: db-mongo-conf
+  sev: high
+  kind: secret
+  kw:
+  - 'authorization: enabled'
+  rx: (?i)security:\s*[\s\S]{0,120}?(?:keyFile|clusterAuthMode)\s*:\s*([^\s\"\x27]{3,120})
+  desc: mongod.conf con keyFile de autenticacion interna.
+  conf: media
+- id: db-cli-creds
+  sev: medium
+  kind: secret
+  kw:
+  - mysql -u
+  - psql -u
+  - mongo -u
+  rx: (?i)(?:mysql|psql|mongo(?:sh)?)\s+-u\s*[^\s]{1,40}\s+(?:-p|--password[= ])\s*([^\s\"\x27]{1,60})
+  desc: Credenciales en linea de comandos dentro de un script o documento.
+  conf: alta
+- id: db-phpmyadmin-secret
+  sev: high
+  kind: secret
+  kw:
+  - blowfish_secret
+  rx: (?i)blowfish_secret[\"\x27]?\s*\]?\s*[=:]\s*[\"\x27]?([A-Za-z0-9!@#$%^&*_\-]{16,64})
+  desc: 'blowfish_secret de phpMyAdmin: descifra las cookies de sesion guardadas.'
+  conf: alta
+- id: db-dbeaver-creds
+  sev: high
+  kind: secret
+  kw:
+  - data-sources.json
+  rx: (?s)[\"\x27](?:user|username)[\"\x27]\s*:\s*[\"\x27]([^\s\"\x27]{2,60})[\"\x27]\s*,\s*[\"\x27](?:password|password_enc)[\"\x27]\s*:\s*[\"\x27]([^\"\x27]{4,120})
+  desc: data-sources.json de DBeaver con usuario y contrasena.
+  conf: media
+- id: db-navicat-conn
+  sev: high
+  kind: secret
+  kw:
+  - navicat
+  rx: (?i)navicat[\s\S]{0,120}?(?:password|pwd)[\"\x27]?\s*[:=]\s*[\"\x27]?([^\s\"\x27,]{3,80})
+  desc: Credenciales de conexion Navicat.
+  conf: media
+- id: db-elastic-open
+  sev: high
+  kind: exposed
+  kw:
+  - you know, for search
+  rx: (?i)\"cluster_name\"\s*:\s*\"([^\"]{1,60})\"[\s\S]{0,200}?\"tagline\"\s*:\s*\"You Know, for Search\"
+  desc: Elasticsearch respondiendo sin autenticacion.
+  conf: alta
+- id: db-couch-open
+  sev: medium
+  kind: exposed
+  kw:
+  - couchdb
+  rx: (?i)\"couchdb\"\s*:\s*\"(Welcome)\"[\s\S]{0,120}?\"version\"\s*:\s*\"([\d.]+)\"
+  desc: CouchDB respondiendo en abierto (Fauxton sin auth).
+  conf: alta
+- id: db-mongo-http
+  sev: high
+  kind: exposed
+  kw:
+  - trying to access mongodb over http
+  rx: (?i)(It looks like you are trying to access MongoDB over HTTP)
+  desc: MongoDB escuchando en el puerto HTTP (28017) ademas del de datos.
+  conf: alta
+- id: db-redis-noauth
+  sev: high
+  kind: exposed
+  kw:
+  - noauth
+  rx: (?i)(NOAUTH Authentication required|DENIED Redis is running in protected mode)
+  desc: 'Redis alcanzable: responde a comandos sin autenticar o en modo protegido.'
+  conf: alta
+- id: db-mysql-error-creds
+  sev: high
+  kind: exposed
+  kw:
+  - access denied for user
+  rx: '(?i)(Access denied for user [\"\x27][^\s\"\x27]{1,60}[\"\x27]@[\"\x27]([^\s\"\x27]{1,80})[\"\x27]\s*\(using password: (YES|NO)\))'
+  desc: Error de MySQL que revela el usuario y si se envio contrasena.
+  conf: alta
+- id: db-pg-error-creds
+  sev: high
+  kind: exposed
+  kw:
+  - password authentication failed
+  rx: (?i)(password authentication failed for user [\"\x27]([^\s\"\x27]{1,60})[\"\x27])
+  desc: Error de PostgreSQL que revela el usuario de la base.
+  conf: alta
+- id: db-sqlserver-error
+  sev: high
+  kind: exposed
+  kw:
+  - login failed for user
+  rx: (?i)(Login failed for user [\"\x27]([^\s\"\x27]{1,80})[\"\x27])
+  desc: Error de SQL Server que revela el inicio de sesion.
+  conf: alta
+- id: db-oracle-error
+  sev: medium
+  kind: exposed
+  kw:
+  - ora-01017
+  rx: '(?i)(ORA-01017: invalid username/password|ORA-12514: TNS:listener does not currently know of service)'
+  desc: Error de Oracle que confirma que el listener esta expuesto.
+  conf: alta

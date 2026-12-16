@@ -1,0 +1,61 @@
+# Changelog — MassJS
+
+## v5.0.0-dev (import inicial del 2026-12-15)
+
+Estado actual del `massjs.py` que funciona en producción (lote de 44 653 dominios bugbounty,
+lote de 1 000 000 de dominios y 22 partes del CSV). Incluye:
+
+- **M12 `--breadth`** (`scanner/breadth.py`): tras escanear cada tanda, verifica en vivo
+  precondiciones de los facts con solo lectura: RTDB de Firebase `/.json`, sourcemap público,
+  GraphQL introspection, Swagger/OpenAPI y Actuator.
+  Medido sobre 96 bases: 3 691 checks → 1 711 hallazgos (1 669 sourcemaps con
+  `sourcesContent`, 32 GraphQL introspection, 9 OpenAPI, 1 RTDB).
+- Timeouts de red separados: `--to-con` (defecto 3 s) y `--to-read` (defecto 12 s), más
+  `read1(65536)` con plazo propio (servidores que ignoran `Connection: close`).
+- Prevuelo DNS en bloque con reintento (600 hilos por defecto, `--dns-hilos`) y prueba TCP
+  tras DNS (`--tcp-hilos`, `--tcp-to`, `--sin-tcp`, `--sin-dns`).
+- `MASSJS_FACTS`: directorio de facts configurable (para workers en paralelo / partes).
+- Tabla `blobs(sha, dominio, url)` en cada base de facts: atribuye cualquier fact a su
+  dominio/URL, no solo a los críticos.
+- `reglas_motor()`: crea `_rules_all` desde `rules/packs` si falta o está viejo (sin esto
+  el motor arrancaba con 0 reglas y devolvía 0 facts en silencio).
+- `--home` / `--paginas` con defecto 1 (modo *masscanjs* solo portada). Con `--paginas N`
+  se visitan la portada + N−1 secciones de primer nivel del mismo sitio.
+- `vivo_paginas` acepta enlaces absolutos del mismo dominio y subdominios (antes solo `/…`;
+  el 83 % de 12 482 dominios salía con `html=1`).
+- `--breadth-dir`: carpeta del jsonl de breadth (defecto `WORK`).
+- `.gitignore`: datos, corpus, `_exp`, `_partes`, `_rules_all`, `massjs/` y build de Rust
+  (salvo el binario release incluido).
+
+### Versiones anteriores (historial en el repo `uanl-recon`)
+
+- **2026-12-06** · `0638f87`, `b3edf07`, `c6bf809` — fix de enlaces absolutos, `--home`
+  por defecto, tabla `blobs`.
+- **2026-12-06** · `1682908` (`OPT_MASSJS.md`) — `--overlap 2`, `--batch 300` y
+  `--paginas 10` por defecto: A/B de 500 dominios, 1,26× más rápido con el doble de
+  hallazgos.
+- **2026-12-05** · `22af7d3`, `09a8380` — `--batch N` (un pack y un scan por tanda),
+  `escanea()` borra la base antes de escanear (no acumula facts entre corridas),
+  `reporta_lote()` atribuye cada fact a todos los dominios de origen; la copia congelada
+  en `_estable/` encuentra `cc/`.
+- **2026-12-05** · v1 — flujo corto: portada → secciones → snipe de `<script src>` →
+  cosecha → pack → `uatools scan`; `--archivo` (Common Crawl) como fallback.
+
+### Diseño (docs/)
+
+- `docs/massjs-fusion-v2.md` — fusión v2: por qué HTTP puro + análisis estático.
+- `docs/massjs-v3-diagnostico-real.md` — diagnóstico con métricas reales.
+- `docs/massjs-v4-teoria.md` — eficiencia desde teoría de la información.
+- `docs/MASSJS_V5_IMPLEMENTATION_BRIEF.md` — brief de implementación v5 (M1–M24, puertas
+  de aceptación y presupuesto de peticiones).
+- `docs/MASSJS_V5_M12_BREADTH.md` — informe de M12 (diseño, medición y resultados).
+- `docs/OPT_MASSJS.md` — optimizaciones de massjs (overlap, batch, páginas).
+
+### Deudas conocidas
+
+- `reporta()` / `reporta_lote()` limitan `criticos[]` a 40 por dominio (cap del resumen);
+  el conteo `sev.critical` es completo.
+- `massjs.py` no persiste los bytes (el `.pack` se borra tras cada tanda): las reglas
+  nuevas no se pueden re-aplicar sin volver a pedir; M16 (store content-addressed) está
+  pendiente.
+- `--breadth` está apagado por defecto; ver `docs/MASSJS_V5_M12_BREADTH.md`.

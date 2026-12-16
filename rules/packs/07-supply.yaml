@@ -1,0 +1,221 @@
+# cadena de suministro: dependencias, versiones, artefactos y ficheros de build
+# el objetivo es saber QUÉ corre y en qué versión, para cruzar con CVE después
+
+- id: dep-jquery-version
+  sev: info
+  kind: dep
+  desc: versión de jQuery cargada
+  kw: ["jquery"]
+  rx: '(?i)jquery[.\-/]?(?:min\.)?js\?ver=([0-9]+\.[0-9]+\.[0-9]+)|jQuery\s+v?([0-9]+\.[0-9]+\.[0-9]+)'
+
+- id: dep-bootstrap-version
+  sev: info
+  kind: dep
+  desc: versión de Bootstrap
+  kw: ["bootstrap"]
+  rx: '(?i)bootstrap(?:[.\-/]min)?\.(?:js|css)\?ver=([0-9]+\.[0-9]+\.[0-9]+)'
+
+- id: dep-react-version
+  sev: info
+  kind: dep
+  desc: versión de React en el bundle
+  kw: ["react"]
+  rx: '(?i)react(?:-dom)?[.\-/]?(?:production\.min\.)?js\?v?=?([0-9]+\.[0-9]+\.[0-9]+)|"version"\s*:\s*"([0-9]+\.[0-9]+\.[0-9]+)"'
+
+- id: dep-angular-version
+  sev: info
+  kind: dep
+  desc: versión de Angular
+  kw: ["angular"]
+  rx: '(?i)angular(?:\.min)?\.js\?v=([0-9]+\.[0-9]+\.[0-9]+)|@angular/core@([0-9]+\.[0-9]+\.[0-9]+)'
+
+- id: dep-vue-version
+  sev: info
+  kind: dep
+  desc: versión de Vue
+  kw: ["vue"]
+  rx: '(?i)vue(?:\.runtime)?(?:\.min)?\.js\?v?=?([0-9]+\.[0-9]+\.[0-9]+)'
+
+- id: dep-node-modules-path
+  sev: low
+  kind: dep
+  desc: ruta de node_modules servida
+  kw: ["node_modules"]
+  rx: '(?i)(?:^|/)(node_modules/[A-Za-z0-9@._\-/]{3,120})'
+
+- id: dep-package-json
+  sev: medium
+  kind: dep
+  desc: package.json accesible
+  kw: ["package.json"]
+  rx: '(?i)(?:^|/)(package(?:-lock)?\.json|yarn\.lock|pnpm-lock\.yaml|composer\.(?:json|lock)|requirements\.txt|Gemfile\.lock|go\.mod|pom\.xml)(?:$|[?"''\s])'
+
+- id: dep-composer-lock
+  sev: low
+  kind: dep
+  desc: lockfile de Composer expuesto
+  kw: ["composer.lock"]
+  rx: '(?i)(?:^|/)composer\.lock(?:$|[?"''\s])'
+
+- id: dep-cdn-unpinned
+  sev: low
+  kind: dep
+  desc: dependencia cargada sin versión fija
+  kw: ["cdn", "unpkg", "jsdelivr"]
+  rx: '(?i)https?://(?:cdn|unpkg|cdnjs|jsdelivr)[^"''\s]{0,120}/([A-Za-z0-9_\-\.]{2,60})(?:@latest|/)?(?:["''\s]|$)'
+
+
+- id: build-sourcemap-ref
+  sev: medium
+  kind: chunk
+  desc: referencia a source map
+  kw: ["sourcemappingurl"]
+  rx: '(?i)sourceMappingURL=([^\s*]{3,200})'
+
+- id: build-sourcemap-body
+  sev: medium
+  kind: chunk
+  desc: contenido de source map (sourcesContent)
+  kw: ["sourcescontent", "{'mappings': None}"]
+  rx: '"sourcesContent"\s*:\s*\['
+
+- id: build-webpack-runtime
+  sev: info
+  kind: chunk
+  desc: runtime de webpack (chunk map recuperable)
+  kw: ["webpackjsonp", "__webpack_require__"]
+  rx: '(?i)(webpackJsonp|__webpack_require__|__webpack_chunk_load__)'
+
+- id: build-chunk-name
+  sev: info
+  kind: chunk
+  desc: nombre de chunk con hash (rutas lazy)
+  kw: [".js"]
+  rx: '(?i)([A-Za-z0-9_\-]{2,40}\.[a-f0-9]{6,20}\.js)'
+
+- id: build-public-path
+  sev: low
+  kind: chunk
+  desc: publicPath de webpack
+  kw: ["__webpack_public_path__"]
+  rx: '(?i)__webpack_public_path__\s*=\s*["'']([^"'']{2,200})["'']'
+
+- id: build-manifest-json
+  sev: low
+  kind: chunk
+  desc: manifest de aplicación o asset-manifest
+  kw: ["asset-manifest", "manifest.json"]
+  rx: '(?i)(?:^|/)(asset-manifest\.json|manifest\.json|\.vite/manifest\.json)(?:$|[?"''\s])'
+
+- id: artifact-wasm
+  sev: info
+  kind: wasm
+  desc: módulo WebAssembly referenciado
+  kw: [".wasm"]
+  rx: '(?i)([A-Za-z0-9_\-/]{2,80}\.wasm)'
+
+- id: artifact-apk-ipa
+  sev: medium
+  kind: artifact
+  desc: binario móvil descargable
+  kw: [".apk", ".ipa", ".xapk"]
+  rx: '(?i)([A-Za-z0-9._\-/]{2,120}\.(?:apk|ipa|xapk|aab))(?:$|[?"''\s])'
+
+- id: artifact-archive
+  sev: low
+  kind: artifact
+  desc: archivo comprimido descargable
+  kw: [".zip", ".tar.gz", ".rar", ".7z"]
+  rx: '(?i)([A-Za-z0-9._\-/]{2,120}\.(?:zip|tar\.gz|tgz|rar|7z|iso|msi|exe|dmg))(?:$|[?"''\s])'
+
+- id: artifact-db-file
+  sev: medium
+  kind: artifact
+  desc: fichero de base de datos descargable
+  kw: [".sqlite", ".db", ".mdb", ".mdf"]
+  rx: '(?i)([A-Za-z0-9._\-/]{2,120}\.(?:sqlite3?|db|mdb|accdb|mdf|dbf))(?:$|[?"''\s])'
+
+- id: artifact-key-store
+  sev: high
+  kind: artifact
+  desc: almacén de claves descargable
+  kw: [".jks", ".keystore", ".p12", ".pfx"]
+  rx: '(?i)([A-Za-z0-9._\-/]{2,120}\.(?:jks|keystore|p12|pfx|pem|crt|cer|der))(?:$|[?"''\s])'
+
+- id: artifact-env-sample
+  sev: medium
+  kind: backup
+  desc: plantilla de entorno publicada
+  kw: [".env.example", ".env.sample", ".env.dist"]
+  rx: '(?i)(?:^|/)(\.env\.(?:example|sample|dist|template|default))(?:$|[?"''\s])'
+
+- id: artifact-dockerfile
+  sev: low
+  kind: artifact
+  desc: Dockerfile o compose expuesto
+  kw: ["dockerfile", "docker-compose"]
+  rx: '(?i)(?:^|/)(Dockerfile|docker-compose\.ya?ml)(?:$|[?"''\s])'
+
+- id: artifact-ci-config
+  sev: medium
+  kind: artifact
+  desc: configuración de CI expuesta
+  kw: [".github/workflows", ".gitlab-ci", "jenkinsfile"]
+  rx: '(?i)(?:^|/)(\.github/workflows/[A-Za-z0-9._\-]{2,80}\.ya?ml|\.gitlab-ci\.ya?ml|Jenkinsfile|\.travis\.ya?ml|azure-pipelines\.ya?ml)(?:$|[?"''\s])'
+
+- id: artifact-ide-config
+  sev: medium
+  kind: artifact
+  desc: configuración de IDE (rutas y credenciales locales)
+  kw: [".idea/", ".vscode/", ".project", ".classpath"]
+  rx: '(?i)(?:^|/)(\.idea/[A-Za-z0-9._\-]{2,80}|\.vscode/[A-Za-z0-9._\-]{2,80}|\.project|\.classpath|\.settings/)'
+
+- id: artifact-editor-backup
+  sev: medium
+  kind: backup
+  desc: respaldo de editor de texto
+  kw: [".swp", ".swo"]
+  rx: '(?i)([A-Za-z0-9._\-]{2,80}(?:~|\.swp|\.swo|\.save))(?:["''<>\s]|$)'
+
+
+- id: version-server-banner
+  sev: low
+  kind: version
+  desc: banner de servidor con versión exacta
+  kw: ["{'server': None}", "apache/", "nginx/", "iis/", "php/"]
+  rx: '(?i)(?:Apache|nginx|Microsoft-IIS|LiteSpeed|OpenResty|caddy)/([0-9]+\.[0-9]+(?:\.[0-9]+)?)'
+
+- id: version-php-exposed
+  sev: low
+  kind: version
+  desc: versión de PHP expuesta
+  kw: ["php/", "x-powered-by"]
+  rx: '(?i)PHP/([0-9]+\.[0-9]+\.[0-9]+)'
+
+- id: version-cms
+  sev: low
+  kind: version
+  desc: versión de CMS en el HTML
+  kw: ["wordpress", "drupal", "joomla", "generator"]
+  rx: '(?i)(?:WordPress|Drupal|Joomla!?)[/\s]+([0-9]+\.[0-9]+(?:\.[0-9]+)?)'
+
+- id: version-framework-java
+  sev: low
+  kind: version
+  desc: versión de framework Java
+  kw: ["spring", "struts", "tomcat", "jsf"]
+  rx: '(?i)(Spring|Struts|Tomcat|JSF|Wicket|Grails)[/\s-]?v?([0-9]+\.[0-9]+(?:\.[0-9]+)?)'
+
+- id: version-outdated-jquery
+  sev: medium
+  kind: dep
+  desc: jQuery anterior a 3.x (XSS conocidos)
+  kw: ["jquery"]
+  rx: '(?i)jquery[.\-/]?(?:min\.)?js\?ver=([12]\.[0-9]+\.[0-9]+)'
+
+- id: cve-reference
+  sev: low
+  kind: dep
+  desc: CVE mencionado en el contenido
+  kw: ["cve-"]
+  rx: '(?i)\b(CVE-\d{4}-\d{4,7})\b'

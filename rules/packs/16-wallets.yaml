@@ -1,0 +1,446 @@
+rules:
+- id: w-btc-bech32
+  sev: medium
+  kind: wallet
+  kw:
+  - bc1
+  rx: \b(bc1[02-9ac-hj-np-z]{25,62})\b
+  desc: Direccion Bitcoin bech32/segwit publicada en el sitio.
+  conf: media
+- id: w-btc-legacy
+  sev: low
+  kind: wallet
+  kw:
+  - bitcoin
+  - btc
+  rx: (?i)(?:btc|bitcoin|xbt)[_\-]?(?:address|addr|wallet|deposit)?[\s\"\x27:=]{1,6}([13][a-km-zA-HJ-NP-Z1-9]{25,34})\b
+  desc: Direccion Bitcoin legacy junto a su nombre de campo.
+  conf: media
+- id: w-eth-address
+  sev: low
+  kind: wallet
+  kw:
+  - ethereum
+  - eth_
+  - wallet
+  - 0x
+  rx: (?i)(?:eth|ethereum|wallet|address|deposit)[\s\"\x27:=_\-]{1,8}(0x[a-fA-F0-9]{40})\b
+  desc: Direccion Ethereum junto a su nombre de campo.
+  conf: media
+- id: w-tron-address
+  sev: low
+  kind: wallet
+  kw:
+  - tron
+  - trx
+  rx: (?i)(?:tron|trx|usdt)[_\-]?(?:address|addr|wallet|account)?[\s\"\x27:=]{1,8}(T[1-9A-HJ-NP-Za-km-z]{33})\b
+  desc: Direccion TRON junto a su nombre de campo.
+  conf: media
+- id: w-sol-address
+  sev: low
+  kind: wallet
+  kw:
+  - solana
+  - phantom
+  - sol_
+  rx: (?i)(?:solana|phantom)[_\-]?(?:address|addr|wallet|account)?[\s\"\x27:=]{1,8}([1-9A-HJ-NP-Za-km-z]{43,44})\b
+  desc: Direccion Solana junto a su nombre de campo.
+  conf: media
+- id: w-xmr-address
+  sev: medium
+  kind: wallet
+  kw:
+  - monero
+  - xmr
+  rx: (?i)(?:monero|xmr)[_\-]?(?:address|addr|wallet|account)?[\s\"\x27:=]{1,8}([48][0-9AB][1-9A-HJ-NP-Za-km-z]{93})\b
+  desc: Direccion Monero junto a su nombre de campo.
+  conf: media
+- id: w-xrp-address
+  sev: low
+  kind: wallet
+  kw:
+  - ripple
+  - xrp
+  rx: (?i)(?:ripple|xrp)[_\-]?(?:address|addr|wallet|account)?[\s\"\x27:=]{1,8}(r[1-9A-HJ-NP-Za-km-z]{24,34})\b
+  desc: Direccion Ripple/XRP junto a su nombre de campo.
+  conf: media
+- id: w-doge-address
+  sev: low
+  kind: wallet
+  kw:
+  - dogecoin
+  - doge
+  rx: (?i)(?:doge|dogecoin)[_\-]?(?:address|addr|wallet|account)?[\s\"\x27:=]{1,8}(D[5-9A-HJ-NP-U][1-9A-HJ-NP-Za-km-z]{32})\b
+  desc: Direccion Dogecoin junto a su nombre de campo.
+  conf: media
+- id: w-ltc-address
+  sev: low
+  kind: wallet
+  kw:
+  - litecoin
+  - ltc
+  rx: (?i)(?:ltc|litecoin)[_\-]?(?:address|addr|wallet|account)?[\s\"\x27:=]{1,8}([LM3][a-km-zA-HJ-NP-Z1-9]{26,33})\b
+  desc: Direccion Litecoin junto a su nombre de campo.
+  conf: media
+- id: w-wif-private-key
+  sev: critical
+  kind: secret
+  kw: []
+  rx: \b([5KL][1-9A-HJ-NP-Za-km-z]{50,51})\b
+  desc: Clave privada Bitcoin en formato WIF (base58). Quien la tiene firma y vacia la cartera.
+  conf: alta
+  nowin: true
+- id: w-xprv-extended-key
+  sev: critical
+  kind: secret
+  kw: []
+  rx: \b((?:xprv|yprv|zprv|tprv|uprv|vprv)[1-9A-HJ-NP-Za-km-z]{100,112})\b
+  desc: 'Clave extendida privada BIP32: deriva todas las direcciones y claves de la cartera.'
+  conf: alta
+  nowin: true
+- id: w-xpub-extended-key
+  sev: low
+  kind: wallet
+  kw: []
+  rx: \b((?:xpub|ypub|zpub|tpub|upub|vpub)[1-9A-HJ-NP-Za-km-z]{100,112})\b
+  desc: 'Clave extendida publica BIP32: permite vigilar saldos y generar direcciones, no gastar.'
+  conf: media
+  nowin: true
+- id: w-btc-wif-label
+  sev: critical
+  kind: secret
+  kw:
+  - wif
+  - private_key
+  - privkey
+  - privatekey
+  rx: (?i)(?:wif|priv(?:ate)?[_\-]?key)[\s\"\x27:=]{1,6}([5KL][1-9A-HJ-NP-Za-km-z]{50,51})\b
+  desc: Clave privada WIF etiquetada en el codigo.
+  conf: alta
+- id: w-hex-private-key
+  sev: critical
+  kind: secret
+  kw:
+  - private_key
+  - privatekey
+  - priv_key
+  - secret_key
+  - signing_key
+  - privkey
+  rx: (?:^|[^A-Z0-9_])[\"\x27]?(?i:private[_\-]?key|priv[_\-]?key|secret[_\-]?key|signing[_\-]?key|privkey)[\"\x27]?\s*[:=]\s*[\"\x27]?(?:0x)?([0-9a-fA-F]{64})\b
+  desc: Clave privada hexadecimal de 32 bytes (Ethereum, Solana, NEAR, Cosmos) en una asignacion.
+  conf: alta
+- id: w-sol-keypair-json
+  sev: critical
+  kind: secret
+  kw:
+  - keypair
+  - secretkey
+  rx: '[\"\x27]?(?:secretKey|keypair|privateKey)[\"\x27]?\s*[:=]\s*\[\s*(\d{1,3}\s*,\s*\d{1,3}\s*,\s*\d{1,3}\s*,\s*\d{1,3})(?:\s*,\s*\d{1,3}){60}\s*\]'
+  desc: Keypair de Solana serializado como array de 64 bytes.
+  conf: alta
+- id: w-seed-phrase
+  sev: critical
+  kind: secret
+  kw:
+  - mnemonic
+  - seed phrase
+  - seed_phrase
+  - recovery phrase
+  - secret phrase
+  - backup phrase
+  rx: (?i)(?:mnemonic|seed[_\- ]?phrase|recovery[_\- ]?phrase|secret[_\- ]?phrase|backup[_\- ]?phrase)[\"\x27]?\s*[:=]\s*[\"\x27]?([a-z]{3,8}(?:[ ]+[a-z]{3,8}){11,23})[\"\x27]?
+  desc: 'Frase semilla BIP39 (12 a 24 palabras): reconstruye la cartera completa.'
+  conf: alta
+- id: w-mnemonic-json
+  sev: critical
+  kind: secret
+  kw:
+  - mnemonic
+  rx: (?i)[\"\x27]mnemonic[\"\x27]\s*:\s*[\"\x27]([a-z]{3,8}(?:[ ]+[a-z]{3,8}){11,23})[\"\x27]
+  desc: Frase semilla en un objeto JSON de configuracion.
+  conf: alta
+- id: w-eth-keystore
+  sev: critical
+  kind: secret
+  kw:
+  - keystore
+  - ciphertext
+  - crypto
+  rx: (?s)\"cipher\"\s*:\s*\"aes-\d{3}-[a-z]{3}\".{0,600}?\"ciphertext\"\s*:\s*\"([0-9a-f]{64})
+  desc: 'Keystore V3 de Ethereum (cifrado con contrasena): objetivo de fuerza bruta offline.'
+  conf: alta
+- id: w-metamask-vault
+  sev: critical
+  kind: secret
+  kw:
+  - vault
+  - salt
+  rx: (?s)(\"salt\"\s*:\s*\"[0-9a-fA-F]{32}\").{0,400}?\"data\"\s*:\s*\"[A-Za-z0-9+/=]{200,}
+  desc: 'Boveda cifrada de MetaMask o similar (salt + data): descifrable offline con la contrasena.'
+  conf: media
+- id: w-electrum-wallet
+  sev: critical
+  kind: secret
+  kw:
+  - seed_version
+  - master_private_key
+  - use_encryption
+  rx: (?i)(\"(?:seed_version|master_private_key)\"\s*:\s*[\"\d\[]{1,20})
+  desc: Fichero wallet de Electrum filtrado (semilla o clave maestra).
+  conf: media
+- id: w-lnd-macaroon
+  sev: high
+  kind: secret
+  kw: []
+  rx: \b(0201036c6e6402[0-9a-f]{20,}|0201061234[0-9a-f]{20,})\b
+  desc: 'Macaroon de LND (Lightning): autoriza pagos y administracion del nodo.'
+  conf: alta
+  nowin: true
+- id: w-nostr-nsec
+  sev: critical
+  kind: secret
+  kw: []
+  rx: \b(nsec1[02-9ac-hj-np-z]{58})\b
+  desc: 'Clave privada Nostr (nsec): identidad y firma del usuario.'
+  conf: alta
+  nowin: true
+- id: w-aptos-sui-key
+  sev: critical
+  kind: secret
+  kw:
+  - aptos
+  - sui
+  rx: (?i)(?:aptos|sui)[_\-]?(?:private|secret)[_\-]?key[\"\x27]?\s*[:=]\s*[\"\x27]?(0x[0-9a-fA-F]{64})\b
+  desc: Clave privada de Aptos o Sui.
+  conf: alta
+- id: w-ton-mnemonic
+  sev: critical
+  kind: secret
+  kw:
+  - ton
+  - mnemonic
+  rx: (?i)(?:ton[_\-]?(?:seed|mnemonic)|24[_\- ]?words)[\"\x27]?\s*[:=]\s*[\"\x27]?([a-z]{3,8}(?:[ ]+[a-z]{3,8}){23})
+  desc: Semilla de 24 palabras de The Open Network.
+  conf: media
+- id: w-binance-secret
+  sev: critical
+  kind: cloud
+  kw:
+  - binance
+  rx: (?i)binance[_\-]?(?:api[_\-]?)?(?:secret|secret[_\-]?key)[\"\x27]?\s*[:=]\s*[\"\x27]?([A-Za-z0-9]{64})\b
+  desc: 'Secreto de API de Binance: con la key permite operar y retirar.'
+  conf: alta
+- id: w-binance-key
+  sev: high
+  kind: cloud
+  kw:
+  - binance
+  rx: (?i)binance[_\-]?(?:api[_\-]?)?key[\"\x27]?\s*[:=]\s*[\"\x27]?([A-Za-z0-9]{64})\b
+  desc: API key de Binance (necesita el secreto para operar).
+  conf: alta
+- id: w-coinbase-secret
+  sev: critical
+  kind: cloud
+  kw:
+  - coinbase
+  rx: (?i)coinbase[_\-]?(?:api[_\-]?)?(?:secret|private[_\-]?key)[\"\x27]?\s*[:=]\s*[\"\x27]?([A-Za-z0-9+/=\-]{40,90})
+  desc: Secreto de API de Coinbase.
+  conf: media
+- id: w-kraken-secret
+  sev: critical
+  kind: cloud
+  kw:
+  - kraken
+  rx: (?i)kraken[_\-]?(?:api[_\-]?)?(?:secret|private[_\-]?key)[\"\x27]?\s*[:=]\s*[\"\x27]?([A-Za-z0-9+/=]{80,96})
+  desc: Secreto de API de Kraken (88 caracteres base64).
+  conf: alta
+- id: w-bitso-secret
+  sev: critical
+  kind: cloud
+  kw:
+  - bitso
+  rx: (?i)bitso[_\-]?(?:api[_\-]?)?(?:secret|private[_\-]?key)[\"\x27]?\s*[:=]\s*[\"\x27]?([A-Za-z0-9]{16,64})
+  desc: Secreto de API de Bitso (exchange mexicano).
+  conf: media
+- id: w-okx-secret
+  sev: critical
+  kind: cloud
+  kw:
+  - okx
+  - okex
+  rx: (?i)(?:okx|okex)[_\-]?(?:api[_\-]?)?(?:secret|passphrase|private[_\-]?key)[\"\x27]?\s*[:=]\s*[\"\x27]?([A-Za-z0-9!@#$%^&*\-_+=]{16,64})
+  desc: Secreto o passphrase de API de OKX.
+  conf: media
+- id: w-bybit-secret
+  sev: critical
+  kind: cloud
+  kw:
+  - bybit
+  rx: (?i)bybit[_\-]?(?:api[_\-]?)?(?:secret|private[_\-]?key)[\"\x27]?\s*[:=]\s*[\"\x27]?([A-Za-z0-9]{18,64})
+  desc: Secreto de API de Bybit.
+  conf: media
+- id: w-kucoin-secret
+  sev: critical
+  kind: cloud
+  kw:
+  - kucoin
+  - kucoin-
+  rx: (?i)kucoin[_\-]?(?:api[_\-]?)?(?:secret|passphrase)[\"\x27]?\s*[:=]\s*[\"\x27]?([A-Za-z0-9\-]{24,64})
+  desc: Secreto o passphrase de API de KuCoin.
+  conf: media
+- id: w-bitfinex-secret
+  sev: critical
+  kind: cloud
+  kw:
+  - bitfinex
+  rx: (?i)bitfinex[_\-]?(?:api[_\-]?)?(?:secret|key)[\"\x27]?\s*[:=]\s*[\"\x27]?([A-Za-z0-9]{32,64})
+  desc: Secreto de API de Bitfinex.
+  conf: media
+- id: w-etherscan-key
+  sev: high
+  kind: cloud
+  kw:
+  - etherscan
+  - bscscan
+  - polygonscan
+  - arbiscan
+  - snowtrace
+  - ftmscan
+  - optimistic
+  rx: (?i)(?:etherscan|bscscan|polygonscan|arbiscan|snowtrace|ftmscan|optimistic[_\-]?etherscan)[_\-]?(?:api[_\-]?)?key[\"\x27]?\s*[:=]\s*[\"\x27]?([A-Z0-9]{34})\b
+  desc: API key de un explorador de bloques EVM (consumo facturable).
+  conf: alta
+- id: w-infura-url
+  sev: high
+  kind: cloud
+  kw:
+  - infura
+  rx: (https?://[a-z0-9\-]+\.infura\.io/v3/[0-9a-f]{32})
+  desc: 'URL de Infura con project id embebido: nodo Ethereum a cargo del titular.'
+  conf: alta
+- id: w-alchemy-url
+  sev: high
+  kind: cloud
+  kw:
+  - alchemy
+  rx: (https?://[a-z0-9.\-]+\.(?:alchemyapi\.io|alchemy\.com)/v2/[A-Za-z0-9_\-]{20,40})
+  desc: URL de Alchemy con API key embebida.
+  conf: alta
+- id: w-quicknode-url
+  sev: high
+  kind: cloud
+  kw:
+  - quicknode
+  - quiknode
+  rx: (https?://[a-z0-9\-]+\.quiknode\.pro/[A-Za-z0-9]{20,40}/?)
+  desc: URL de QuickNode con token embebido.
+  conf: alta
+- id: w-helius-key
+  sev: high
+  kind: cloud
+  kw:
+  - helius
+  rx: (?i)helius[_\-]?(?:api[_\-]?)?key[\"\x27]?\s*[:=]\s*[\"\x27]?([0-9a-f\-]{36})
+  desc: API key de Helius (RPC de Solana).
+  conf: media
+- id: w-moralis-key
+  sev: high
+  kind: cloud
+  kw:
+  - moralis
+  rx: (?i)moralis[_\-]?(?:api[_\-]?)?key[\"\x27]?\s*[:=]\s*[\"\x27]?([A-Za-z0-9]{40,70})
+  desc: API key de Moralis (Web3 data).
+  conf: media
+- id: w-rpc-url-with-creds
+  sev: critical
+  kind: cloud
+  kw:
+  - infura
+  - alchemy
+  - quicknode
+  - helius
+  - ankr
+  - chainstack
+  rx: (?i)https?://[^/\s:@\"\x27]{2,40}:[^/\s@\"\x27]{3,60}@(?:[a-z0-9.\-]+\.)?(?:infura|alchemy|quicknode|helius|ankr|chainstack)[a-z0-9.\-]*
+  desc: URL de nodo RPC con usuario y contrasena embebidos.
+  conf: alta
+- id: w-wallet-json-object
+  sev: high
+  kind: wallet
+  kw:
+  - wallet
+  - mnemonic
+  - privatekey
+  - address
+  rx: (?s)([\"\x27](?:mnemonic|seedPhrase|seed_phrase)[\"\x27]\s*:.{0,160}?[\"\x27](?:address|privateKey|private_key)[\"\x27]\s*:)
+  desc: 'Objeto JSON con semilla y clave/direccion juntas: export de cartera completo.'
+  conf: alta
+- id: w-wallet-dat
+  sev: low
+  kind: wallet
+  kw:
+  - wallet.dat
+  rx: (?i)(?:[a-z]:\\|/)[^\s\"\x27]{0,80}wallet\.dat\b
+  desc: Ruta a un wallet.dat de Bitcoin Core expuesta en el codigo o en un error.
+  conf: media
+- id: w-btc-rpc-creds
+  sev: critical
+  kind: cloud
+  kw:
+  - rpcuser
+  - rpcpassword
+  - bitcoind
+  rx: (?i)rpcpassword\s*=\s*([^\s\"']{4,64})
+  desc: Contrasena RPC de un nodo Bitcoin en bitcoin.conf.
+  conf: alta
+- id: w-btc-rpc-user
+  sev: low
+  kind: wallet
+  kw:
+  - rpcuser
+  rx: (?i)rpcuser\s*=\s*([^\s\"']{2,64})
+  desc: Usuario RPC de un nodo Bitcoin (necesita la contrasena).
+  conf: media
+- id: w-monero-rpc-creds
+  sev: critical
+  kind: cloud
+  kw:
+  - monero-wallet-rpc
+  - monero
+  rx: (?i)monero[_\-]?wallet[_\-]?rpc.{0,80}?(?:--rpc-login|password)[\s=]{1,4}([^\s\"\x27]{4,64})
+  desc: Credenciales del RPC de monedero Monero.
+  conf: media
+- id: w-derivation-path
+  sev: low
+  kind: wallet
+  kw:
+  - m/44
+  - m/49
+  - m/84
+  - derivation
+  rx: \b(m/(?:44|49|84|86)\x27?/\d+\x27?/\d+\x27?(?:/\d+\x27?){0,2})\b
+  desc: Ruta de derivacion BIP44/49/84 junto a contexto de cartera.
+  conf: media
+- id: w-donation-address
+  sev: low
+  kind: wallet
+  kw:
+  - donate
+  - donacion
+  - donación
+  - wallet
+  rx: (?i)(?:donat|donaci|tip|propina)[a-z]*[\s\"\x27:=_\-]{0,10}((?:bc1|0x)[a-zA-Z0-9]{25,62})
+  desc: Direccion de donacion publicada en el sitio.
+  conf: media
+- id: w-crypto-config-block
+  sev: high
+  kind: wallet
+  kw:
+  - walletconnect
+  - chainid
+  - rpc_url
+  - rpcurl
+  rx: (?s)[\"\x27](?:rpcUrl|rpc_url|RPC_URL)[\"\x27]\s*:\s*[\"\x27]https?://.{0,200}?[\"\x27](?:chainId|chain_id)
+  desc: Bloque de configuracion Web3 con RPC y chain id (posible endpoint privado).
+  conf: media

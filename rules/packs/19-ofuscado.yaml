@@ -1,0 +1,353 @@
+rules:
+- id: obf-atob-literal
+  sev: medium
+  kind: exposed
+  kw:
+  - atob(
+  rx: atob\s*\(\s*[\"\x27]([A-Za-z0-9+/=]{40,})[\"\x27]\s*\)
+  desc: 'Base64 embebido con atob(): el contenido solo se ve tras decodificar.'
+  conf: media
+- id: obf-atob-nested
+  sev: high
+  kind: exposed
+  kw:
+  - atob(atob
+  rx: (atob\s*\(\s*atob\s*\([^)]{0,120}\))
+  desc: 'Doble base64 (atob(atob())): ofuscacion deliberada de una cadena.'
+  conf: alta
+- id: obf-btoa-call
+  sev: low
+  kind: exposed
+  kw:
+  - btoa(
+  rx: btoa\s*\(\s*([^)\n]{8,120})\)
+  desc: 'btoa() sobre un valor: el dato se guarda o se envia codificado en base64.'
+  conf: baja
+- id: obf-fromcharcode
+  sev: high
+  kind: exposed
+  kw:
+  - fromcharcode
+  rx: String\.fromCharCode\(\s*((?:\d{1,3}\s*,\s*){6,}\d{1,3})\s*\)
+  desc: 'Cadena construida con String.fromCharCode(): tecnica tipica para ocultar URLs y cargas.'
+  conf: alta
+- id: obf-chr-chain
+  sev: high
+  kind: exposed
+  kw:
+  - chr(
+  rx: ((?:Chr\(\d{1,3}\)\s*(?:&|\.)\s*){4,}Chr\(\d{1,3}\))
+  desc: Cadena construida con Chr() concatenados (VBScript/ASP clasico).
+  conf: alta
+- id: obf-eval-atob
+  sev: high
+  kind: exposed
+  kw:
+  - eval(atob
+  rx: (eval\s*\(\s*atob\s*\()
+  desc: 'eval(atob(...)): ejecuta codigo que estaba oculto en base64.'
+  conf: alta
+- id: obf-eval-unescape
+  sev: high
+  kind: exposed
+  kw:
+  - eval(unescape
+  rx: (eval\s*\(\s*unescape\s*\()
+  desc: 'eval(unescape(...)): ejecuta codigo tras decodificar escapes %xx.'
+  conf: alta
+- id: obf-eval-fromcharcode
+  sev: high
+  kind: exposed
+  kw:
+  - eval(string.fromcharcode
+  rx: (eval\s*\(\s*String\.fromCharCode\s*\()
+  desc: 'eval(String.fromCharCode(...)): carga ejecutable ofuscada.'
+  conf: alta
+- id: obf-new-function-b64
+  sev: high
+  kind: exposed
+  kw:
+  - new function(atob
+  rx: (new\s+Function\s*\(\s*atob\s*\()
+  desc: 'new Function(atob(...)): ejecucion dinamica de codigo codificado.'
+  conf: alta
+- id: obf-document-write-unescape
+  sev: high
+  kind: exposed
+  kw:
+  - document.write(unescape
+  rx: (document\.write\s*\(\s*unescape\s*\()
+  desc: 'document.write(unescape(...)): inyecta HTML decodificado en tiempo de ejecucion.'
+  conf: alta
+- id: obf-js-packer
+  sev: high
+  kind: exposed
+  kw:
+  - eval(function(p,a,c,k,e
+  rx: (eval\(function\(p,a,c,k,e,[dr]\)\{)
+  desc: 'Packer de Dean Edwards: el cuerpo real solo existe tras descomprimir.'
+  conf: alta
+- id: obf-hex-ident-array
+  sev: medium
+  kind: exposed
+  kw:
+  - _0x
+  rx: (_0x[0-9a-f]{4,6}\s*=\s*\[)
+  desc: 'Array de identificadores hexadecimales: salida tipica de javascript-obfuscator.'
+  conf: media
+- id: obf-while-true-shift
+  sev: medium
+  kind: exposed
+  kw:
+  - while(!![])
+  rx: (while\s*\(\s*!!\[\]\s*\)\s*\{[^}]{0,200}?push[^}]{0,200}?shift\()
+  desc: 'Bucle `while(!![])` con desplazamiento: patron de los protectores de JS ofuscado.'
+  conf: media
+- id: obf-hex-escape-run
+  sev: high
+  kind: exposed
+  kw: []
+  rx: ((?:\\x[0-9a-fA-F]{2}){10,})
+  desc: 'Cadena escrita en escapes \xNN (hex): oculta texto, URLs o codigo.'
+  conf: alta
+- id: obf-hex-escaped-eval
+  sev: high
+  kind: exposed
+  kw: []
+  rx: ((?:\\x65\\x76\\x61\\x6c|\\x65\\x76\\x61\\x6C))
+  desc: 'La palabra `eval` escrita en hexadecimal: indicio inequivoco de ofuscacion.'
+  conf: alta
+- id: obf-unicode-escape-run
+  sev: medium
+  kind: exposed
+  kw: []
+  rx: ((?:\\u00[0-9a-fA-F]{2}){8,})
+  desc: 'Cadena en escapes \u00NN: ofuscacion por caracteres unicode.'
+  conf: media
+- id: obf-double-escape
+  sev: medium
+  kind: exposed
+  kw: []
+  rx: ((?:\\\\x[0-9a-fA-F]{2}){6,})
+  desc: 'Escapes hex con doble barra: cadena ofuscada dos veces (se ejecuta tras dos decodificaciones).'
+  conf: media
+- id: obf-octal-escape-run
+  sev: medium
+  kind: exposed
+  kw: []
+  rx: ((?:\\[0-3][0-7]{2}){10,})
+  desc: 'Cadena en escapes octales: variante clasica para ocultar texto en C/PHP/Perl.'
+  conf: media
+- id: obf-percent-run
+  sev: medium
+  kind: exposed
+  kw: []
+  rx: ((?:%[0-9a-fA-F]{2}){20,})
+  desc: 'Cadena URI-encodeada de forma masiva: puede ocultar una URL o un script.'
+  conf: media
+- id: obf-double-uri-encode
+  sev: low
+  kind: exposed
+  kw: []
+  rx: ((?:%25[0-9a-fA-F]{2}){6,})
+  desc: 'URI-encodeo doble (%25xx): se usa para saltarse filtros de WAF.'
+  conf: baja
+- id: obf-html-entity-run
+  sev: low
+  kind: exposed
+  kw: []
+  rx: ((?:&#\d{2,3};){15,})
+  desc: 'Cadena en entidades HTML numericas: texto oculto a simple vista.'
+  conf: baja
+- id: obf-data-uri-html
+  sev: medium
+  kind: exposed
+  kw:
+  - data:text/html
+  rx: (data:text/html;base64,([A-Za-z0-9+/=]{60,}))
+  desc: 'data: URI con HTML en base64: puede contener un documento o una carga completa.'
+  conf: media
+- id: obf-javascript-uri-b64
+  sev: medium
+  kind: exposed
+  kw:
+  - 'javascript:'
+  rx: (javascript:[^\"\x27\s]{0,30}atob\s*\(\s*[\"\x27]([A-Za-z0-9+/=]{40,}))
+  desc: 'URI javascript: con base64 embebido.'
+  conf: media
+- id: obf-eval-any-decode
+  sev: medium
+  kind: exposed
+  kw:
+  - eval(
+  rx: (eval\s*\(\s*[A-Za-z0-9_$.]{1,40}\s*\(\s*[\"\x27][A-Za-z0-9+/=%\\]{24,})
+  desc: 'eval() sobre el resultado de otra funcion con un literal largo: patron de carga ofuscada.'
+  conf: media
+- id: obf-chunk-concat
+  sev: low
+  kind: exposed
+  kw:
+  - +=
+  rx: ((?:\w+\s*\+=\s*[\"\x27][A-Za-z0-9+/=]{8,}[\"\x27]\s*;?\s*){3,})
+  desc: 'Cadena montada por concatenacion de trozos: rompe la busqueda por firma.'
+  conf: baja
+- id: obf-long-b64-assign
+  sev: medium
+  kind: exposed
+  kw:
+  - secret
+  rx: (?i)(?:secret|token|api[_\-]?key|password|payload|blob|enc)\w{0,16}\s*[:=]\s*[\"\x27]([A-Za-z0-9+/=]{80,})[\"\x27]
+  desc: 'Literal base64 muy largo asignado a un nombre sensible: valor cifrado o codificado.'
+  conf: media
+- id: obf-long-hex-assign
+  sev: medium
+  kind: exposed
+  kw:
+  - payload
+  rx: (?i)(?:secret|token|key|password|payload|blob)\w{0,16}\s*[:=]\s*[\"\x27]([0-9a-fA-F]{64,})[\"\x27]
+  desc: Literal hexadecimal muy largo asignado a un nombre sensible.
+  conf: media
+- id: obf-charcodeat-loop
+  sev: low
+  kind: exposed
+  kw:
+  - charcodeat
+  rx: (charCodeAt\s*\(\s*\w{1,40}\s*\)\s*\^\s*\d{1,3})
+  desc: 'charCodeAt con XOR: descifrado en el cliente (clave embebida en el codigo).'
+  conf: baja
+- id: obf-powershell-encoded
+  sev: high
+  kind: exposed
+  kw:
+  - -encodedcommand
+  rx: (?i)-e(?:ncodedcommand)?\s+([A-Za-z0-9+/=]{40,})
+  desc: 'PowerShell con -EncodedCommand: carga en base64 UTF-16LE, habitual en intrusión.'
+  conf: alta
+- id: obf-powershell-iex
+  sev: high
+  kind: exposed
+  kw:
+  - iex(
+  rx: (?i)(IEX\s*\(\s*(?:New-Object|\[Convert\]|\(New-Object|\[System\.Convert\]))
+  desc: 'IEX sobre Convert/New-Object: ejecuta una descarga en memoria (fileless).'
+  conf: alta
+- id: obf-powershell-bytearray
+  sev: medium
+  kind: exposed
+  kw:
+  - '[char[]]'
+  rx: (?i)(\[char\[\]\]\s*\(\s*(?:0x[0-9a-f]{2}\s*,\s*){6,})
+  desc: Array de bytes convertido a cadena en PowerShell.
+  conf: alta
+- id: obf-certutil-decode
+  sev: medium
+  kind: exposed
+  kw:
+  - certutil
+  rx: (?i)(certutil(?:\.exe)?\s+-decode(?:h(?:ex)?)?\s+[^\s]{1,80})
+  desc: 'certutil -decode: decodifica una carga desde un fichero inocente (LOLBin).'
+  conf: alta
+- id: obf-mshta-url
+  sev: medium
+  kind: exposed
+  kw:
+  - mshta
+  rx: (?i)(mshta(?:\.exe)?\s+(?:https?|javascript|vbscript):[^\s]{6,120})
+  desc: 'mshta con URL: ejecuta HTA remoto sin dejar fichero.'
+  conf: alta
+- id: obf-php-eval-b64
+  sev: high
+  kind: exposed
+  kw:
+  - eval(base64_decode
+  rx: (eval\s*\(\s*base64_decode\s*\()
+  desc: 'eval(base64_decode(...)): web shell PHP de una linea.'
+  conf: alta
+- id: obf-php-gzinflate-b64
+  sev: high
+  kind: exposed
+  kw:
+  - gzinflate
+  rx: ((?:eval\s*\(\s*)?gzinflate\s*\(\s*base64_decode\s*\()
+  desc: 'gzinflate(base64_decode(...)): payload comprimido y codificado (web shell ofuscada).'
+  conf: alta
+- id: obf-php-rot13
+  sev: medium
+  kind: exposed
+  kw:
+  - str_rot13
+  rx: (str_rot13\s*\(\s*[\"\x27]([^\"\x27]{12,200})[\"\x27]\s*\))
+  desc: 'str_rot13 sobre un literal: ofuscacion trivial pero frecuente en malware PHP.'
+  conf: media
+- id: obf-php-assert-b64
+  sev: high
+  kind: exposed
+  kw:
+  - assert(base64_decode
+  rx: ((?:assert|create_function)\s*\(\s*base64_decode\s*\()
+  desc: 'assert/create_function con base64: ejecucion de codigo ofuscado.'
+  conf: alta
+- id: obf-dotnet-fromb64
+  sev: medium
+  kind: exposed
+  kw:
+  - frombase64string
+  rx: (FromBase64String\s*\(\s*[\"\x27]([A-Za-z0-9+/=]{40,})[\"\x27]\s*\))
+  desc: 'Convert.FromBase64String sobre un literal largo: carga embebida en .NET.'
+  conf: media
+- id: obf-java-b64
+  sev: medium
+  kind: exposed
+  kw:
+  - base64.getdecoder
+  rx: (Base64\.getDecoder\(\)\.decode\(\s*[\"\x27]([A-Za-z0-9+/=]{40,})[\"\x27]\))
+  desc: 'Base64.getDecoder().decode(literal) en Java: carga decodificada en memoria.'
+  conf: media
+- id: obf-python-b64decode
+  sev: medium
+  kind: exposed
+  kw:
+  - b64decode(
+  rx: (b64decode\s*\(\s*[\"\x27b]?([A-Za-z0-9+/=]{40,})[\"\x27]?\s*\))
+  desc: 'base64.b64decode sobre un literal: dato o carga codificada en Python.'
+  conf: media
+- id: obf-python-fromhex
+  sev: medium
+  kind: exposed
+  kw:
+  - bytes.fromhex
+  rx: (bytes\.fromhex\(\s*[\"\x27]([0-9a-fA-F]{40,})[\"\x27]\s*\))
+  desc: 'bytes.fromhex sobre un literal: binario embebido como texto.'
+  conf: media
+- id: obf-python-codecs
+  sev: low
+  kind: exposed
+  kw:
+  - codecs.decode
+  rx: (codecs\.decode\(\s*[\"\x27]([A-Za-z0-9+/=]{40,})[\"\x27]\s*,\s*[\"\x27](?:base64|hex|rot13))
+  desc: codecs.decode con base64/hex/rot13 sobre un literal.
+  conf: baja
+- id: obf-node-buffer-b64
+  sev: medium
+  kind: exposed
+  kw:
+  - buffer.from
+  rx: (Buffer\.from\(\s*[\"\x27]([A-Za-z0-9+/=]{40,})[\"\x27]\s*,\s*[\"\x27]base64)
+  desc: 'Buffer.from(literal, ''base64'') en Node: dato codificado evadiendo firmas.'
+  conf: media
+- id: obf-go-b64
+  sev: low
+  kind: exposed
+  kw:
+  - stdencoding.decodestring
+  rx: (StdEncoding\.DecodeString\(\s*[\"\x27]([A-Za-z0-9+/=]{40,})[\"\x27]\))
+  desc: base64.StdEncoding.DecodeString con literal en Go.
+  conf: baja
+- id: obf-base32-blob
+  sev: low
+  kind: exposed
+  kw:
+  - base32
+  rx: (?i)base32[_\-]?(?:decode|decodestring)\s*\(\s*[\"\x27]([A-Z2-7=]{40,})[\"\x27]
+  desc: 'Base32 sobre un literal: menos comun que base64, se usa para esquivar detectores.'
+  conf: baja

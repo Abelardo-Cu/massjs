@@ -1,0 +1,288 @@
+# exposición de infraestructura: rutas que no deberían estar servidas
+# el valor aquí no es el hallazgo aislado sino la confirmación de que el host
+# sirve cosas que no son su aplicación
+
+- id: path-git-dir
+  sev: critical
+  kind: backup
+  desc: repositorio git expuesto (.git/)
+  kw: [".git/", ".git\\"]
+  rx: '(?i)(?:^|/)(\.git/(?:HEAD|config|index|refs/|objects/|logs/))'
+
+- id: path-git-config
+  sev: critical
+  kind: backup
+  desc: fichero .git/config accesible
+  kw: [".git/config"]
+  rx: '(?i)(\.git/config)(?:$|[?"''\s])'
+
+- id: path-svn
+  sev: high
+  kind: backup
+  desc: metadatos de Subversion expuestos
+  kw: [".svn/", ".svn\\"]
+  rx: '(?i)(?:^|/)(\.svn/(?:entries|wc\.db|props))'
+
+- id: path-hg
+  sev: medium
+  kind: backup
+  desc: metadatos de Mercurial
+  kw: [".hg/"]
+  rx: '(?i)(?:^|/)(\.hg/(?:requires|store|hgrc))'
+
+- id: path-env
+  sev: critical
+  kind: backup
+  desc: fichero .env servido
+  kw: [".env"]
+  rx: '(?i)(?:^|/)(\.env(?:\.(?:local|dev|prod|production|staging|test|example|sample|bak|old))?)(?:$|[?"''\s#])'
+
+- id: path-ds-store
+  sev: medium
+  kind: listing
+  desc: .DS_Store (lista el directorio)
+  kw: [".ds_store"]
+  rx: '(?i)(?:^|/)(\.DS_Store)(?:$|[?"''\s])'
+
+- id: path-thumbs-db
+  sev: low
+  kind: listing
+  desc: Thumbs.db de Windows
+  kw: ["thumbs.db"]
+  rx: '(?i)(?:^|/)(Thumbs\.db)(?:$|[?"''\s])'
+
+- id: path-directory-listing
+  sev: medium
+  kind: listing
+  desc: listado de directorio de Apache/nginx/IIS
+  kw: ["index of /", "directory listing for", "parent directory"]
+  rx: '(?i)(Index of /|Directory listing for /|&lt;parent directory&gt;|\[To Parent Directory\])'
+
+- id: path-phpinfo
+  sev: medium
+  kind: misconfig
+  desc: phpinfo() expuesto
+  kw: ["phpinfo"]
+  rx: '(?i)(?:^|/)(phpinfo(?:\.php)?|info\.php|test\.php|i\.php)(?:$|[?"''\s])'
+
+- id: path-adminer
+  sev: high
+  kind: admin
+  desc: cliente de BD web expuesto
+  kw: ["adminer", "phpmyadmin", "myadmin", "pma/"]
+  rx: '(?i)(?:^|/)(?:adminer(?:\.php)?|phpmyadmin|phpMyAdmin|myadmin|pma|mysqladmin|adminer\.php)(?:/|$|[?"''\s])'
+
+- id: path-admin-panel
+  sev: low
+  kind: admin
+  desc: panel de administración genérico
+  kw: ["/admin", "/manager", "/console", "/dashboard"]
+  rx: '(?i)(?:^|/)(admin|administrator|adminpanel|admin-console|manager|console|dashboard|wp-admin|joomla/administrator|user/login)(?:/|$|[?"''\s])'
+
+- id: path-actuator
+  sev: high
+  kind: misconfig
+  desc: Spring Boot Actuator expuesto
+  kw: ["/actuator", "/env", "/heapdump", "/mappings"]
+  rx: '(?i)(?:^|/)(actuator(?:/(?:env|health|info|beans|mappings|metrics|threaddump|heapdump|trace|configprops|loggers))?)(?:$|[?"''\s])'
+
+- id: path-swagger
+  sev: medium
+  kind: spec
+  desc: documentación de API expuesta
+  kw: ["swagger", "openapi", "api-docs", "redoc"]
+  rx: '(?i)(?:^|/)(swagger(?:-ui)?(?:\.html|\.json|\.yaml)?|openapi\.(?:json|yaml)|api-docs|v[0-9]/api-docs|redoc)(?:$|[?"''\s])'
+
+- id: path-graphiql
+  sev: medium
+  kind: spec
+  desc: IDE de GraphQL expuesto
+  kw: ["graphiql", "playground", "altair"]
+  rx: '(?i)(?:^|/)(graphiql|playground|altair|voyager)(?:/|$|[?"''\s])'
+
+- id: path-jenkins
+  sev: high
+  kind: admin
+  desc: Jenkins expuesto
+  kw: ["jenkins", "hudson"]
+  rx: '(?i)(?:^|/)(jenkins|hudson)(?:/|$|[?"''\s])'
+
+- id: path-ci-cd
+  sev: medium
+  kind: admin
+  desc: interfaz de CI/CD o registro
+  kw: ["gitlab", "gitea", "drone", "argo", "nexus", "artifactory"]
+  rx: '(?i)(?:^|/)(gitlab|gitea|drone|argo|nexus|artifactory|harbor|portainer|rancher)(?:/|$|[?"''\s])'
+
+- id: path-monitoring
+  sev: medium
+  kind: misconfig
+  desc: panel de métricas expuesto
+  kw: ["grafana", "kibana", "prometheus", "zabbix", "nagios"]
+  rx: '(?i)(?:^|/)(grafana|kibana|prometheus|zabbix|nagios|netdata|munin)(?:/|$|[?"''\s])'
+
+- id: path-debug-console
+  sev: high
+  kind: debug
+  desc: consola o endpoint de depuración
+  kw: ["debug", "trace", "console", "teste"]
+  rx: '(?i)(?:^|/)(debug(?:\.php|\.aspx|/)?|trace|teste|_profiler|__debug__|elmah\.axd|trace\.axd|console)(?:/|$|[?"''\s])'
+
+- id: path-metrics
+  sev: low
+  kind: misconfig
+  desc: endpoint de métricas Prometheus
+  kw: ["/metrics"]
+  rx: '(?i)(?:^|/)(metrics|stats|status|health|healthz|readyz|livez)(?:$|[?"''\s])'
+
+- id: path-server-status
+  sev: medium
+  kind: misconfig
+  desc: páginas de estado de servidor
+  kw: ["server-status", "server-info", "nginx_status"]
+  rx: '(?i)(?:^|/)(server-status|server-info|nginx_status|status\.html)(?:$|[?"''\s])'
+
+- id: path-webdav
+  sev: medium
+  kind: misconfig
+  desc: WebDAV habilitado
+  kw: ["webdav", "dav/"]
+  rx: '(?i)(?:^|/)(webdav|dav|_vti_bin|_vti_inf\.html)(?:/|$|[?"''\s])'
+
+- id: path-backup-file
+  nowin: true
+  sev: high
+  kind: backup
+  desc: respaldo de aplicación servido
+  kw: [".bak", ".old", ".orig", ".save", ".swp"]
+  rx: '(?i)(?:^|/)([A-Za-z0-9._\-]{2,80}\.(?:bak|backup|old|orig|save|swp|swo|copy|tmp|tar|tar\.gz|tgz|zip|rar|7z|sql|sql\.gz|dump))(?:$|[?"''\s])'
+
+- id: path-config-file
+  sev: high
+  kind: backup
+  desc: fichero de configuración servido
+  kw: [".conf", ".ini", ".cfg", ".yml", ".yaml", "web.config"]
+  rx: '(?i)(?:^|/)((?:web|app|site|httpd|nginx|php|my|pg|redis|docker)[A-Za-z0-9._\-]{0,20}\.(?:config|conf|ini|cfg|yml|yaml|xml))(?:$|[?"''\s])'
+
+- id: path-htaccess
+  sev: medium
+  kind: backup
+  desc: .htaccess o .htpasswd accesible
+  kw: [".htaccess", ".htpasswd"]
+  rx: '(?i)(?:^|/)(\.ht(?:access|passwd))'
+
+- id: path-log-file
+  sev: high
+  kind: backup
+  desc: log de aplicación servido
+  kw: [".log"]
+  rx: '(?i)(?:^|/)([A-Za-z0-9._\-]{2,60}\.log)(?:$|[?"''\s])'
+
+- id: path-shell-upload
+  sev: critical
+  kind: upload
+  desc: ruta de carga con extensión ejecutable
+  kw: ["upload", "uploads", "files", "media"]
+  rx: '(?i)(?:^|/)(?:uploads?|files?|media|images?|tmp|temp|attachments?)/[A-Za-z0-9._\-%]{2,80}\.(?:php[0-9]?|phtml|phar|asp|aspx|ashx|asmx|jsp|jspx|cfm|cgi|pl|py|rb|sh)(?:$|[?"''\s])'
+
+- id: cloud-metadata-url
+  sev: high
+  kind: cloudmeta
+  desc: endpoint de metadatos de nube referenciado (posible SSRF)
+  kw: ["169.254.169.254", "metadata.google.internal", "100.100.100.200"]
+  rx: '(169\.254\.169\.254|metadata\.google\.internal|100\.100\.100\.200|169\.254\.170\.2)'
+
+- id: internal-host-reference
+  sev: low
+  kind: hostname
+  desc: hostname interno con forma de servidor
+  kw: ["http://", "https://"]
+  rx: '(?i)https?://((?:app|web|db|sql|mail|smtp|ldap|ad|dc|fs|file|backup|git|jenkins|nexus|proxy|vpn|api|internal|intranet|dev|test|stage)[a-z0-9\-]{0,20})(?::\d{2,5})?/'
+
+- id: private-ip-reference
+  sev: low
+  kind: hostname
+  desc: IP privada en contenido servido
+  kw: ["192.168", "10.0", "172.16"]
+  rx: '(?:^|[^\d.])((?:10\.\d{1,3}|172\.(?:1[6-9]|2\d|3[01])|192\.168)\.\d{1,3}\.\d{1,3})(?:[^\d.]|$)'
+
+
+
+
+- id: admin-email-in-page
+  sev: low
+  kind: contact
+  desc: correo de administración o soporte expuesto
+  kw: ["admin@", "soporte@", "root@", "webmaster@"]
+  rx: '(?i)\b((?:admin|administrador|soporte|support|webmaster|hostmaster|root|postmaster)@[A-Za-z0-9.\-]{3,60}\.[A-Za-z]{2,10})\b'
+
+- id: comment-with-credential-hint
+  nowin: true
+  sev: medium
+  kind: comment
+  desc: comentario que menciona credenciales
+  kw: ["user:", "pass:", "password", "credenciales", "login"]
+  rx: '(?is)<!--.{0,200}(?:user|pass|pwd|clave|contrasen|credencial|login)[^>]{0,120}-->'
+
+- id: error-page-full-path
+  sev: medium
+  kind: error
+  desc: error con ruta absoluta del servidor
+  kw: ["on line", "in /", "warning:", "fatal error"]
+  rx: '(?i)(?:in|at)\s+(/[A-Za-z0-9._\-/]{4,120}|[A-Z]:\\\\[A-Za-z0-9._\-\\\\]{4,120})\s+on\s+line\s+(\d{1,6})'
+
+- id: stacktrace-java
+  sev: medium
+  kind: error
+  desc: stack trace de Java con paquete
+  kw: ["at java.", "at org.", "at com."]
+  rx: '(?m)^\s*at\s+([a-z][a-z0-9_]*(?:\.[a-z0-9_]+){1,6}\.[A-Za-z0-9_$]{2,60})\(([A-Za-z0-9_$]{2,60}\.(?:java|kt)):(\d{1,6})\)'
+
+- id: stacktrace-dotnet
+  sev: medium
+  kind: error
+  desc: stack trace de .NET
+  kw: ["system.", "exception", "stack trace"]
+  rx: '(?i)(System\.[A-Za-z0-9_.]{3,80}Exception):\s*([^\n]{3,200})'
+
+- id: stacktrace-python
+  sev: medium
+  kind: error
+  desc: traceback de Python
+  kw: ["traceback (most recent call last)"]
+  rx: '(?s)Traceback \(most recent call last\):(.{0,2000}?)(?:[A-Za-z]+Error|Exception):'
+
+- id: sql-error-leak
+  sev: high
+  kind: error
+  desc: error de base de datos con consulta
+  kw: ["you have an error in your sql syntax", "ora-", "pg_query", "sqlstate"]
+  rx: '(?i)(You have an error in your SQL syntax|ORA-\d{4,5}|SQLSTATE\[\w+\]|pg_query\(\)|Microsoft OLE DB Provider for SQL Server)'
+
+- id: framework-debug-on
+  sev: high
+  kind: debug
+  desc: modo depuración activo de framework
+  kw: ["debug=true", "debug = true", "app_debug", "yii_debug"]
+  rx: '(?i)(?:APP_DEBUG|app\.debug|YII_DEBUG|DEBUG)\s*[=:]\s*(true|1|on)'
+
+- id: laravel-ignition
+  sev: medium
+  kind: debug
+  desc: página de error de Laravel Ignition (RCE histórica)
+  kw: ["ignition", "laravel"]
+  rx: '(?i)(Ignition|Whoops[^<]{0,40}There was an error|laravel/framework)'
+
+- id: django-debug
+  sev: high
+  kind: debug
+  desc: DEBUG de Django activo
+  kw: ["disallowedhost", "you're seeing this error because you have"]
+  rx: '(?i)(DisallowedHost|You.re seeing this error because you have <code>DEBUG = True)'
+
+- id: rails-debug
+  sev: medium
+  kind: debug
+  desc: página de error detallada de Rails
+  kw: ["web-console", "better_errors", "actionpack"]
+  rx: '(?i)(Web Console|BetterErrors|ActionController::[A-Za-z]+)'

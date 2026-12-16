@@ -1,0 +1,280 @@
+# generado por rules/gen2021.py — no editar a mano
+- id: infra-jenkins-api-token
+  sev: high
+  kind: exposed
+  kw: ['jenkins']
+  rx: "(?i)jenkins[^\\\"'\\n]{0,80}?(?:api[_\\- ]?token|token)\\s*[:=]\\s*[\\\"']?([0-9a-f]{34})"
+  desc: "Token de API de Jenkins (permite disparar jobs y leer credenciales)"
+
+- id: infra-jenkins-secret
+  sev: critical
+  kind: exposed
+  kw: ['hudson.util.secret']
+  rx: "(?i)hudson\\.util\\.secret[^\\n]{0,20}?([A-Za-z0-9+/=]{40,})"
+  desc: "hudson.util.Secret (clave maestra de credenciales de Jenkins)"
+
+- id: infra-gitlab-runner-token
+  sev: high
+  kind: exposed
+  kw: ['glrt-']
+  rx: "\\b(glrt-[A-Za-z0-9_\\-]{20,})"
+  desc: "Token de runner de GitLab (ejecuta codigo en el CI)"
+
+- id: infra-gitlab-pat-scoped
+  sev: high
+  kind: exposed
+  kw: ['glpat-']
+  rx: "\\b(glpat-[A-Za-z0-9_\\-]{20,})"
+  desc: "Personal access token de GitLab"
+
+- id: infra-rancher-token
+  sev: high
+  kind: exposed
+  kw: ['rancher', 'token-']
+  rx: "\\b(token-[a-z0-9]{5}:[A-Za-z0-9]{20,})"
+  desc: "Token de Rancher (control de clústeres Kubernetes)"
+
+- id: infra-jupyter-token
+  sev: high
+  kind: exposed
+  kw: ['jupyter', 'token=']
+  rx: "(?i)jupyter[^\\\"'\\n]{0,40}?\\?token=([a-f0-9]{32,})"
+  desc: "Jupyter con token en la URL (ejecución de código en el servidor)"
+
+- id: infra-grafana-sa-token
+  sev: high
+  kind: exposed
+  kw: ['glsa_']
+  rx: "\\b(glsa_[A-Za-z0-9]{30,})"
+  desc: "Token de service account de Grafana"
+
+- id: infra-sonarqube-token
+  sev: high
+  kind: exposed
+  kw: ['squ_']
+  rx: "\\b(squ_[A-Za-z0-9]{30,})"
+  desc: "Token de SonarQube"
+
+- id: infra-sentry-dsn
+  sev: medium
+  kind: exposed
+  kw: ['ingest.sentry.io']
+  rx: "(https://[0-9a-f]{32}@o\\d{4,}\\.ingest\\.sentry\\.io/\\d+)"
+  desc: "DSN de Sentry (permite inyectar y leer eventos del proyecto)"
+
+- id: infra-datadog-api-key
+  sev: high
+  kind: exposed
+  kw: ['datadog']
+  rx: "(?i)datadog[^\\\"'\\n]{0,40}?api[_\\- ]?key\\s*[:=]\\s*[\\\"']?([0-9a-f]{32})"
+  desc: "API key de Datadog"
+
+- id: infra-newrelic-user-key
+  sev: high
+  kind: exposed
+  kw: ['nrak-']
+  rx: "\\b(NRAK-[A-Z0-9]{20,})"
+  desc: "User key de New Relic"
+
+- id: infra-pagerduty-token
+  sev: medium
+  kind: exposed
+  kw: ['pdus+']
+  rx: "\\b(pdus\\+[A-Za-z0-9_\\-]{20,})"
+  desc: "Token de PagerDuty"
+
+- id: infra-digitalocean-pat
+  sev: critical
+  kind: exposed
+  kw: ['dop_v1_']
+  rx: "\\b(dop_v1_[a-f0-9]{64})"
+  desc: "Personal access token de DigitalOcean"
+
+- id: infra-cloudflare-token
+  sev: critical
+  kind: exposed
+  kw: ['cloudflare']
+  rx: "(?i)cloudflare[^\\\"'\\n]{0,40}?(?:api[_\\- ]?token|token|api[_\\- ]?key)\\s*[:=]\\s*[\\\"']?([A-Za-z0-9_\\-]{37,45})"
+  desc: "Token de API de Cloudflare (DNS, WAF, túneles)"
+
+- id: infra-vultr-key
+  sev: high
+  kind: exposed
+  kw: ['vultr']
+  rx: "(?i)vultr[^\\\"'\\n]{0,40}?(?:api[_\\- ]?key|token)\\s*[:=]\\s*[\\\"']?([A-Z0-9]{36})"
+  desc: "API key de Vultr"
+
+- id: infra-hetzner-token
+  sev: high
+  kind: exposed
+  kw: ['hetzner']
+  rx: "(?i)hetzner[^\\\"'\\n]{0,40}?(?:token|api[_\\- ]?key)\\s*[:=]\\s*[\\\"']?([A-Za-z0-9]{32,64})"
+  desc: "Token de API de Hetzner"
+
+- id: infra-wireguard-private
+  sev: critical
+  kind: exposed
+  kw: ['privatekey']
+  rx: "(?i)privatekey\\s*=\\s*([A-Za-z0-9+/]{40,44}=)"
+  desc: "Clave privada de WireGuard (entra a la VPN)"
+
+- id: infra-openvpn-static-key
+  sev: critical
+  kind: exposed
+  kw: ['begin openvpn static key']
+  rx: "(-----BEGIN OpenVPN Static key V1-----)"
+  desc: "Clave estática de OpenVPN"
+
+- id: infra-openssh-private
+  sev: critical
+  kind: exposed
+  kw: ['begin openssh private key']
+  rx: "(-----BEGIN OPENSSH PRIVATE KEY-----)"
+  desc: "Clave privada OpenSSH"
+
+- id: infra-rsa-private
+  sev: critical
+  kind: exposed
+  kw: ['begin rsa private key']
+  rx: "(-----BEGIN (?:RSA|DSA|EC) PRIVATE KEY-----)"
+  desc: "Clave privada RSA/DSA/EC en PEM"
+
+- id: infra-putty-key
+  sev: high
+  kind: exposed
+  kw: ['putty-user-key-file']
+  rx: "(PuTTY-User-Key-File-\\d+:)"
+  desc: "Clave privada en formato PuTTY"
+
+- id: infra-htpasswd-bcrypt
+  sev: medium
+  kind: exposed
+  kw: ['$2y$']
+  rx: "(\\$2[aby]\\$[0-9]{2}\\$[./A-Za-z0-9]{53})"
+  desc: "Hash bcrypt (htpasswd o base de usuarios)"
+
+- id: infra-htpasswd-apr1
+  sev: medium
+  kind: exposed
+  kw: ['$apr1$']
+  rx: "(\\$apr1\\$[./A-Za-z0-9]{1,8}\\$[./A-Za-z0-9]{22})"
+  desc: "Hash APR1 de Apache (htpasswd)"
+
+- id: infra-htpasswd-sha512
+  sev: medium
+  kind: exposed
+  kw: ['$6$']
+  rx: "(\\$6\\$[./A-Za-z0-9]{1,16}\\$[./A-Za-z0-9]{86})"
+  desc: "Hash SHA-512 de shadow/htpasswd"
+
+- id: infra-argon2-hash
+  sev: medium
+  kind: exposed
+  kw: ['$argon2']
+  rx: "(\\$argon2(?:id|i|d)\\$[^:\\s\\\"'<]{10,})"
+  desc: "Hash Argon2"
+
+- id: infra-ldap-bind-uri
+  sev: high
+  kind: exposed
+  kw: ['ldap://']
+  rx: "(?i)\\b(ldaps?://[^/\\s:@]{2,50}:[^/\\s@]{3,50}@[^\\s\\\"'<>]{3,80})"
+  desc: "URI LDAP con credenciales de bind"
+
+- id: infra-smb-net-use
+  sev: high
+  kind: exposed
+  kw: ['net use']
+  rx: "(?i)net\\s+use\\s+\\\\\\\\[^\\s]{2,60}[^\\n]{0,60}?/user:([^\\s]{2,40}\\s+[^\\s]{3,40})"
+  desc: "Credenciales en una orden net use"
+
+- id: infra-smbclient-creds
+  sev: high
+  kind: exposed
+  kw: ['smbclient']
+  rx: "(?i)smbclient\\b[^\\n]{0,60}?-U\\s+([^\\s%]{2,30}%[^\\s]{3,40})"
+  desc: "Credenciales en una orden smbclient"
+
+- id: infra-ansible-vault
+  sev: high
+  kind: exposed
+  kw: ['$ansible_vault']
+  rx: "(\\$ANSIBLE_VAULT;1\\.[12];AES256)"
+  desc: "Fichero cifrado con Ansible Vault (contiene secretos)"
+
+- id: infra-vault-token
+  sev: critical
+  kind: exposed
+  kw: ['hvs.']
+  rx: "\\b(hvs\\.[A-Za-z0-9_\\-]{24,})"
+  desc: "Token de HashiCorp Vault"
+
+- id: infra-consul-token
+  sev: high
+  kind: exposed
+  kw: ['consul']
+  rx: "(?i)consul[^\\\"'\\n]{0,40}?(?:acl[_-]?token|token)\\s*[:=]\\s*[\\\"']?([a-f0-9\\-]{36})"
+  desc: "Token de Consul"
+
+- id: infra-terraform-cloud
+  sev: high
+  kind: exposed
+  kw: ['atlasv1']
+  rx: "\\b([A-Za-z0-9]{14}\\.atlasv1\\.[A-Za-z0-9_\\-]{60,})"
+  desc: "Token de Terraform Cloud"
+
+- id: infra-kubeconfig-data
+  sev: critical
+  kind: exposed
+  kw: ['client-key-data']
+  rx: "(?i)client-key-data:\\s*([A-Za-z0-9+/=]{100,})"
+  desc: "kubeconfig con clave de cliente embebida"
+
+- id: infra-zabbix-login
+  sev: low
+  kind: exposed
+  kw: ['zabbix']
+  rx: "(?i)zabbix[^\\\"'\\n]{0,30}?(?:user|login|username)\\s*[:=]\\s*[\\\"']?(Admin)[\\\"']?"
+  desc: "Usuario por defecto de Zabbix junto a credenciales"
+
+- id: infra-nagios-login
+  sev: low
+  kind: exposed
+  kw: ['nagiosadmin']
+  rx: "(?i)(nagiosadmin\\s*[:=]\\s*[^\\s\\\"'&<]{3,40})"
+  desc: "Credencial de nagiosadmin"
+
+- id: infra-snmp-community
+  sev: medium
+  kind: exposed
+  kw: ['snmp']
+  rx: "(?i)snmp[^\\\"'\\n]{0,30}?community\\s*[:=]\\s*[\\\"']?([^\\s\\\"'&<]{3,40})"
+  desc: "Comunidad SNMP (lectura/escritura de dispositivos)"
+
+- id: infra-cisco-enable
+  sev: high
+  kind: exposed
+  kw: ['enable secret']
+  rx: "(?i)enable\\s+secret\\s+\\d?\\s*([^\\s<]{6,60})"
+  desc: "Secreto enable de Cisco"
+
+- id: infra-webmin-session
+  sev: medium
+  kind: exposed
+  kw: ['webmin']
+  rx: "(?i)webmin[^\\n]{0,60}?session=([A-Za-z0-9]{20,})"
+  desc: "Sesión de Webmin en URL"
+
+- id: infra-plesk-login
+  sev: medium
+  kind: exposed
+  kw: ['plesk']
+  rx: "(?i)plesk[^\\\"'\\n]{0,40}?(?:login|user)\\s*[:=]\\s*[\\\"']([^\\\"']{2,40})[\\\"']"
+  desc: "Credencial de Plesk en configuración"
+
+- id: infra-cpanel-login
+  sev: medium
+  kind: exposed
+  kw: ['cpanel']
+  rx: "(?i)cpanel[^\\\"'\\n]{0,40}?(?:user|login)\\s*[:=]\\s*[\\\"']([^\\\"']{2,40})[\\\"']"
+  desc: "Credencial de cPanel en configuración"

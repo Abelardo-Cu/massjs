@@ -1,0 +1,850 @@
+#!/usr/bin/env python3
+"""MassJS - el flujo mas corto para encontrar vulnerabilidades en JS, en masa.
+
+Medido en este proyecto: crawlear para descubrir JS es absurdo. En
+monterrey.gob.mx hacen falta 38 669 paginas para ver los 1 024 bundles, y 100
+paginas dan el 15%. Pero el JS esta **listado en el HTML**: la portada actual ya
+trae los `<script src>` de la plantilla. Asi que el flujo corto es:
+
+  1. PORTADA   GET al dominio (1 peticion). Si falla, `--archivo` cae a Common
+               Crawl y saca el HTML del WARC por Range.
+  2. SECCIONES hasta N-1 enlaces de primer nivel del propio HTML (~0,3 s).
+  3. SNIPE     extraer `<script src>` + `<script>` inline y ordenar por
+               probabilidad: first-party, nombre sospechoso (config/env/auth/
+               main/bundle...), menos vendor (jquery, bootstrap) y CDNs.
+  4. COSECHA   bajar esos 16 en vivo (son ~300 KB, no una web entera).
+  5. SCAN      pack en memoria -> uatools scan (Rust, 22 MB/s/nucleo, gate de
+               keywords) -> facts, criticos y altos.
+
+Coste por dominio: 2-4 s. Cien dominios en ~5 minutos.
+
+Uso:
+    python massjs.py dominios.txt --par 16
+    python massjs.py actinver.com juarez.gob.mx --paginas 8 --js 20
+    python massjs.py --lote ejemplo.txt --json out.json
+    python massjs.py muerto.gob.mx --archivo      # usar el archivo como fuente
+
+Supuestos declarados: se pierde el JS que solo carga tras ejecutar JS (chunks
+dinamicos de SPA) y el que cuelga de rutas que no estan en la portada. Es el
+precio de la velocidad; para eso queda el twin vivo con render.
+"""
+from __future__ import annotations
+
+import argparse
+import hashlib
+import http.client
+import json
+import os
+import re
+import ssl
+import subprocess
+import sys
+import time
+import urllib.parse
+import urllib.request
+import http.client
+import shutil
+import socket
+import urllib.parse
+import queue
+from concurrent.futures import ThreadPoolExecutor, as_completed
+from pathlib import Path
+
+# MassJS vive en la raiz del proyecto, pero su copia congelada vive en _estable/:
+# hay que aceptar las dos ubicaciones de cc/ o la version congelada no arranca.
+for _cand in (Path(__file__).resolve().parent / "cc",
+              Path(__file__).resolve().parent.parent / "cc"):
+    if (_cand / "ccscan.py").exists():
+        sys.path.insert(0, str(_cand))
+        break
+import ccscan as C  # rango(), cluster_path(), carga_cluster(), candidatos(), cuerpo_warc()
+
+HERE = Path(__file__).resolve().parent
+WORK = HERE / "massjs"
+FACTS = __import__("pathlib").Path(os.environ.get("MASSJS_FACTS") or (WORK / "_facts"))
+UA = ("Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
+      "(KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36")
+CTX = ssl.create_default_context()
+CTX.check_hostname = False
+CTX.verify_mode = ssl.CERT_NONE
+
+VENDOR = ("jquery", "bootstrap", "moment", "lodash", "underscore", "modernizr",
+          "swiper", "revslider", "chart", "highcharts", "datatables", "popper",
+          "select2", "ckeditor", "tinymce", "fontawesome", "gsap", "animate",
+          "owl.carousel", "slick", "isotope", "magnific", "fancybox", "polyfill",
+          "zone.js", "rxjs", "core-js", "regenerator", "whatwg-fetch", "respond",
+          "html5shiv", "placeholders", "scrollmagic")
+CDN = ("googleapis.com", "gstatic.com", "cloudflare.com", "jsdelivr.net",
+       "unpkg.com", "cdnjs.cloudflare.com", "bootstrapcdn.com", "jquery.com",
+       "addthis.com", "facebook.net", "googletagmanager.com", "google-analytics",
+       "hotjar.com", "doubleclick.net", "youtube.com", "vimeo.com", "bunny.net")
+CALIENTE = ("config", "env", "setting", "firebase", "auth", "login", "api",
+            "key", "secret", "token", "credential", "main", "app", "runtime",
+            "bundle", "index", "client", "init", "admin")
+
+RX_SRC = re.compile(r"(?is)<script[^>]+src\s*=\s*[\"']([^\"'>\s]+)[\"']")
+RX_INL = re.compile(r"(?is)<script(?![^>]*\bsrc\b)[^>]*>(.{60,}?)</script>")
+RX_A = re.compile(r"(?is)<a[^>]+href\s*=\s*[\"']([^\"'#?]+)[\"']")
+RX_JS = re.compile(r"(?i)\.(m?js)(?:$|[?#])")
+
+CACHE = {}
+CACHE_LOCK = __import__("threading").Lock()
+CONN = __import__("threading").local()
+
+
+TO_CON = 3.0
+TO_READ = 12.0
+
+
+def _pide(esq, host, camino, tope, to_conn, to_read):
+    """Una peticion con timeout de CONEXION y de LECTURA separados.
+
+    urllib mezcla los dos en un solo `timeout`: un dominio que acepta el SYN y
+    nunca responde cuesta lo mismo que uno que no existe. Medido en el lote de
+    2 500: 777 dominios sin HTML gastaban 8 492 s (mediana 16,13 s cada uno).
+    """
+    c = None
+    try:
+        s = socket.create_connection((host, 443 if esq == "https" else 80), timeout=to_conn)
+        s.settimeout(to_read)
+        if esq == "https":
+            s = CTX.wrap_socket(s, server_hostname=host)
+        c = (http.client.HTTPSConnection(host, 443) if esq == "https"
+             else http.client.HTTPConnection(host, 80))
+        c.sock = s
+        c.request("GET", camino, headers={
+            "User-Agent": UA, "Accept": "*/*", "Accept-Encoding": "identity",
+            "Connection": "close"})
+        r = c.getresponse()
+        cuerpo = b""
+        if r.status == 200:
+            # tope por LEIDURA, no solo por tamano: hay servidores que aceptan
+            # `Connection: close` y siguen mandando trozos, y `read(tope)` se
+            # queda esperando hasta agotar el timeout. Medido: 1,6 s -> 40 s.
+            trozos, n, t = [], 0, time.time()
+            while n < tope:
+                if time.time() - t > to_read:
+                    break
+                b = r.read1(65536)
+                if not b:
+                    break
+                trozos.append(b)
+                n += len(b)
+            cuerpo = b"".join(trozos)
+        return r.status, dict(r.getheaders()), cuerpo
+    except Exception:
+        return None
+    finally:
+        try:
+            if c:
+                c.close()
+        except Exception:
+            pass
+
+
+def baja_vivo(url: str, tope: int = 3_000_000, to_conn=None, to_read=None, saltos: int = 3):
+    """GET directo al objetivo. Sin reintentos: si falla, se pierde y ya.
+
+    Probado y refutado (rama exp/massjs-batch): reutilizar la conexion por host
+    con http.client keep-alive dio 68 s frente a 49 s en los mismos 100
+    dominios, y perdio 2 dominios. La latencia la pone el proxy del sandbox, no
+    el handshake; `urllib` con conexion nueva es mas rapido y mas robusto.
+    """
+    to_conn = TO_CON if to_conn is None else to_conn
+    to_read = TO_READ if to_read is None else to_read
+    u = url
+    for _ in range(saltos + 1):
+        esq, _, resto = u.partition("://")
+        if esq not in ("http", "https"):
+            return None
+        host, _, camino = resto.partition("/")
+        host = host.split(":")[0].split("@")[-1]
+        r = _pide(esq, host, "/" + (camino or ""), tope, to_conn, to_read)
+        if not r:
+            return None
+        st, cab, cuerpo = r
+        if st == 200:
+            return cuerpo
+        if st in (301, 302, 303, 307, 308):
+            loc = cab.get("Location") or cab.get("location")
+            if not loc:
+                return None
+            u = urllib.parse.urljoin(u, loc)
+            continue
+        return None
+    return None
+
+
+def vivo_paginas(dominio: str, n: int, procs: int = 8) -> list[tuple[str, bytes]]:
+    """Portada + hasta n-1 secciones de primer nivel, en vivo."""
+    base = f"https://{dominio}/"
+    home = baja_vivo(base) or baja_vivo(f"http://{dominio}/")
+    if not home:
+        return []
+    out = [(base, home)]
+    if n <= 1:
+        return out
+    txt = home.decode("utf-8", "replace")
+    host0 = urllib.parse.urlparse(base).netloc.lower()
+    cand, vistos = [], set()
+    for m in RX_A.finditer(txt):
+        h = m.group(1).strip()
+        if not h or h.startswith(("mailto:", "tel:", "javascript:", "data:", "#")):
+            continue
+        if h.startswith("//"):
+            h = "https:" + h
+        # Acepta rutas relativas Y URLs absolutas del mismo sitio. Antes solo
+        # entraban las que empiezan por "/", asi que en cualquier CMS que
+        # publique enlaces absolutos (WordPress con URL completa, la mayoria)
+        # se quedaba en la portada: 83 % de los 12 482 dominios del corpus
+        # salieron con html=1 por este motivo, uanl.mx entre ellos.
+        u = urllib.parse.urljoin(base, h)
+        try:
+            pu = urllib.parse.urlparse(u)
+        except Exception:
+            continue
+        if pu.scheme not in ("http", "https"):
+            continue
+        host = pu.netloc.lower()
+        if not (host == host0 or host.endswith("." + host0) or host0.endswith("." + host)):
+            continue
+        seg = (pu.path or "/").strip("/").split("/")[0]
+        if not seg or seg in vistos:
+            continue
+        if seg in ("css", "js", "img", "images", "fonts", "assets", "media",
+                   "wp-content", "wp-includes", "static", "uploads", "build"):
+            continue
+        vistos.add(seg)
+        cand.append(f"{pu.scheme}://{host}/{seg}")
+        if len(cand) >= n - 1:
+            break
+    with ThreadPoolExecutor(max_workers=procs) as ex:
+        for u, b in zip(cand, ex.map(baja_vivo, cand)):
+            if b and len(b) > 300:
+                out.append((u, b))
+    return out
+
+
+def puntua(url: str, host_dom: str) -> int:
+    u = url.split("?")[0].split("#")[0]
+    bajo = u.lower()
+    try:
+        h = urllib.parse.urlparse(u).netloc.lower()
+    except Exception:
+        h = ""
+    if not h:
+        return -1000
+    if any(c in h for c in CDN):
+        return -1000
+    tercero = not (h == host_dom or h.endswith("." + host_dom))
+    s = -300 if tercero else 60
+    nombre = bajo.rsplit("/", 1)[-1]
+    if nombre.endswith(".min.js"):
+        s -= 40
+    if any(v in bajo for v in VENDOR):
+        s -= 400
+    for k in CALIENTE:
+        if k in nombre:
+            s += 25
+    if nombre.endswith((".js", ".mjs")):
+        s += 15
+    return s
+
+
+def extrae(htmls: list[tuple[str, bytes]], dominio: str):
+    """Devuelve (urls_js_rankeadas, blobs_inline)."""
+    host = dominio.lower()
+    js, inline = {}, []
+    for url, body in htmls:
+        try:
+            txt = body.decode("utf-8", "replace")
+        except Exception:
+            continue
+        for m in RX_INL.finditer(txt):
+            trozo = m.group(1)
+            if len(trozo) > 120:
+                inline.append(trozo.encode("utf-8", "replace"))
+        for m in RX_SRC.finditer(txt):
+            src = m.group(1).strip()
+            if src.startswith("//"):
+                src = "https:" + src
+            elif src.startswith("/"):
+                src = f"https://{host}{src}"
+            elif not src.startswith("http"):
+                base = url.rsplit("/", 1)[0]
+                src = f"{base}/{src}"
+            if not RX_JS.search(src):
+                continue
+            src = src.split("#")[0]
+            js[src] = puntua(src, host)
+    orden = sorted(js.items(), key=lambda t: -t[1])
+    return [(u, s) for u, s in orden if s > -100], inline
+
+
+def cand_html(dominio: str, crawl: str, keys, rows, paginas: int) -> list[dict]:
+    regs = [r for r in C.candidatos(dominio, crawl, keys, rows, 20000)
+            if str(r.get("status")) == "200"
+            and str(r.get("mime", "")).startswith("text/html")]
+
+    def peso(r):
+        p = re.sub(r"^[a-z]+://[^/]+", "", r["url"]).split("?")[0].strip("/")
+        return (p.count("/"), len(p), r["url"])
+
+    vistos, out = set(), []
+    for r in sorted(regs, key=peso):
+        if r["url"] in vistos:
+            continue
+        vistos.add(r["url"])
+        out.append(r)
+        if len(out) >= paginas:
+            break
+    return out
+
+
+def cosecha_html(regs: list[dict], procs: int) -> list[tuple[str, bytes]]:
+    out = []
+
+    def uno(r):
+        try:
+            st, body = C.cuerpo_warc(r["filename"], int(r["offset"]), int(r["length"]))
+        except Exception:
+            return None
+        if st != 200 or not body or len(body) < 300:
+            return None
+        return (r["url"], body)
+
+    with ThreadPoolExecutor(max_workers=procs) as ex:
+        for x in ex.map(uno, regs):
+            if x:
+                out.append(x)
+    return out
+
+
+def carga_cache(crawl: str):
+    with CACHE_LOCK:
+        if crawl in CACHE:
+            return CACHE[crawl]
+    keys, rows = C.carga_cluster(C.cluster_path(crawl))
+    with CACHE_LOCK:
+        CACHE[crawl] = (keys, rows)
+    return keys, rows
+
+
+def pack(slug: str, piezas: list[tuple[str, bytes]]) -> tuple[Path, dict]:
+    WORK.mkdir(exist_ok=True)
+    p = WORK / f"{slug}.pack"
+    sha_de, vistos = {}, set()
+    with p.open("wb") as f:
+        for etiqueta, body in piezas:
+            if not body:
+                continue
+            sha = hashlib.sha256(body).hexdigest()
+            if sha in vistos:
+                continue
+            vistos.add(sha)
+            f.write(b"\n<<<SHA:" + sha.encode() + b">>>\n")
+            f.write(body)
+            f.write(b"\n<<<END>>>\n")
+            sha_de[sha] = etiqueta
+    return p, sha_de
+
+
+def reglas_motor() -> Path:
+    """Ruta de reglas para el motor. `_rules_all` es un espejo de `rules/packs`:
+    lo construye m07_scan en el pipeline del twin, así que massjs no puede darlo
+    por hecho. Sin esto el motor arranca con 0 reglas y devuelve 0 facts en
+    silencio (pasó en la corrida de 2 493 dominios del 2026-12-06)."""
+    src = HERE / "rules" / "packs"
+    dst = C.RULES
+    quiero = {p.name: p for p in src.glob("*.yaml")}
+    if dst.is_dir():
+        tengo = {p.name for p in dst.glob("*.yaml")}
+        if set(quiero) == tengo and all(
+                (dst / n).stat().st_mtime >= f.stat().st_mtime for n, f in quiero.items()):
+            return dst
+    dst.mkdir(parents=True, exist_ok=True)
+    for n, f in quiero.items():
+        shutil.copy2(f, dst / n)
+    return dst
+
+
+def escanea(slug: str, p: Path) -> tuple[Path, float]:
+    FACTS.mkdir(parents=True, exist_ok=True)
+    db = FACTS / f"{slug}.db"
+    # El motor escribe en la base si ya existe: sin borrarla, dos corridas
+    # seguidas del mismo slug suman sus facts y las cifras dejan de compararse.
+    for suf in ("", "-wal", "-shm"):
+        try:
+            (FACTS / f"{slug}.db{suf}").unlink()
+        except FileNotFoundError:
+            pass
+    env = dict(os.environ, UA_JOBS="2")
+    t0 = time.time()
+    subprocess.run([str(C.UA_BIN), "scan", slug, str(p), str(FACTS),
+                    str(WORK), str(reglas_motor())],
+                   capture_output=True, text=True, env=env, timeout=600)
+    return db, time.time() - t0
+
+
+def reporta(db: Path, sha_de: dict) -> dict:
+    import sqlite3
+    sev, crit = {}, []
+    if not db.exists():
+        return {"facts": 0, "sev": {}, "criticos": []}
+    c = sqlite3.connect(f"file:{db}?mode=ro", uri=True)
+    try:
+        sev = dict(c.execute(
+            "select lower(coalesce(r.sev,'none')), count(*) from facts f "
+            "left join rule_log r on r.rule_id=f.rule_id group by 1"))
+        for rid, val, sha in c.execute(
+                "select f.rule_id, f.value, f.blob_hash from facts f "
+                "join rule_log r on r.rule_id=f.rule_id "
+                "where lower(r.sev)='critical' limit 40"):
+            crit.append((rid, (val or "")[:100], sha_de.get(sha, "?")[:110]))
+    finally:
+        c.close()
+    return {"facts": sum(sev.values()), "sev": sev, "criticos": crit}
+
+
+def prevuelo(doms, hilos: int = 600):
+    """Resuelve DNS en bloque. Devuelve (vivos, muertos).
+
+    El tope de 64 hilos que habia aqui era el cuello real: medido, 400 hilos
+    dan 47 dominios/s y 900 hilos 98/s con el MISMO resultado (636 vivos de
+    1200), asi que subir la concurrencia no inventa ni pierde vivos.
+    """
+    def uno(d):
+        try:
+            socket.getaddrinfo(d, 443, proto=socket.IPPROTO_TCP)
+            return d
+        except Exception:
+            return None
+    with ThreadPoolExecutor(max_workers=max(1, hilos)) as ex:
+        vivos = [d for d in ex.map(uno, doms, chunksize=32) if d]
+    # Segundo intento para los que fallaron, con menos concurrencia: es la red
+    # contra los falsos negativos del resolver del sandbox.
+    # El reintento solo compensa con pocos hilos: medido, 400 y 900 hilos dan
+    # exactamente los mismos vivos, asi que por encima de 200 no aporta y
+    # duplica el coste (los fallos pagan su timeout dos veces).
+    if hilos < 200:
+        vistos = set(vivos)
+        faltan = [d for d in doms if d not in vistos]
+        if faltan:
+            time.sleep(0.3)
+            with ThreadPoolExecutor(max_workers=max(1, hilos // 3)) as ex:
+                vivos += [d for d in ex.map(uno, faltan, chunksize=32) if d]
+    return vivos, None
+
+
+def probe_tcp(doms, hilos: int = 400, to: float = 2.0):
+    """Descarta hosts que resuelven pero no aceptan conexion en 443 ni 80.
+
+    Un dominio puede resolver y no servir nada (parqueado, filtrado, apagado).
+    Aqui se cae en <= 2 s por puerto, que es mas barato que esperar el
+    timeout de lectura del HTTP.
+    """
+    def uno(d):
+        for p in (443, 80):
+            try:
+                s = socket.create_connection((d, p), timeout=to)
+                s.close()
+                return d
+            except Exception:
+                continue
+        return None
+    with ThreadPoolExecutor(max_workers=max(1, hilos)) as ex:
+        return [d for d in ex.map(uno, doms, chunksize=16) if d]
+
+
+def procesa(dominio: str, crawls: list[str], paginas: int, njs: int, procs: int,
+            archivo: bool = False):
+    t0 = time.time()
+    slug = dominio.replace(".", "-")
+
+    t_a = time.time()
+    htmls = vivo_paginas(dominio, paginas, procs)
+    t_red = time.time() - t_a
+    t_idx = 0.0
+    if not htmls and archivo:
+        regs = []
+        for cr in crawls:
+            try:
+                keys, rows = carga_cache(cr)
+                regs += cand_html(dominio, cr, keys, rows, paginas)
+            except Exception:
+                continue
+            if regs:
+                break
+        if regs:
+            htmls = cosecha_html(regs[:paginas], procs)
+        t_idx = time.time() - t0
+    t_html = t_red + t_idx
+    if not htmls:
+        return {"dominio": dominio, "error": "sin HTML", "seg": round(time.time() - t0, 2)}
+
+    ranking, inline = extrae(htmls, dominio)
+    elegidos = [u for u, s in ranking[:njs]]
+    cuerpos = []
+    t_b = time.time()
+    if elegidos:
+        with ThreadPoolExecutor(max_workers=min(procs, 12)) as ex:
+            for u, b in zip(elegidos, ex.map(baja_vivo, elegidos)):
+                if b:
+                    cuerpos.append((u, b))
+    t_js = time.time() - t_b
+    piezas = list(htmls) + cuerpos + [("inline", b) for b in inline[:8]]
+    p, sha_de = pack(slug, piezas)
+    if not sha_de:
+        return {"dominio": dominio, "error": "sin piezas", "seg": round(time.time() - t0, 2)}
+    db, t_scan = escanea(slug, p)
+    r = reporta(db, sha_de)
+    r.update({"dominio": dominio, "html": len(htmls), "js_listados": len(ranking),
+              "js_bajados": len(cuerpos), "inline": len(inline),
+              "mb": round(p.stat().st_size / 1e6, 2),
+              "t_idx": round(t_idx, 2), "t_html": round(t_html, 2),
+              "t_js": round(t_js, 2), "t_scan": round(t_scan, 2),
+              "seg": round(time.time() - t0, 2)})
+    try:
+        p.unlink()
+    except Exception:
+        pass
+    return r
+
+
+def procesa_fetch(dominio: str, paginas: int, njs: int, procs: int):
+    """Solo la mitad de red: devuelve las piezas etiquetadas con su dominio.
+
+    El empaquetado y el escaneo se posponen para poder amortizar el motor entre
+    muchos dominios. La etiqueta va como "<dominio>\t<url>" para poder atribuir
+    despues cada fact a su origen.
+    """
+    t0 = time.time()
+    htmls = vivo_paginas(dominio, paginas, procs)
+    if not htmls:
+        return {"dominio": dominio, "error": "sin HTML", "seg": round(time.time() - t0, 2)}
+    t_h = time.time() - t0
+    ranking, inline = extrae(htmls, dominio)
+    elegidos = [u for u, s in ranking[:njs]]
+    cuerpos = []
+    t_j0 = time.time()
+    if elegidos:
+        with ThreadPoolExecutor(max_workers=min(procs, 12)) as ex:
+            for u, b in zip(elegidos, ex.map(baja_vivo, elegidos)):
+                if b:
+                    cuerpos.append((u, b))
+    piezas = [(f"{dominio}\t{u}", b) for u, b in list(htmls) + cuerpos]
+    piezas += [(f"{dominio}\tinline{i}", b) for i, b in enumerate(inline[:8])]
+    return {"dominio": dominio, "piezas": piezas, "html": len(htmls),
+            "js_listados": len(ranking), "js_bajados": len(cuerpos),
+            "inline": len(inline), "t_html": round(t_h, 2),
+            "t_js": round(time.time() - t_j0, 2), "seg": round(time.time() - t0, 2)}
+
+
+def pack_stream(path: Path, lotes: list[dict]) -> tuple[dict, int]:
+    """Escribe UN pack con las piezas de muchos dominios.
+
+    Devuelve sha -> [etiquetas]. Un mismo blob (un bundle compartido por varios
+    dominios) se escribe UNA vez pero se atribuye a todos sus origenes, para que
+    los facts por dominio sigan siendo comparables con el modo aislado.
+    """
+    sha_de, vistos, n = {}, set(), 0
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with path.open("wb") as f:
+        for r in lotes:
+            for etiqueta, body in r.get("piezas", []):
+                if not body:
+                    continue
+                sha = hashlib.sha256(body).hexdigest()
+                if sha in vistos:
+                    if etiqueta not in sha_de[sha]:
+                        sha_de[sha].append(etiqueta)
+                    continue
+                vistos.add(sha)
+                f.write(b"\n<<<SHA:" + sha.encode() + b">>>\n")
+                f.write(body)
+                f.write(b"\n<<<END>>>\n")
+                sha_de[sha] = [etiqueta]
+                n += 1
+    return sha_de, n
+
+
+def reporta_lote(db: Path, sha_de: dict, dominios: list[str]) -> dict:
+    """Reparte los facts del pack unico por dominio, usando las etiquetas."""
+    import sqlite3
+    por = {d: {"facts": 0, "sev": {}, "criticos": []} for d in dominios}
+    if not db.exists():
+        return por
+    # Tabla de atribucion: el motor escribe facts por hash de blob y sin URL.
+    # Esto permite llevar CUALQUIER regla (no solo las criticas) a su dominio.
+    try:
+        w = sqlite3.connect(str(db), timeout=30)
+        w.execute("create table if not exists blobs(sha text primary key, dominio text, url text)")
+        w.executemany(
+            "insert or replace into blobs(sha,dominio,url) values(?,?,?)",
+            [(sha, et.partition("	")[0], et.partition("	")[2])
+             for sha, ets in sha_de.items() for et in ets])
+        w.commit()
+        w.close()
+    except Exception:
+        pass
+    c = sqlite3.connect(f"file:{db}?mode=ro", uri=True)
+    try:
+        for rid, val, sha, sev in c.execute(
+                "select f.rule_id, f.value, f.blob_hash, lower(coalesce(r.sev,'none')) "
+                "from facts f left join rule_log r on r.rule_id=f.rule_id"):
+            for et in sha_de.get(sha, []):
+                d, _, url = et.partition("\t")
+                if d not in por:
+                    continue
+                por[d]["facts"] += 1
+                por[d]["sev"][sev] = por[d]["sev"].get(sev, 0) + 1
+                if sev == "critical" and len(por[d]["criticos"]) < 40:
+                    por[d]["criticos"].append((rid, (val or "")[:400], url[:110]))
+    finally:
+        c.close()
+    return por
+
+
+def main():
+    ap = argparse.ArgumentParser(description="MassJS: JS primero, crawl nunca")
+    ap.add_argument("dominios", nargs="*")
+    ap.add_argument("--lote", help="fichero con un dominio por linea")
+    ap.add_argument("--crawl", default="CC-MAIN-2025-05")
+    ap.add_argument("--home", action="store_true",
+                    help="modo masscanjs: solo la portada. Es el comportamiento "
+                         "por defecto; --paginas N lo desactiva")
+    ap.add_argument("--paginas", type=int, default=1,
+                    help="secciones de primer nivel a visitar ademas de la portada "
+                         "(1 = solo portada, el defecto)")
+    ap.add_argument("--js", type=int, default=16)
+    ap.add_argument("--par", type=int, default=16)
+    ap.add_argument("--archivo", action="store_true",
+                    help="si el sitio no responde, sacar el HTML de Common Crawl")
+    ap.add_argument("--batch", type=int, default=300,
+                    help="0 = un pack y un scan por dominio (lento pero aislado). "
+                         "N = un solo pack y un solo scan por cada N dominios "
+                         "(amortiza el build de 540 reglas, ~1,85 s cada vez)")
+    ap.add_argument("--overlap", type=int, default=2,
+                    help="hilos que escanean mientras se sigue bajando (0 = serie)")
+    ap.add_argument("--fases", action="store_true", help="imprime red/pack/scan por tanda")
+    ap.add_argument("--to-con", type=float, default=3.0, help="timeout de conexion TCP (s)")
+    ap.add_argument("--to-read", type=float, default=12.0, help="timeout de lectura (s)")
+    ap.add_argument("--sin-dns", action="store_true", help="no hacer prevuelo DNS en bloque")
+    ap.add_argument("--dns-hilos", type=int, default=600, help="hilos del prevuelo DNS")
+    ap.add_argument("--sin-tcp", action="store_true", help="no probar conexion TCP tras el DNS")
+    ap.add_argument("--tcp-hilos", type=int, default=400, help="hilos de la prueba TCP")
+    ap.add_argument("--tcp-to", type=float, default=2.0, help="timeout de la prueba TCP (s)")
+    ap.add_argument("--breadth", action="store_true",
+                    help="M12: tras escanear cada tanda, verifica en vivo las "
+                         "precondiciones de los facts (RTDB, sourcemap, GraphQL, "
+                         "Swagger, Actuator). Solo lectura; off por defecto")
+    ap.add_argument("--breadth-dir", default="",
+                    help="carpeta del jsonl de hallazgos (defecto WORK)")
+    ap.add_argument("--json", help="escribir el resumen aqui")
+    a = ap.parse_args()
+
+    doms = list(a.dominios)
+    if a.lote:
+        doms += [l.strip() for l in Path(a.lote).read_text(encoding="utf-8").splitlines()
+                 if l.strip() and not l.startswith("#")]
+    doms = list(dict.fromkeys(
+        d.strip().lower().replace("https://", "").replace("http://", "").strip("/")
+        for d in doms if d.strip()))
+    if not doms:
+        ap.error("sin dominios")
+    global TO_CON, TO_READ
+    TO_CON, TO_READ = a.to_con, a.to_read
+    if a.home:
+        a.paginas = 1
+    a.paginas = max(1, a.paginas)
+    if not a.sin_dns and not a.archivo:
+        t_d = time.time()
+        antes = len(doms)
+        doms, _ = prevuelo(doms, a.dns_hilos)
+        print(f"prevuelo DNS: {antes - len(doms)} sin resolver de {antes} "
+              f"({time.time() - t_d:.1f} s)", flush=True)
+        if not a.sin_tcp and doms:
+            t_t = time.time()
+            antes = len(doms)
+            doms = probe_tcp(doms, a.tcp_hilos, a.tcp_to)
+            print(f"prueba TCP: {antes - len(doms)} sin puerto abierto de {antes} "
+                  f"({time.time() - t_t:.1f} s)", flush=True)
+    crawls = [c.strip() for c in a.crawl.split(",") if c.strip()]
+
+    print(f"MassJS: {len(doms)} dominios · {"portada" if a.paginas == 1 else str(a.paginas) + " paginas"} · "
+          f"{a.js} JS · par={a.par}", flush=True)
+    t0 = time.time()
+    if a.archivo:
+        for cr in crawls:
+            try:
+                keys, _ = carga_cache(cr)
+                print(f"  indice {cr}: {len(keys):,} claves", flush=True)
+            except Exception as e:
+                print(f"  indice {cr}: {type(e).__name__}", flush=True)
+
+    res = []
+    if a.batch > 0:
+        import threading
+        pend = queue.Queue()
+        lock = threading.Lock()
+        cont = {"n": 0}
+        BR = {"checks": 0, "requests": 0, "findings": 0}
+
+        def _fila(h, por, nbytes, nb, t_scan):
+            d = h["dominio"]
+            r = dict(por.get(d, {"facts": 0, "sev": {}, "criticos": []}))
+            r.update({"dominio": d, "html": h["html"], "js_listados": h["js_listados"],
+                      "js_bajados": h["js_bajados"], "inline": h["inline"],
+                      "mb": round(nbytes / 1e6 / max(nb, 1), 2),
+                      "t_idx": 0.0, "t_html": h.get("t_html", 0.0),
+                      "t_js": h.get("t_js", 0.0), "t_scan": round(t_scan / max(nb, 1), 2),
+                      "seg": round(h["seg"] + t_scan / max(nb, 1), 2)})
+            return r
+
+        def _tanda(ini, hechos, buenos, t_red):
+            slug = f"batch{ini:05d}"
+            p = WORK / f"{slug}.pack"
+            t0 = time.time()
+            sha_de, nblobs = pack_stream(p, buenos)
+            t_pack = time.time() - t0
+            db, t_scan = escanea(slug, p)
+            t0 = time.time()
+            por = reporta_lote(db, sha_de, [h["dominio"] for h in buenos])
+            t_rep = time.time() - t0
+            if a.breadth and db.exists():
+                try:
+                    from scanner import breadth as _br
+                except Exception:
+                    _br = None
+                if _br is not None:
+                    t0b = time.time()
+                    bdir = Path(a.breadth_dir) if a.breadth_dir else WORK
+                    r_br = _br.run_db(db, str(bdir / "_breadth.jsonl"), 8,
+                                      a.to_con, a.to_read)
+                    with lock:
+                        for k in ("checks", "requests", "findings"):
+                            BR[k] += r_br.get(k, 0)
+                    if a.fases:
+                        print(f"  breadth {slug}: {r_br.get('checks')} checks "
+                              f"{r_br.get('findings')} hit {time.time() - t0b:.1f}s",
+                              flush=True)
+            if a.fases:
+                print(f"  fases {slug}: red {t_red:6.1f}s pack {t_pack:5.2f}s "
+                      f"scan {t_scan:6.1f}s reporte {t_rep:5.2f}s blobs {nblobs}", flush=True)
+            nb = len(buenos)
+            try:
+                nbytes = p.stat().st_size
+            except Exception:
+                nbytes = 0
+            out = [_fila(h, por, nbytes, nb, t_scan) for h in buenos]
+            out += [h for h in hechos if "piezas" not in h]
+            try:
+                p.unlink()
+            except Exception:
+                pass
+            return out
+
+        def _imprime(out):
+            for r in out:
+                if "dominio" not in r:
+                    continue
+                with lock:
+                    cont["n"] += 1
+                    k = cont["n"]
+                sev = r.get("sev", {})
+                print(f"[{k:3}/{len(doms)}] {r['dominio']:30} {r.get('seg', 0):6.2f}s "
+                      f"{r.get('html', 0):2}h {r.get('js_bajados', 0):2}/{r.get('js_listados', 0):3}js "
+                      f"{r.get('facts', 0):6}f crit={sev.get('critical', 0)} high={sev.get('high', 0)}",
+                      flush=True)
+
+        def _hilo():
+            while True:
+                it = pend.get()
+                try:
+                    if it is None:
+                        return
+                    out = _tanda(*it)
+                    with lock:
+                        res.extend(out)
+                    _imprime(out)
+                finally:
+                    pend.task_done()
+
+        hilos = []
+        if a.overlap > 0:
+            for _ in range(max(1, a.overlap)):
+                t = threading.Thread(target=_hilo, daemon=True)
+                t.start()
+                hilos.append(t)
+
+        for ini in range(0, len(doms), a.batch):
+            tanda = doms[ini:ini + a.batch]
+            t_b = time.time()
+            hechos = []
+            with ThreadPoolExecutor(max_workers=max(1, a.par)) as ex:
+                futs = {ex.submit(procesa_fetch, d, a.paginas, a.js, 8): d for d in tanda}
+                for f in as_completed(futs):
+                    try:
+                        hechos.append(f.result())
+                    except Exception as e:
+                        hechos.append({"dominio": futs[f], "error": f"{type(e).__name__}"})
+            t_red = time.time() - t_b
+            buenos = [h for h in hechos if "piezas" in h]
+            if not buenos:
+                with lock:
+                    res.extend(hechos)
+                continue
+            if a.overlap > 0:
+                pend.put((ini, hechos, buenos, t_red))
+            else:
+                out = _tanda(ini, hechos, buenos, t_red)
+                res.extend(out)
+                _imprime(out)
+
+        if a.overlap > 0:
+            for _ in hilos:
+                pend.put(None)
+            pend.join()
+    else:
+        with ThreadPoolExecutor(max_workers=max(1, a.par)) as ex:
+            futs = {ex.submit(procesa, d, crawls, a.paginas, a.js, 8, a.archivo): d
+                    for d in doms}
+            for i, f in enumerate(as_completed(futs), 1):
+                try:
+                    r = f.result()
+                except Exception as e:
+                    r = {"dominio": futs[f], "error": f"{type(e).__name__}: {str(e)[:60]}"}
+                res.append(r)
+                if "error" in r:
+                    print(f"[{i:3}/{len(doms)}] {r['dominio']:30} ERROR {r['error']}", flush=True)
+                else:
+                    sev = r["sev"]
+                    print(f"[{i:3}/{len(doms)}] {r['dominio']:30} {r['seg']:6.2f}s "
+                          f"{r['html']:2}h {r['js_bajados']:2}/{r['js_listados']:3}js "
+                          f"{r['mb']:5.2f}MB {r['facts']:6}f "
+                          f"crit={sev.get('critical',0)} high={sev.get('high',0)}", flush=True)
+
+    tot = time.time() - t0
+    ok = [r for r in res if "error" not in r]
+    print(f"\n== {len(ok)}/{len(doms)} dominios en {tot:.1f}s "
+          f"({tot / max(len(doms),1):.2f}s/dominio)", flush=True)
+    if ok:
+        print(f"   facts {sum(r['facts'] for r in ok)} · "
+              f"critical {sum(r['sev'].get('critical',0) for r in ok)} · "
+              f"high {sum(r['sev'].get('high',0) for r in ok)} · "
+              f"js {sum(r['js_bajados'] for r in ok)}", flush=True)
+        for k in ("t_html", "t_js", "t_scan"):
+            print(f"   {k}: {sum(r[k] for r in ok) / len(ok):.2f}s/dominio", flush=True)
+        for r in ok:
+            for rid, val, url in r["criticos"]:
+                print(f"   [crit] {rid:22} {val[:58]:60} {url[:66]}", flush=True)
+    if a.breadth:
+        print(f"   breadth: {BR['checks']} checks · {BR['requests']} req · "
+              f"{BR['findings']} hallazgos", flush=True)
+    if a.json:
+        Path(a.json).write_text(json.dumps(res, indent=1, ensure_ascii=False), encoding="utf-8")
+        print(f"   resumen en {a.json}", flush=True)
+
+
+if __name__ == "__main__":
+    main()

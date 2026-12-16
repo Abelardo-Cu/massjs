@@ -1,0 +1,87 @@
+# MassJS
+
+Escaneo masivo de secretos y exposición en el JavaScript y HTML **público** de dominios
+en Internet, sin navegador: portada → secciones de primer nivel → `<script src>` +
+`<script>` inline → un pack por tanda → motor `uatools scan` (Rust) → SQLite con
+`facts`, severidad y `blobs(sha, dominio, url)`.
+
+El flujo corto evita crawlear: el JS está listado en el HTML. Medido: crawlear para
+descubrir bundles tira el 99 % de las peticiones y en un municipio grande hace falta
+un crawl de 38 669 páginas para ver los 1 024 bundles (100 páginas = 15 %).
+
+## Estructura
+
+| Pieza | Qué es |
+|---|---|
+| `massjs.py` | Orquestador: prevuelo DNS → prueba TCP → portada + secciones → JS → pack → `uatools scan` → resumen JSON. |
+| `cc/ccscan.py` | Utilidades y fallback de Common Crawl (`--archivo`) por byte-ranges al WARC; define `UA_BIN`, `RULES`, `DATA`. |
+| `cc/wbscan.py` | Variante Wayback Machine (CDX + `id_`). |
+| `rules/packs/*.yaml` | 24 packs, ~1 900 reglas (`id`, `sev`, `kind`, `kw`, `rx`, `unless`). Es el ruleset del motor. |
+| `scanner/breadth.py` | M12 breadth checker: tras cada tanda verifica en vivo precondiciones de los facts (RTDB `/.json`, sourcemap público, GraphQL introspection, Swagger/OpenAPI, Actuator). Solo lectura. `--breadth` (off por defecto). |
+| `uatools/` | Motor Rust (`src/scan.rs` gate Aho–Corasick de keywords + regex; `src/main.rs` CLI; `src/near.rs` near-dup). Incluye el binario release en `uatools/target/release/uatools.exe`. |
+| `_corre_csv.py` | Runner reanudable por partes (`POR_PARTE`, `PAGINAS`, `PAR`, `WORKER`/`PARALELO`, `MASSJS_FACTS`); conserva los facts de cada parte (`_facts_w0_p00X`). |
+| `bench/urls_200.txt` | Banco congelado de 200 dominios para A/B. |
+| `docs/` | Teoría y briefs: v2 (fusión), v3 (diagnóstico), v4 (teoría), v5 (brief de implementación), `MASSJS_V5_M12_BREADTH.md`, `OPT_MASSJS.md`. |
+
+## Requisitos
+
+- Python **3.12+** (el código usa f-strings con comillas anidadas).
+- El binario `uatools/target/release/uatools.exe` está incluido (Windows x64).
+  Para Linux u otro compilador:
+  ```bash
+  cargo build --release --manifest-path uatools/Cargo.toml
+  ```
+
+## Uso
+
+```bash
+# 1 dominio, solo portada (por defecto en esta versión)
+python massjs.py ejemplo.gob.mx --json _exp/ej.json
+
+# lote de dominios, 3 secciones de primer nivel y 10 JS por dominio
+python massjs.py --lote dominios.txt --paginas 3 --js 10 --par 64 --batch 300 --overlap 2
+
+# barrido por partes con runner reanudable
+FUENTE=../dominios-intl/_lote.txt PREFIJO=lote POR_PARTE=20000 PAGINAS=8 PAR=128 \
+  MASSJS_FACTS=massjs/_facts ./python _corre_csv.py
+```
+
+Banderas principales (todas las instrucciones de detalle están en `python massjs.py -h`):
+
+- `--paginas N`: portada + N−1 secciones de primer nivel del mismo dominio. Por defecto 1
+  (modo *masscanjs* solo portada); `--home` fuerza 1.
+- `--js N`: cuántos `<script src>` se bajan por dominio (se ordenan por probabilidad:
+  first-party, nombre caliente, menos vendor/CDN).
+- `--par N`: paralelismo. `--batch N`: un solo pack y un solo `uatools scan` por cada N
+  dominios. `--overlap N`: hilos escaneando mientras se sigue bajando.
+- `--to-con`, `--to-read`: timeouts separados de conexión TCP / lectura (defecto 3 s / 12 s).
+- `--sin-dns`, `--dns-hilos`, `--sin-tcp`, `--tcp-hilos`, `--tcp-to`: prevuelo DNS en bloque
+  y prueba TCP.
+- `--archivo`: si el sitio no responde, sacar el HTML de Common Crawl (baja por rangos).
+- `--breadth`: M12 verificación de precondiciones en vivo (solo lectura).
+- `--json PATH`: escribe el resumen por dominio.
+
+## Salidas
+
+- `massjs/<slug>.db`: SQLite con `facts(blob_hash, url_id, kind, value, fn_id, line, col,
+  confidence, ctx, rule_id, rules_ver)`, `rule_log(rule_id, source, sev, descr)`,
+  `blobs(sha, dominio, url)`. `ctx` = 90 B antes + 30 B después del match.
+- `--json`: lista de filas `dominio, html, js_listados, js_bajados, inline, mb, facts,
+  sev{facts,…}, criticos[(regla, valor, url)], t_* , seg`.
+- `--breadth --breadth-dir DIR`: `DIR/_breadth.jsonl` con cada check probado y su resultado.
+
+El corpus (`.pack`, `.db`) y `_rules_all/` no se versionan: se regeneran.
+
+## Verificación
+
+```bash
+python tests/smoke.py
+```
+
+Construye un pack sintético, corre `uatools scan` con el ruleset del repo y comprueba que
+sale la regla `gl-gcp-api-key` con severidad `critical`. No toca la red.
+
+## Versiones
+
+Ver `CHANGELOG.md`. Las versiones se marcan con tags de git (`v5.0.0-dev` en el import
+inicial).

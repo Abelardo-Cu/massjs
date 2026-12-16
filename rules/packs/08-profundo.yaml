@@ -1,0 +1,827 @@
+# =====================================================================
+# 08-profundo — reglas de alta especificidad
+#
+# Criterio de diseño: cada regla tiene que poder defender su hallazgo.
+# Si no distingue un secreto real de una mención en documentación, no
+# entra aquí. Prefiero 100 reglas que dan 3 hallazgos ciertos que 400
+# que dan 13 000 falsos.
+#
+# kw  = preflight literal (descarta 90-95% sin compilar regex)
+# rx  = regex de captura, sin repetidores anidados, sin .* codicioso
+# =====================================================================
+
+# ---------------------------------------------------------------------
+# SECRETOS DE PROVEEDOR — formato exacto, checksum o prefijo distintivo
+# ---------------------------------------------------------------------
+- id: p2-openai-key
+  sev: critical
+  kind: secret
+  desc: Clave de API OpenAI (sk-proj / sk- legacy)
+  kw: ["sk-proj-", "sk-svcacct-", "sk-"]
+  rx: '(?:^|[^A-Za-z0-9_\-])(sk-(?:proj-|svcacct-)?[A-Za-z0-9]{20,200})(?:[^A-Za-z0-9_\-]|$)'
+
+
+- id: p2-anthropic-key
+  sev: critical
+  kind: secret
+  desc: Clave de API Anthropic
+  kw: ["sk-ant-"]
+  rx: '\bsk-ant-[A-Za-z0-9_\-]{32,120}'
+
+- id: p2-huggingface-token
+  sev: critical
+  kind: secret
+  desc: Token de Hugging Face
+  kw: ["hf_"]
+  rx: '\bhf_[A-Za-z0-9]{30,60}'
+
+- id: p2-stripe-secret
+  sev: critical
+  kind: secret
+  desc: Clave secreta de Stripe
+  kw: ["sk_live_", "rk_live_"]
+  rx: '\b[sr]k_live_[A-Za-z0-9]{20,80}'
+
+- id: p2-sendgrid-key
+  sev: critical
+  kind: secret
+  desc: Clave de SendGrid (SG.)
+  kw: ["SG."]
+  rx: '\bSG\.[A-Za-z0-9_\-]{16,32}\.[A-Za-z0-9_\-]{16,64}'
+
+- id: p2-mailgun-key
+  sev: critical
+  kind: secret
+  desc: Clave de Mailgun
+  kw: ["key-"]
+  rx: '\bkey-[0-9a-f]{32}\b'
+
+- id: p2-slack-webhook
+  sev: critical
+  kind: secret
+  desc: Webhook entrante de Slack
+  kw: ["hooks.slack.com"]
+  rx: 'https://hooks\.slack\.com/services/T[A-Za-z0-9]{6,12}/B[A-Za-z0-9]{6,12}/[A-Za-z0-9]{20,32}'
+
+- id: p2-discord-webhook
+  sev: critical
+  kind: secret
+  desc: Webhook de Discord
+  kw: ["discord.com/api/webhooks", "discordapp.com/api/webhooks"]
+  rx: 'https://(?:ptb\.|canary\.)?discord(?:app)?\.com/api/webhooks/[0-9]{15,25}/[A-Za-z0-9_\-]{60,90}'
+
+- id: p2-telegram-bot-token
+  sev: critical
+  kind: secret
+  desc: Token de bot de Telegram
+  kw: ["api.telegram.org/bot", "bot"]
+  rx: '\b[0-9]{8,12}:[A-Za-z0-9_\-]{33,40}\b'
+
+- id: p2-square-token
+  sev: critical
+  kind: secret
+  desc: Access token de Square
+  kw: ["sq0atp-", "sq0csp-", "sq0idp-"]
+  rx: '\bsq0(?:atp|csp|idp)-[A-Za-z0-9_\-]{22,60}'
+
+- id: p2-braintree-token
+  sev: critical
+  kind: secret
+  desc: Token de Braintree
+  kw: ["access_token$production$", "access_token$sandbox$"]
+  rx: 'access_token\$(?:production|sandbox)\$[a-z0-9]{8,20}\$[0-9a-f]{32}'
+
+- id: p2-shopify-token
+  sev: critical
+  kind: secret
+  desc: Token de acceso de Shopify
+  kw: ["shpat_", "shpca_", "shppa_"]
+  rx: '\bshp(?:at|ca|pa)_[0-9a-f]{32}'
+
+- id: p2-paypal-client-secret
+  sev: critical
+  kind: secret
+  desc: Client secret de PayPal
+  kw: ["paypal", "client_secret"]
+  rx: '(?i)paypal[^\n]{0,80}client[_\-]?secret["'']?\s*[:=]\s*["'']?[A-Za-z0-9_\-]{40,100}'
+
+- id: p2-heroku-key
+  sev: critical
+  kind: secret
+  desc: Clave de API de Heroku
+  kw: ["heroku"]
+  rx: '(?i)heroku[^\n]{0,60}["'']?[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}["'']?'
+
+- id: p2-digitalocean-token
+  sev: critical
+  kind: secret
+  desc: Token de DigitalOcean
+  kw: ["dop_v1_"]
+  rx: '\bdop_v1_[a-f0-9]{64}\b'
+
+- id: p2-aws-secret-key-context
+  sev: critical
+  kind: secret
+  desc: AWS secret access key con contexto (sin AKIA no vale)
+  kw: ["aws_secret_access_key", "secret_access_key"]
+  rx: '(?i)aws[_\-]?secret[_\-]?access[_\-]?key["'']?\s*[:=]\s*["'']?([A-Za-z0-9/+=]{40})["'']?'
+
+- id: p2-aws-session-token
+  sev: high
+  kind: secret
+  desc: AWS session token
+  kw: ["aws_session_token", "FwoGZXIvYXdz"]
+  rx: '(?i)aws[_\-]?session[_\-]?token["'']?\s*[:=]\s*["'']?([A-Za-z0-9/+=]{100,})'
+
+- id: p2-azure-storage-sas
+  sev: critical
+  kind: secret
+  desc: SAS de Azure Storage
+  kw: ["sv=", "sig="]
+  rx: '[?&]sv=\d{4}-\d{2}-\d{2}&[a-z]{2}=[a-z0-9%]+(?:&[a-z]{2}=[a-z0-9%]+)*&sig=[A-Za-z0-9%+/=]{40,}'
+
+- id: p2-azure-cosmos-key
+  sev: critical
+  kind: secret
+  desc: Clave de Azure Cosmos DB
+  kw: ["AccountKey="]
+  rx: 'AccountKey=[A-Za-z0-9+/=]{86,90}'
+
+- id: p2-cloudflare-token
+  sev: critical
+  kind: secret
+  desc: Token de API de Cloudflare
+  kw: ["cloudflare", "Bearer"]
+  rx: '(?i)cloudflare[^\n]{0,60}(?:api[_\-\s]?token|bearer)["'']?\s*[:=]\s*["'']?([A-Za-z0-9_\-]{40})["'']?'
+
+- id: p2-vercel-token
+  sev: low
+  kind: secret
+  desc: Token de Vercel
+  kw: ["vercel"]
+  rx: '(?i)vercel[^\n]{0,60}["'']?([A-Za-z0-9]{24})["'']?'
+
+- id: p2-netlify-token
+  sev: critical
+  kind: secret
+  desc: Token de Netlify
+  kw: ["netlify"]
+  rx: '(?i)netlify[^\n]{0,60}["'']?([A-Za-z0-9_\-]{40,})["'']?'
+
+- id: p2-supabase-service-key
+  sev: critical
+  kind: secret
+  desc: Clave service_role de Supabase (JWT con role service_role)
+  kw: ["service_role", "supabase"]
+  rx: 'eyJ[A-Za-z0-9_\-]{10,}\.eyJ[A-Za-z0-9_\-]{10,}[^"'']{0,200}service_role'
+
+- id: p2-supabase-anon-key
+  sev: medium
+  kind: secret
+  desc: Clave anon de Supabase (pública por diseño, sirve para enumerar)
+  kw: ["supabase.co", "anon"]
+  rx: 'https://[a-z0-9]{20}\.supabase\.co'
+
+- id: p2-firebase-legacy-token
+  sev: critical
+  kind: secret
+  desc: Token legacy de Firebase (database secret)
+  kw: ["firebase", "auth="]
+  rx: '(?i)[?&]auth=([A-Za-z0-9_\-]{40,})'
+  # Un JWT/HMAC aleatorio en base64url casi nunca es hexadecimal puro en minusculas.
+  # Las firmas de CDN de imagenes (Arc XP / resizer: ?auth=<sha256 hex>) si lo son.
+  unless: '^[0-9a-f]{32,}'
+
+- id: p2-google-oauth-client-secret
+  sev: critical
+  kind: secret
+  desc: Client secret de Google OAuth (GOCSPX-)
+  kw: ["GOCSPX-"]
+  rx: '\bGOCSPX-[A-Za-z0-9_\-]{28}\b'
+
+  unless: '^GOCSPX-'
+- id: p2-google-service-account-json
+  sev: critical
+  kind: secret
+  desc: JSON de service account de Google con clave privada
+  kw: ["private_key", "client_email"]
+  rx: '"type"\s*:\s*"service_account"'
+
+- id: p2-github-fine-grained
+  sev: critical
+  kind: secret
+  desc: Token fine-grained de GitHub
+  kw: ["github_pat_"]
+  rx: '\bgithub_pat_[A-Za-z0-9_]{82}\b'
+
+- id: p2-gitlab-runner-token
+  sev: critical
+  kind: secret
+  desc: Token de runner de GitLab
+  kw: ["glrt-", "glrtr-"]
+  rx: '\bglrtr?-[A-Za-z0-9_\-]{20,60}'
+
+- id: p2-jenkins-crumb
+  sev: high
+  kind: secret
+  desc: Crumb o token de API de Jenkins
+  kw: ["Jenkins-Crumb", "api/json"]
+  rx: '(?i)jenkins[^\n]{0,80}(?:crumb|token)["'']?\s*[:=]\s*["'']?([A-Za-z0-9]{20,})'
+
+- id: p2-sentry-dsn
+  sev: medium
+  kind: secret
+  desc: DSN de Sentry (permite enviar eventos al proyecto)
+  kw: ["ingest.sentry.io", "sentry.io/api"]
+  rx: 'https://[0-9a-f]{32}@[a-z0-9.\-]+(?:ingest\.)?sentry\.io/\d+'
+
+- id: p2-datadog-key
+  sev: high
+  kind: secret
+  desc: Clave de API de Datadog
+  kw: ["datadog", "DD_API_KEY"]
+  rx: '(?i)(?:datadog|dd)[_\-]?(?:api[_\-]?)?key["'']?\s*[:=]\s*["'']?([0-9a-f]{32})["'']?'
+
+- id: p2-newrelic-key
+  sev: high
+  kind: secret
+  desc: License key de New Relic
+  kw: ["NRAK-", "newrelic"]
+  rx: '\bNRAK-[A-Z0-9]{27}\b'
+
+- id: p2-rollbar-token
+  sev: medium
+  kind: secret
+  desc: Token de acceso de Rollbar
+  kw: ["rollbar"]
+  rx: '(?i)rollbar[^\n]{0,60}["'']?([0-9a-f]{32})["'']?'
+
+- id: p2-algolia-key
+  sev: high
+  kind: secret
+  desc: Admin key de Algolia (32 hex, no la search key)
+  kw: ["algolia", "x-algolia-api-key"]
+  rx: '(?i)x-algolia-api-key["'']?\s*[:=]\s*["'']([0-9a-f]{32})["'']'
+
+- id: p2-contentful-token
+  sev: high
+  kind: secret
+  desc: Token de Contentful (CMA/CPA)
+  kw: ["CFPAT-", "contentful"]
+  rx: '\bCFPAT-[A-Za-z0-9_\-]{40,}\b'
+
+- id: p2-mapbox-secret
+  sev: critical
+  kind: secret
+  desc: Token secreto de Mapbox (sk.)
+  kw: ["sk.eyJ1"]
+  rx: '\bsk\.eyJ1[A-Za-z0-9_\-]{40,}'
+
+- id: p2-cloudinary-url
+  sev: high
+  kind: secret
+  desc: URL de Cloudinary con credenciales
+  kw: ["cloudinary://"]
+  rx: 'cloudinary://[0-9]{10,}:[A-Za-z0-9_\-]{20,}@[a-z0-9\-]+'
+
+- id: p2-k8s-kubeconfig
+  sev: critical
+  kind: secret
+  desc: kubeconfig con client-key-data
+  kw: ["client-key-data", "certificate-authority-data"]
+  rx: 'client-key-data:\s*[A-Za-z0-9+/=]{100,}'
+
+- id: p2-docker-config-auth
+  sev: low
+  kind: secret
+  desc: auth de docker config.json (base64 user:pass)
+  kw: ["\"auth\""]
+  rx: '"auth"\s*:\s*"([A-Za-z0-9+/=]{20,})"'
+
+- id: p2-npm-token
+  sev: critical
+  kind: secret
+  desc: Token de npm
+  kw: ["npm_"]
+  rx: '\bnpm_[A-Za-z0-9]{36}\b'
+
+- id: p2-pypi-token
+  sev: critical
+  kind: secret
+  desc: Token de PyPI
+  kw: ["pypi-AgEIcHlwaS5vcmc"]
+  rx: '\bpypi-AgEIcHlwaS5vcmc[A-Za-z0-9_\-]{50,}\b'
+
+- id: p2-rubygems-key
+  sev: critical
+  kind: secret
+  desc: Clave de RubyGems
+  kw: ["rubygems_"]
+  rx: '\brubygems_[0-9a-f]{48}\b'
+
+- id: p2-nuget-key
+  sev: high
+  kind: secret
+  desc: Clave de API de NuGet
+  kw: ["nuget", "oy2"]
+  rx: '\boy2[a-z0-9]{43}\b'
+
+- id: p2-ssh-private-key
+  sev: critical
+  kind: secret
+  desc: Clave privada SSH/PGP en texto claro
+  kw: ["BEGIN RSA PRIVATE KEY", "BEGIN OPENSSH PRIVATE KEY", "BEGIN EC PRIVATE KEY", "BEGIN PGP PRIVATE KEY"]
+  rx: '-----BEGIN (?:RSA |OPENSSH |EC |DSA |PGP )?PRIVATE KEY(?: BLOCK)?-----'
+
+- id: p2-flask-secret-key
+  sev: critical
+  kind: secret
+  desc: SECRET_KEY de Flask con valor asignado
+  kw: ["SECRET_KEY"]
+  rx: '(?i)SECRET_KEY\s*=\s*["'']([^"''\n]{16,80})["'']'
+
+- id: p2-django-secret-key
+  sev: critical
+  kind: secret
+  desc: SECRET_KEY de Django
+  kw: ["SECRET_KEY", "django"]
+  rx: '(?i)django[^\n]{0,40}SECRET_KEY["'']?\s*[:=]\s*["'']([^"''\n]{40,80})["'']'
+
+- id: p2-laravel-app-key
+  sev: critical
+  kind: secret
+  desc: APP_KEY de Laravel (base64:)
+  kw: ["APP_KEY", "base64:"]
+  rx: 'APP_KEY\s*=\s*base64:[A-Za-z0-9+/=]{40,44}'
+
+- id: p2-rails-secret
+  sev: critical
+  kind: secret
+  desc: secret_key_base de Rails
+  kw: ["secret_key_base"]
+  rx: 'secret_key_base:\s*[0-9a-f]{64,128}'
+
+- id: p2-spring-datasource
+  sev: critical
+  kind: secret
+  desc: Contraseña de datasource de Spring
+  kw: ["spring.datasource.password"]
+  rx: 'spring\.datasource\.password\s*[:=]\s*\S{4,}'
+
+- id: p2-tomcat-manager
+  sev: critical
+  kind: secret
+  desc: Usuario de tomcat-users.xml con roles
+  kw: ["tomcat-users", "manager-gui"]
+  rx: '<user\s+username="[^"]{2,40}"\s+password="[^"]{2,60}"\s+roles="[^"]{2,80}"'
+
+- id: p2-drupal-hash-salt
+  sev: critical
+  kind: secret
+  desc: hash_salt de Drupal
+  kw: ["hash_salt"]
+  rx: '\$settings\[.hash_salt.\]\s*=\s*["'']([^"'']{20,})["'']'
+
+- id: p2-magento-crypt
+  sev: critical
+  kind: secret
+  desc: crypt/key de Magento
+  kw: ["crypt", "Magento"]
+  rx: '<key>[A-Za-z0-9+/=]{32}</key>'
+
+- id: p2-redis-url-auth
+  sev: critical
+  kind: secret
+  desc: URL de Redis con contraseña
+  kw: ["redis://"]
+  rx: 'redis://[^:@/\s]{1,40}:[^@/\s]{6,80}@[a-z0-9.\-]+:\d{2,5}'
+
+- id: p2-mongodb-atlas-url
+  sev: critical
+  kind: secret
+  desc: URI de MongoDB Atlas con credenciales
+  kw: ["mongodb+srv://"]
+  rx: 'mongodb\+srv://[^:@/\s]{2,40}:[^@/\s]{6,80}@[a-z0-9.\-]+'
+
+- id: p2-amqp-url
+  sev: critical
+  kind: secret
+  desc: URL de AMQP/RabbitMQ con credenciales
+  kw: ["amqp://"]
+  rx: 'amqps?://[^:@/\s]{2,40}:[^@/\s]{4,80}@[a-z0-9.\-]+'
+
+  unless: '(?i)^amqps?://guest:guest@(localhost|127\.0\.0\.1)'
+- id: p2-smtp-credentials
+  sev: critical
+  kind: secret
+  desc: Credenciales SMTP en configuración
+  kw: ["smtp", "mail.password"]
+  rx: '(?i)(?:smtp|mail)[._\-]?(?:pass|password|pwd)["'']?\s*[:=]\s*["'']?([^"''\s,;]{6,80})'
+
+- id: p2-ftp-url-creds
+  sev: high
+  kind: secret
+  desc: URL FTP con credenciales
+  kw: ["ftp://"]
+  rx: 'ftps?://[^:@/\s]{2,40}:[^@/\s]{4,80}@[a-z0-9.\-]+'
+
+- id: p2-ldap-bind
+  sev: high
+  kind: secret
+  desc: Bind LDAP con credenciales
+  kw: ["ldap://", "ldaps://"]
+  rx: 'ldaps?://[^:@/\s]{2,40}:[^@/\s]{4,80}@[a-z0-9.\-]+'
+
+# ---------------------------------------------------------------------
+# FUGAS DE CÓDIGO Y CONFIGURACIÓN
+# ---------------------------------------------------------------------
+- id: p2-git-config
+  sev: high
+  kind: leak
+  desc: .git/config expuesto con remoto y credenciales
+  kw: ["[core]", "repositoryformatversion"]
+  rx: '\[core\][^\n]{0,40}repositoryformatversion'
+
+- id: p2-composer-auth
+  sev: critical
+  kind: secret
+  desc: auth.json de Composer con token de repo privado
+  kw: ["github-oauth", "http-basic"]
+  rx: '"(?:github-oauth|gitlab-token|http-basic|bearer)"\s*:\s*\{'
+
+- id: p2-npmrc-token
+  sev: critical
+  kind: secret
+  desc: .npmrc con _authToken
+  kw: ["_authToken"]
+  rx: '_authToken\s*=\s*\S{10,}'
+
+- id: p2-netrc-creds
+  sev: critical
+  kind: secret
+  desc: .netrc con machine/login/password
+  kw: ["machine", "password"]
+  rx: 'machine\s+\S{3,80}\s+login\s+\S{2,60}\s+password\s+\S{3,80}'
+
+- id: p2-htpasswd-hash
+  sev: high
+  kind: secret
+  desc: Archivo htpasswd con hash
+  kw: ["$apr1$", "$2y$", "$2a$"]
+  rx: '^[A-Za-z0-9_.\-]{2,40}:\$(?:apr1|2[aby])\$[^\s]{20,}$'
+
+- id: p2-phpinfo-output
+  sev: high
+  kind: debug
+  desc: Salida de phpinfo con rutas y configuración
+  kw: ["PHP Version", "phpinfo()"]
+  rx: 'PHP Version\s*=>?\s*[0-9]+\.[0-9]+\.[0-9]+'
+
+- id: p2-actuator-env
+  sev: critical
+  kind: debug
+  desc: Spring Actuator /env o /heapdump expuesto
+  kw: ["\"activeProfiles\"", "systemProperties"]
+  rx: '"(?:activeProfiles|systemProperties|propertySources)"\s*:\s*[\[{]'
+
+- id: p2-swagger-json
+  sev: medium
+  kind: spec
+  desc: Definición OpenAPI/Swagger servida
+  kw: ["\"swagger\"", "\"openapi\"", "basePath"]
+  rx: '"(?:swagger|openapi)"\s*:\s*"\d'
+
+- id: p2-graphql-introspection
+  sev: medium
+  kind: graphql
+  desc: Introspección GraphQL habilitada
+  kw: ["__schema", "__type"]
+  rx: '"__schema"\s*:\s*\{[^\n]{0,80}"types"|"queryType"\s*:\s*\{'
+
+- id: p2-sourcemap-ref
+  sev: low
+  kind: chunk
+  desc: sourceMappingURL apuntando a un .map
+  kw: ["sourceMappingURL="]
+  rx: 'sourceMappingURL=([^\s"'']+\.map)'
+
+- id: p2-webpack-chunk-name
+  sev: low
+  kind: chunk
+  desc: Nombre de chunk lazy con hash (rutas no enlazadas)
+  kw: [".chunk.js", "-chunk."]
+  rx: '["''](?:\./)?([a-zA-Z0-9_\-]{2,40})[.\-][a-f0-9]{8,20}(?:\.chunk)?\.js["'']'
+
+- id: p2-nextjs-build-id
+  sev: low
+  kind: chunk
+  desc: buildId de Next.js (permite enumerar rutas _next)
+  kw: ["\"buildId\""]
+  rx: '"buildId"\s*:\s*"([A-Za-z0-9_\-]{8,40})"'
+
+- id: p2-angular-env
+  sev: medium
+  kind: config
+  desc: environment.ts compilado con URLs internas
+  kw: ["apiUrl", "baseUrl"]
+  rx: '(?i)(?:apiUrl|baseUrl|apiBase)\s*[:=]\s*["''](https?://[^"'']{6,120})["'']'
+
+- id: p2-dotenv-content
+  sev: critical
+  kind: secret
+  desc: Volcado de .env con varias claves
+  kw: ["APP_ENV", "DB_HOST", "APP_DEBUG"]
+  rx: '^(?:APP_ENV|DB_HOST|APP_DEBUG|APP_KEY|MAIL_HOST)\s*='
+
+# ---------------------------------------------------------------------
+# CABECERAS Y POLÍTICA DE NAVEGADOR
+# ---------------------------------------------------------------------
+- id: p2-cors-wildcard-credentials
+  sev: critical
+  kind: cors
+  desc: CORS con origen comodín y credenciales
+  kw: ["Access-Control-Allow-Origin", "true"]
+  rx: '(?i)access-control-allow-origin:\s*\*[^\n]{0,200}access-control-allow-credentials:\s*true|access-control-allow-credentials:\s*true[^\n]{0,200}access-control-allow-origin:\s*\*'
+
+- id: p2-cors-reflect-origin
+  sev: high
+  kind: cors
+  desc: Origen reflejado en CORS
+  kw: ["Access-Control-Allow-Origin"]
+  rx: '(?i)access-control-allow-origin:\s*(https?://[a-z0-9.\-]{4,80})'
+
+- id: p2-csp-unsafe
+  sev: medium
+  kind: csp
+  desc: CSP con unsafe-inline o unsafe-eval
+  kw: ["unsafe-inline", "unsafe-eval"]
+  rx: '(?i)content-security-policy[^\n]{0,400}unsafe-(?:inline|eval)'
+
+- id: p2-csp-missing
+  sev: low
+  kind: csp
+  desc: HTML sin Content-Security-Policy (requiere correlación de cabeceras)
+  kw: ["<html"]
+  rx: '<html[^>]{0,200}>'
+
+- id: p2-hsts-missing
+  sev: low
+  kind: header
+  desc: Respuesta HTTPS sin Strict-Transport-Security
+  kw: ["strict-transport-security"]
+  rx: '(?i)strict-transport-security:\s*max-age=(\d+)'
+
+- id: p2-cookie-no-secure
+  sev: medium
+  kind: cookie
+  desc: Cookie de sesión sin Secure ni HttpOnly
+  kw: ["Set-Cookie"]
+  rx: '(?i)set-cookie:\s*([A-Za-z0-9_\-]{3,40})=([^;\n]{4,200})'
+  unless: '(?i)httponly|;\s*secure'
+  unless_win: 260
+
+
+- id: p2-server-banner
+  sev: low
+  kind: version
+  desc: Banner de servidor con versión exacta
+  kw: ["Server:"]
+  rx: '(?i)^server:\s*([A-Za-z][A-Za-z0-9_\-/.]{2,40}/\d[^\s]{0,20})'
+
+- id: p2-x-powered-by
+  sev: low
+  kind: version
+  desc: X-Powered-By revela tecnología y versión
+  kw: ["X-Powered-By"]
+  rx: '(?i)x-powered-by:\s*([^\r\n]{3,60})'
+
+# ---------------------------------------------------------------------
+# SUPERFICIE Y RUTAS SENSIBLES (solo cuando la respuesta lo confirma)
+# ---------------------------------------------------------------------
+- id: p2-dir-listing
+  sev: high
+  kind: listing
+  desc: Listado de directorio abierto
+  kw: ["Index of /", "Directory listing"]
+  rx: '(?i)<title>\s*Index of /|<h1>\s*Index of /'
+
+- id: p2-backup-file-live
+  sev: critical
+  kind: backup
+  desc: Backup descargable con extensión real
+  kw: [".sql", ".bak", ".old", ".dump"]
+  rx: '(?i)href="[^"]{1,200}\.(?:sql|bak|old|dump|tar\.gz|tgz|zip)"'
+
+- id: p2-admin-path
+  sev: medium
+  kind: admin
+  desc: Ruta de administración enlazada
+  kw: ["/admin", "/manager", "/console"]
+  rx: '(?i)href="[^"]{0,80}/(?:admin|administrator|manager|console|dashboard)(?:/[a-z0-9_\-]{1,30}){0,3}"?'
+
+- id: p2-api-version-path
+  sev: low
+  kind: endpoint
+  desc: Endpoint versionado (superficie de API)
+  kw: ["/api/v", "/v1/", "/v2/"]
+  rx: 'https?://[a-z0-9.\-]+/(?:api/)?v\d{1,2}/[A-Za-z0-9_\-/]{2,80}'
+
+- id: p2-graphql-endpoint
+  sev: medium
+  kind: graphql
+  desc: Endpoint GraphQL
+  kw: ["/graphql"]
+  rx: 'https?://[a-z0-9.\-]+[A-Za-z0-9_\-/]{0,40}/graphql\b'
+
+- id: p2-websocket-endpoint
+  sev: low
+  kind: ws
+  desc: Endpoint WebSocket
+  kw: ["wss://", "ws://"]
+  rx: 'wss?://[a-z0-9.\-]+[A-Za-z0-9_\-/.:]{0,80}'
+
+- id: p2-oauth-authorize
+  sev: medium
+  kind: oauth
+  desc: Flujo OAuth con client_id y redirect_uri en claro
+  kw: ["response_type=", "redirect_uri="]
+  rx: 'https?://[^\s"'']{0,120}[?&](?:response_type|client_id)=[^\s"'']{0,200}(?:&redirect_uri=[^\s"'']{0,200})?'
+
+- id: p2-saml-assertion
+  sev: high
+  kind: sso
+  desc: SAMLResponse base64 en URL o formulario
+  kw: ["SAMLResponse"]
+  rx: 'name="SAMLResponse"\s+value="([A-Za-z0-9+/=]{100,})"'
+
+- id: p2-jwt-in-url
+  sev: high
+  kind: jwt
+  desc: JWT transportado en query string
+  kw: ["?token=", "?jwt=", "&token="]
+  rx: '[?&](?:token|jwt|id_token|access_token)=(eyJ[A-Za-z0-9_\-]{10,}\.[A-Za-z0-9_\-]{10,}\.[A-Za-z0-9_\-]{10,})'
+
+- id: p2-jwt-none-alg
+  sev: low
+  kind: jwt
+  desc: JWT con alg none
+  kw: ["eyJhbGciOiJub25l"]
+  rx: 'eyJhbGciOiJub25l[A-Za-z0-9_\-]*\.'
+
+- id: p2-imds-url
+  sev: critical
+  kind: cloudmeta
+  desc: URL de metadata de nube referenciada (posible SSRF)
+  kw: ["169.254.169.254", "metadata.google.internal"]
+  rx: 'https?://(?:169\.254\.169\.254|metadata\.google\.internal|\[fd00:ec2::254\])[^\s"'']{0,120}'
+
+- id: p2-ssrf-param-name
+  sev: low
+  kind: ssrf
+  desc: Parámetro con nombre típico de SSRF
+  kw: ["?url=", "&url=", "?dest=", "?next="]
+  rx: '[?&](?:url|uri|dest|destination|redirect|next|target|proxy|fetch|image|file|path)=(?:https?%3A|https?:)'
+
+- id: p2-open-redirect
+  sev: medium
+  kind: redirect
+  desc: Parámetro de redirección con destino absoluto
+  kw: ["//", "redirect"]
+  rx: '[?&](?:redirect|return|next|continue|url|goto)=//[a-z0-9.\-]{4,60}'
+
+- id: p2-idor-sequential
+  sev: low
+  kind: id
+  desc: Endpoint con identificador numérico (candidato IDOR)
+  kw: ["/user/", "/perfil/", "/cuenta/"]
+  rx: 'https?://[a-z0-9.\-]+/[A-Za-z0-9_\-/]{0,40}/(?:id|user|usuario|perfil|cuenta|cuenta|cuenta|invoice|order|pedido|documento)/(\d{1,10})\b'
+
+# ---------------------------------------------------------------------
+# DATOS PERSONALES EN EL DOMINIO MEXICANO
+# ---------------------------------------------------------------------
+- id: p2-curp
+  sev: high
+  kind: pii
+  desc: CURP mexicana válida por estructura
+  kw: ["CURP"]
+  rx: '\b[A-Z][AEIOUX][A-Z]{2}\d{2}(?:0[1-9]|1[0-2])(?:0[1-9]|[12]\d|3[01])[HM](?:AS|BC|BS|CC|CL|CM|CS|CH|DF|DG|GT|GR|HG|JC|MC|MN|MS|NT|NL|OC|PL|QT|QR|SP|SL|SR|TC|TS|TL|VZ|YN|ZS|NE)[B-DF-HJ-NP-TV-Z]{3}[A-Z0-9]\d\b'
+
+- id: p2-rfc-persona-fisica
+  nowin: true
+  sev: high
+  kind: pii
+  desc: RFC de persona física con homoclave
+  kw: ["RFC"]
+  rx: '\b[A-ZÑ&]{4}\d{6}[A-Z0-9]{3}\b'
+
+- id: p2-rfc-persona-moral
+  sev: medium
+  kind: pii
+  desc: RFC de persona moral
+  kw: ["RFC"]
+  rx: '\b[A-ZÑ&]{3}\d{6}[A-Z0-9]{3}\b'
+
+- id: p2-mx-phone
+  nowin: true
+  sev: low
+  kind: pii
+  desc: 'Telefono mexicano con separadores explicitos (formato, no identidad)'
+  kw: ["+52", "81", "55"]
+  rx: '(?:\+52[\s\-]?)?(?:\(?\d{2,3}\)?[\s\-.])?\d{3,4}[\s\-.]\d{2,4}[\s\-.]?\d{0,4}\b'
+
+- id: p2-email-list
+  sev: low
+  kind: pii
+  desc: 'Telefono mexicano con separadores explicitos (formato, no identidad)'
+  kw: ["@uanl.mx", "@nl.gob.mx"]
+  rx: '[A-Za-z0-9._%+\-]{2,64}@[A-Za-z0-9.\-]{4,60}\.[A-Za-z]{2,10}'
+
+- id: p2-credit-card-pan
+  sev: low
+  kind: card
+  desc: 'Candidato a PAN: requiere validacion de Luhn antes de reportarse'
+  kw: ["4", "5", "3"]
+  rx: '\b(?:4\d{3}|5[1-5]\d{2}|3[47]\d{2}|6(?:011|5\d{2}))[\s\-]?\d{4}[\s\-]?\d{4}[\s\-]?\d{4}\b'
+
+- id: p2-iban
+  nowin: true
+  sev: low
+  kind: card
+  desc: 'Candidato a PAN: requiere validacion de Luhn antes de reportarse'
+  kw: ["IBAN"]
+  rx: '\b[A-Z]{2}\d{2}[A-Z0-9]{11,30}\b'
+
+# ---------------------------------------------------------------------
+# DEPENDENCIAS Y CADENA DE SUMINISTRO
+# ---------------------------------------------------------------------
+- id: p2-dep-version
+  sev: low
+  kind: dep
+  desc: Dependencia con versión exacta en texto servido
+  kw: ["jquery", "bootstrap", "angular", "react"]
+  rx: '(?i)\b(jquery|bootstrap|angular|react|vue|lodash|moment|axios|d3|chart\.js)[@/\-]v?(\d+\.\d+\.\d+)'
+
+- id: p2-cdn-no-sri
+  nowin: true
+  sev: medium
+  kind: sri
+  desc: Script de CDN externo sin integrity
+  kw: ["cdn.", "unpkg", "jsdelivr"]
+  rx: '<script[^>]{0,300}src="(https?://(?:cdn|unpkg|cdnjs|jsdelivr)[^"]{0,200})"[^>]{0,100}>'
+  unless: 'integrity='
+  unless_win: 700
+
+
+- id: p2-jsonp-callback
+  sev: low
+  kind: jsonp
+  desc: Endpoint JSONP con callback controlable
+  kw: ["callback=", "jsonp="]
+  rx: '[?&](?:callback|jsonp|cb)=([A-Za-z_$][A-Za-z0-9_$.]{0,40})'
+
+- id: p2-cors-permissive-methods
+  sev: medium
+  kind: cors
+  desc: CORS permitiendo métodos de escritura
+  kw: ["Access-Control-Allow-Methods"]
+  rx: '(?i)access-control-allow-methods:[^\n]{0,100}(?:PUT|DELETE|PATCH)'
+
+# ---------------------------------------------------------------------
+# INDICIOS DE NEGOCIO Y LÓGICA
+# ---------------------------------------------------------------------
+- id: p2-price-in-json
+  nowin: true
+  sev: low
+  kind: business
+  desc: Precio o descuento en JSON de API (manipulable en cliente)
+  kw: ["\"price\"", "\"precio\"", "\"descuento\""]
+  rx: '(?i)"(?:price|precio|amount|total|descuento|discount)"\s*:\s*-?\d{1,10}(?:\.\d{1,2})?'
+
+- id: p2-coupon-code
+  sev: low
+  kind: business
+  desc: Código de cupón o promoción expuesto
+  kw: ["cupón", "cupon", "coupon"]
+  rx: '(?i)"(?:coupon|coupon_code|cupon|codigo_promocional)"\s*:\s*"([A-Za-z0-9_\-]{3,30})"'
+
+- id: p2-feature-flag
+  nowin: true
+  sev: low
+  kind: config
+  desc: Feature flag en cliente (permite activar funciones ocultas)
+  kw: ["featureFlag", "feature_flag", "isEnabled"]
+  rx: '(?i)"?(?:feature_?flags?|isEnabled|is_enabled|beta)["'']?\s*[:=]\s*(?:true|false|\{)'
+
+- id: p2-role-claim
+  sev: medium
+  kind: role
+  desc: Claim de rol o permiso en respuesta
+  kw: ["\"role\"", "\"roles\"", "\"permissions\""]
+  rx: '(?i)"(?:role|roles|permissions|scope|privileges)"\s*:\s*[\["]([a-z0-9_.:\-]{2,40})'
+
+- id: p2-mass-assignment-field
+  sev: low
+  kind: param
+  desc: Campo sensible aceptado por formulario (candidato mass assignment)
+  kw: ["is_admin", "role", "verified"]
+  rx: '(?i)name="(?:is_?admin|role|roles|verified|email_verified|balance|credits?)"'

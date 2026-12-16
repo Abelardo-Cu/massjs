@@ -1,0 +1,501 @@
+rules:
+- id: amp-gcp-key
+  sev: critical
+  kind: cloud
+  kw: [aizasy]
+  rx: '\b(AIza[0-9A-Za-z_\-]{30,40})'
+  desc: 'Clave de API de Google (patrón universal, cualquier sufijo de 30-40).'
+  conf: alta
+- id: amp-gcp-oauth-id
+  sev: medium
+  kind: cloud
+  kw: [apps.googleusercontent.com]
+  rx: '\b([0-9]{10,14}-[0-9a-z]{20,40}\.apps\.googleusercontent\.com)'
+  desc: 'Client ID OAuth de Google.'
+  conf: alta
+- id: amp-aws-secret
+  sev: critical
+  kind: cloud
+  kw: [aws_secret, awssecret, secret_access_key, aws-secret]
+  rx: '(?i)aws[_\-]?(?:secret[_\-]?)?(?:access[_\-]?)?(?:key|secret)\s*[:=]\s*["\x27]?([A-Za-z0-9/+=]{40})["\x27]?'
+  desc: 'Secreto de AWS (40 base64) junto a su nombre.'
+  conf: media
+- id: amp-aws-session
+  sev: high
+  kind: cloud
+  kw: [aws_session_token, x-amz-security-token]
+  rx: '(?i)(?:aws[_\-]?session[_\-]?token|x-amz-security-token)\s*[:=]\s*["\x27]?([A-Za-z0-9/+=]{100,})'
+  desc: 'Token de sesión temporal de AWS.'
+  conf: media
+- id: amp-azure-key
+  sev: critical
+  kind: cloud
+  kw: [accountkey]
+  rx: '(?i)accountkey\s*=\s*([A-Za-z0-9+/=]{40,88})'
+  desc: 'Clave de cuenta de Azure Storage.'
+  conf: alta
+- id: amp-azure-sas
+  sev: high
+  kind: cloud
+  kw: ['sig=']
+  rx: '(?i)([?&]sig=[A-Za-z0-9%+/=]{20,120})'
+  desc: 'Firma SAS de Azure.'
+  conf: media
+- id: amp-do-token
+  sev: critical
+  kind: cloud
+  kw: [dop_v1_, doo_v1_, dor_v1_]
+  rx: '\b((?:dop|doo|dor)_v1_[a-f0-9]{64})'
+  desc: 'Token de DigitalOcean.'
+  conf: alta
+- id: amp-cf-global
+  sev: critical
+  kind: cloud
+  kw: [x-auth-key]
+  rx: '(?i)x-auth-key\s*:\s*([a-f0-9]{37})'
+  desc: 'Global API Key de Cloudflare.'
+  conf: alta
+- id: amp-cf-token
+  sev: high
+  kind: cloud
+  kw: [cloudflare, cf_api]
+  rx: '(?i)(?:cloudflare|cf)[_\-]?(?:api[_\-]?)?(?:token|key)\s*[:=]\s*["\x27]([A-Za-z0-9_\-]{40})["\x27]'
+  desc: 'Token de API de Cloudflare.'
+  conf: media
+- id: amp-firebase-rtdb
+  sev: high
+  kind: cloud
+  kw: [firebaseio.com, firebasedatabase.app]
+  rx: '\b(https?://[a-z0-9\-]{3,50}\.(?:firebaseio\.com|firebasedatabase\.app))'
+  desc: 'Instancia de Realtime Database de Firebase.'
+  conf: alta
+- id: amp-supabase-key
+  sev: low
+  kind: cloud
+  kw: [sb_secret_, sb_publishable_]
+  rx: '\b(sb_(?:secret|publishable)_[A-Za-z0-9_\-]{20,80})'
+  desc: 'Clave de Supabase en formato nuevo (sb_secret_/sb_publishable_).'
+  conf: alta
+- id: amp-supabase-url
+  sev: medium
+  kind: cloud
+  kw: [supabase.co]
+  rx: '\b(https://[a-z0-9]{15,25}\.supabase\.co)'
+  desc: 'Endpoint de proyecto Supabase.'
+  conf: alta
+- id: amp-k8s-token
+  sev: high
+  kind: cloud
+  kw: [kubeconfig, serviceaccount]
+  rx: '(?i)(?:kubeconfig|serviceaccount)[^0-9a-z]{0,12}token\s*[:=]\s*["\x27]?([A-Za-z0-9_\-\.]{40,})'
+  desc: 'Token de service account de Kubernetes.'
+  conf: media
+- id: amp-stripe-live
+  sev: critical
+  kind: payment
+  kw: [sk_live_, rk_live_]
+  rx: '\b((?:sk|rk)_live_[A-Za-z0-9]{20,99})'
+  desc: 'Clave secreta LIVE de Stripe: cobros, reembolsos y lectura de clientes.'
+  conf: alta
+- id: amp-stripe-whsec
+  sev: high
+  kind: payment
+  kw: [whsec_]
+  rx: '\b(whsec_[A-Za-z0-9]{20,})'
+  desc: 'Secreto de webhook de Stripe (permite forjar eventos).'
+  conf: alta
+- id: amp-mp-token
+  sev: high
+  kind: payment
+  kw: [app_usr-]
+  rx: '\b(APP_USR-[A-Za-z0-9\-_]{20,})'
+  desc: 'Token de MercadoPago.'
+  conf: media
+- id: amp-conekta
+  sev: high
+  kind: payment
+  kw: [conekta]
+  rx: '(?i)conekta[^0-9a-z]{0,20}(key_[A-Za-z0-9_]{20,})'
+  desc: 'Llave privada de Conekta.'
+  conf: media
+- id: amp-openpay
+  sev: high
+  kind: payment
+  kw: [openpay]
+  rx: '(?i)openpay[^0-9a-z]{0,20}(sk_[a-f0-9]{32,})'
+  desc: 'Llave privada de OpenPay.'
+  conf: media
+- id: amp-paypal-secret
+  sev: high
+  kind: payment
+  kw: [paypal]
+  rx: '(?i)paypal[^0-9a-z]{0,24}(?:client[_\-]?)?secret\s*[:=]\s*["\x27]?([A-Za-z0-9_\-]{40,})'
+  desc: 'Client secret de PayPal.'
+  conf: media
+- id: amp-sendgrid
+  sev: critical
+  kind: email
+  kw: ['sg.']
+  rx: '\b(SG\.[A-Za-z0-9_\-]{16,}\.[A-Za-z0-9_\-]{16,})'
+  desc: 'Clave de API de SendGrid: envío de correo en nombre del dominio.'
+  conf: alta
+- id: amp-mailgun
+  sev: high
+  kind: email
+  kw: [mailgun, key-]
+  rx: '(?i)(key-[a-f0-9]{32})'
+  desc: 'Clave de API de Mailgun.'
+  conf: media
+- id: amp-twilio-token
+  sev: critical
+  kind: comms
+  kw: [twilio, auth_token]
+  rx: '(?i)auth[_\-]?token\s*[:=]\s*["\x27]([a-f0-9]{32})["\x27]'
+  desc: 'Auth token de Twilio: SMS y llamadas a costa del titular.'
+  conf: media
+- id: amp-slack-token
+  sev: critical
+  kind: comms
+  kw: [xox]
+  rx: '\b(xox[abprs]-[A-Za-z0-9\-]{10,})'
+  desc: 'Token de Slack.'
+  conf: alta
+- id: amp-slack-hook
+  sev: high
+  kind: comms
+  kw: ['hooks.slack.com']
+  rx: '(https://hooks\.slack\.com/services/T[A-Za-z0-9_]+/B[A-Za-z0-9_]+/[A-Za-z0-9_]+)'
+  desc: 'Webhook entrante de Slack.'
+  conf: alta
+- id: amp-discord-hook
+  sev: high
+  kind: comms
+  kw: ['discord.com/api/webhooks']
+  rx: '(https://(?:ptb\.|canary\.)?discord(?:app)?\.com/api/webhooks/[0-9]{10,25}/[A-Za-z0-9_\-]{30,})'
+  desc: 'Webhook de Discord.'
+  conf: alta
+- id: amp-telegram
+  sev: critical
+  kind: comms
+  kw: [telegram, ':aa']
+  rx: '\b([0-9]{8,12}:AA[A-Za-z0-9_\-]{30,40})'
+  desc: 'Token de bot de Telegram.'
+  conf: media
+- id: amp-meta-token
+  sev: high
+  kind: comms
+  kw: [eaa]
+  rx: '\b(EAA[A-Za-z0-9]{60,})'
+  desc: 'Token de Meta/WhatsApp Business.'
+  conf: media
+- id: amp-github-pat
+  sev: critical
+  kind: vcs
+  kw: [ghp_, gho_, ghu_, ghs_, ghr_, github_pat_]
+  rx: '\b(gh[pousr]_[A-Za-z0-9]{36,255})'
+  desc: 'Token de GitHub: lectura/escritura de repositorios y acciones.'
+  conf: alta
+- id: amp-gitlab-pat
+  sev: critical
+  kind: vcs
+  kw: [glpat-]
+  rx: '\b(glpat-[A-Za-z0-9_\-]{20,})'
+  desc: 'Token personal de GitLab.'
+  conf: alta
+- id: amp-bitbucket
+  sev: high
+  kind: vcs
+  kw: [atbb]
+  rx: '\b(ATBB[A-Za-z0-9]{20,})'
+  desc: 'Token de Bitbucket.'
+  conf: media
+- id: amp-npm-token
+  sev: high
+  kind: vcs
+  kw: [npm_]
+  rx: '\b(npm_[A-Za-z0-9]{36})'
+  desc: 'Token de npm: publicar paquetes en nombre del titular.'
+  conf: alta
+- id: amp-pypi-token
+  sev: high
+  kind: vcs
+  kw: [pypi-ageichlwas5vcmc]
+  rx: '\b(pypi-AgEIcHlwaS5vcmc[A-Za-z0-9_\-]{50,})'
+  desc: 'Token de PyPI.'
+  conf: alta
+- id: amp-docker-pat
+  sev: high
+  kind: vcs
+  kw: [dckr_pat_]
+  rx: '\b(dckr_pat_[A-Za-z0-9_\-]{20,})'
+  desc: 'Token de Docker Hub.'
+  conf: alta
+- id: amp-heroku
+  sev: high
+  kind: vcs
+  kw: [hrku-]
+  rx: '\b(HRKU-[A-Za-z0-9_\-]{30,})'
+  desc: 'Token de Heroku.'
+  conf: media
+- id: amp-netlify
+  sev: high
+  kind: vcs
+  kw: [nfp_]
+  rx: '\b(nfp_[A-Za-z0-9]{30,})'
+  desc: 'Token de Netlify.'
+  conf: alta
+- id: amp-vercel-ctx
+  sev: medium
+  kind: vcs
+  kw: [vercel_token, vercel-token, vercel_api]
+  rx: '(?i)vercel[_\-]?(?:api[_\-]?)?token\s*[:=]\s*["\x27]([A-Za-z0-9]{20,30})["\x27]'
+  desc: 'Token de Vercel exigiendo el nombre en el contexto.'
+  conf: media
+- id: amp-terraform
+  sev: high
+  kind: vcs
+  kw: [tfe., terraform]
+  rx: '(?i)terraform[^0-9a-z]{0,24}token\s*[:=]\s*["\x27]([A-Za-z0-9\._\-]{40,})["\x27]'
+  desc: 'Token de Terraform Cloud.'
+  conf: media
+- id: amp-openai
+  sev: critical
+  kind: ai
+  kw: [sk-proj-, sk-svcacct-, sk-admin-]
+  rx: '\b(sk-(?:proj|svcacct|admin)-[A-Za-z0-9_\-]{20,200})'
+  desc: 'Clave de OpenAI en formatos nuevos.'
+  conf: alta
+- id: amp-openai-legacy
+  sev: high
+  kind: ai
+  kw: [openai]
+  rx: '(?i)openai[^0-9a-z]{0,24}(sk-[A-Za-z0-9]{32,64})'
+  desc: 'Clave clásica de OpenAI exigiendo contexto.'
+  conf: media
+- id: amp-anthropic
+  sev: critical
+  kind: ai
+  kw: [sk-ant-]
+  rx: '\b(sk-ant-[A-Za-z0-9_\-]{20,200})'
+  desc: 'Clave de Anthropic.'
+  conf: alta
+- id: amp-hf
+  sev: high
+  kind: ai
+  kw: [hf_]
+  rx: '\b(hf_[A-Za-z0-9]{30,})'
+  desc: 'Token de Hugging Face.'
+  conf: media
+- id: amp-replicate
+  sev: high
+  kind: ai
+  kw: [r8_]
+  rx: '\b(r8_[A-Za-z0-9]{30,})'
+  desc: 'Token de Replicate.'
+  conf: media
+- id: amp-groq
+  sev: high
+  kind: ai
+  kw: [gsk_]
+  rx: '\b(gsk_[A-Za-z0-9]{40,})'
+  desc: 'Clave de Groq.'
+  conf: alta
+- id: amp-perplexity
+  sev: high
+  kind: ai
+  kw: [pplx-]
+  rx: '\b(pplx-[A-Za-z0-9]{30,})'
+  desc: 'Clave de Perplexity.'
+  conf: alta
+- id: amp-xai
+  sev: high
+  kind: ai
+  kw: [xai-]
+  rx: '\b(xai-[A-Za-z0-9]{40,})'
+  desc: 'Clave de xAI.'
+  conf: media
+- id: amp-pinecone
+  sev: high
+  kind: ai
+  kw: [pcsk_]
+  rx: '\b(pcsk_[A-Za-z0-9_\-]{40,})'
+  desc: 'Clave de Pinecone.'
+  conf: alta
+- id: amp-uri-creds
+  sev: high
+  kind: database
+  kw: ['://']
+  rx: '\b((?:postgres|postgresql|mysql|mongodb|mongodb\+srv|redis|amqp|amqps|mssql|clickhouse|elasticsearch|cassandra|neo4j)://[^\s:@/"\x27<>]{1,64}:[^\s@/"\x27<>]{3,128}@[^\s"\x27<>]{3,200})'
+  desc: 'URI de base de datos con credenciales embebidas.'
+  conf: alta
+- id: amp-jdbc-pass
+  sev: high
+  kind: database
+  kw: ['jdbc:', 'password=']
+  rx: '(?i)(jdbc:[a-z]+://[^\s"\x27]{5,200}\?[^\s"\x27]*password=[^\s"\x27&]{3,64})'
+  desc: 'URL JDBC con contraseña en la cadena.'
+  conf: alta
+- id: amp-smtp-url
+  sev: high
+  kind: email
+  kw: ['smtp://', 'smtps://']
+  rx: '\b(smtps?://[^\s:@/]{1,64}:[^\s@/]{3,128}@[^\s"\x27<>]{3,120})'
+  desc: 'Credencial SMTP en URL.'
+  conf: alta
+- id: amp-ftp-url
+  sev: high
+  kind: database
+  kw: ['ftp://', 'sftp://']
+  rx: '\b(s?ftps?://[^\s:@/]{1,64}:[^\s@/]{3,128}@[^\s"\x27<>]{3,120})'
+  desc: 'Credencial FTP/SFTP en URL.'
+  conf: alta
+- id: amp-pem
+  sev: critical
+  kind: crypto
+  kw: [begin]
+  rx: '(-----BEGIN (?:RSA |EC |DSA |OPENSSH |PGP |ENCRYPTED )?PRIVATE KEY-----)'
+  desc: 'Bloque de clave privada en texto claro.'
+  conf: alta
+- id: amp-ssh-pass
+  sev: medium
+  kind: crypto
+  kw: [passphrase]
+  rx: '(?i)passphrase\s*[:=]\s*["\x27]([^\s"\x27]{6,64})["\x27]'
+  desc: 'Frase de paso de clave SSH.'
+  conf: media
+- id: amp-php-mailer
+  sev: medium
+  kind: email
+  kw: ['mail->']
+  rx: '(?i)->Username\s*=\s*["\x27]([^"\x27]{5,80})["\x27]\s*;\s*->Password\s*=\s*["\x27]([^"\x27]{3,80})["\x27]'
+  desc: 'Credencial SMTP de PHPMailer en código.'
+  conf: media
+- id: amp-wp-config
+  sev: critical
+  kind: database
+  kw: [db_password]
+  rx: '(?i)define\(\s*["\x27]DB_PASSWORD["\x27]\s*,\s*["\x27]([^"\x27]{4,80})["\x27]'
+  desc: 'Contraseña de base de datos en wp-config.php.'
+  conf: alta
+- id: amp-django-secret
+  sev: high
+  kind: framework
+  kw: [secret_key]
+  rx: '(?i)SECRET_KEY\s*=\s*["\x27]([A-Za-z0-9_\-!@#$%^&*()+=]{30,})["\x27]'
+  desc: 'SECRET_KEY de Django (falsifica sesiones y firmas).'
+  conf: media
+- id: amp-laravel-key
+  sev: high
+  kind: framework
+  kw: [app_key]
+  rx: '(?i)APP_KEY\s*=\s*base64:([A-Za-z0-9+/=]{40,})'
+  desc: 'APP_KEY de Laravel (descifra cookies y datos).'
+  conf: alta
+- id: amp-rails-secret
+  sev: high
+  kind: framework
+  kw: [secret_key_base]
+  rx: '(?i)secret_key_base\s*[:=]\s*["\x27]?([a-f0-9]{64,128})'
+  desc: 'secret_key_base de Rails.'
+  conf: media
+- id: amp-assign-secret
+  sev: medium
+  kind: generic
+  kw: [api_key, apikey, api-key, access_key, secret_key, auth_token, private_key, client_secret, password, passwd, pwd]
+  rx: '(?i)(?:api[_\-]?key|apikey|access[_\-]?key|secret[_\-]?key|auth[_\-]?token|private[_\-]?key|client[_\-]?secret|password|passwd|pwd)\s*[:=]\s*["\x27]([A-Za-z0-9_\-\.!@#$%^&*+/=]{16,128})["\x27]'
+  desc: 'Asignación de credencial genérica (16+ caracteres).'
+  conf: baja
+- id: amp-bearer-long
+  sev: high
+  kind: generic
+  kw: [bearer]
+  rx: '(?i)\bbearer\s+([A-Za-z0-9_\-\.=]{40,2048})'
+  desc: 'Token Bearer de 40+ caracteres.'
+  conf: media
+- id: amp-jwt
+  sev: medium
+  kind: generic
+  kw: [eyj]
+  rx: '\b(eyJ[A-Za-z0-9_\-]{10,}\.eyJ[A-Za-z0-9_\-]{10,}\.[A-Za-z0-9_\-]{10,})'
+  desc: 'JWT completo (cabecera y cuerpo).'
+  conf: media
+- id: amp-hex32
+  sev: low
+  kind: generic
+  kw: [key, token, secret, hash]
+  rx: '(?i)(?:key|token|secret|hash)\s*[:=]\s*["\x27]([a-f0-9]{32})["\x27]'
+  desc: 'Cadena hex de 32 junto a un nombre de credencial.'
+  conf: baja
+- id: amp-env-line
+  sev: high
+  kind: generic
+  kw: [secret, token, password, api_key]
+  rx: '(?im)^\s*(?:SECRET|TOKEN|PASSWORD|PASSWD|API[_\-]?KEY|ACCESS[_\-]?KEY|PRIVATE[_\-]?KEY)\s*=\s*([^\s#"\x27]{8,128})\s*$'
+  desc: 'Línea de .env con credencial.'
+  conf: media
+- id: amp-google-sa
+  sev: critical
+  kind: cloud
+  kw: [private_key_id, client_email]
+  rx: '("private_key_id"\s*:\s*"[a-f0-9]{40}")'
+  desc: 'JSON de service account de Google (clave privada descargable).'
+  conf: alta
+- id: amp-okta
+  sev: high
+  kind: auth
+  kw: [okta]
+  rx: '(?i)okta[^0-9a-z]{0,24}(?:client[_\-]?secret|api[_\-]?token)\s*[:=]\s*["\x27]([A-Za-z0-9_\-]{20,})["\x27]'
+  desc: 'Credencial de Okta.'
+  conf: media
+- id: amp-auth0-secret
+  sev: high
+  kind: auth
+  kw: [auth0]
+  rx: '(?i)auth0[^0-9a-z]{0,24}client[_\-]?secret\s*[:=]\s*["\x27]([A-Za-z0-9_\-]{32,})["\x27]'
+  desc: 'Client secret de Auth0.'
+  conf: media
+- id: amp-oauth-literal-js
+  sev: high
+  kind: auth
+  kw: [authorization]
+  rx: '(?i)authorization\s*:\s*["\x27](?:bearer|basic|token)\s+([A-Za-z0-9_\-\.=]{20,2048})["\x27]'
+  desc: 'Cabecera Authorization con credencial literal en JS.'
+  conf: media
+- id: amp-basic-header
+  sev: medium
+  kind: auth
+  kw: ['basic ']
+  rx: '(?i)authorization\s*:\s*["\x27]basic\s+([A-Za-z0-9+/=]{16,200})["\x27]'
+  desc: 'Cabecera Basic con credencial en claro.'
+  conf: media
+- id: amp-wsdl-pass
+  sev: medium
+  kind: generic
+  kw: [password]
+  rx: '(?i)<(?:password|passwd)>([^<]{3,64})</(?:password|passwd)>'
+  desc: 'Contraseña en XML (WSDL o configuración).'
+  conf: media
+- id: amp-tfstate
+  sev: high
+  kind: cloud
+  kw: [access_key, secret_key, client_secret]
+  rx: '(?i)"(?:access_key|secret_key|client_secret)"\s*:\s*"([A-Za-z0-9+/=_\-]{16,})"'
+  desc: 'Credencial en terraform.tfstate.'
+  conf: media
+- id: amp-git-config
+  sev: high
+  kind: vcs
+  kw: ['url =']
+  rx: '(?im)^\s*url\s*=\s*(https?://[^\s:@/]{1,64}:[^\s@/]{3,128}@[^\s]{3,200})'
+  desc: 'URL de remoto git con credencial.'
+  conf: alta
+
+- id: supabase-service-role-key
+  sev: critical
+  kind: secret
+  desc: 'JWT de Supabase con role service_role: salta RLS y da acceso total a la base'
+  kw:
+  - eyJhbGciOi
+  - c2VydmljZV9yb2xl
+  rx: (eyJ[A-Za-z0-9_-]{10,}\.eyJ[A-Za-z0-9_-]*?(?:c2VydmljZV9yb2xl|InJvbGUiOiJzZXJ2aWNlX3JvbGUi)[A-Za-z0-9_-]*\.[A-Za-z0-9_-]{20,})
+  conf: alta

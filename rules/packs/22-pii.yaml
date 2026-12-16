@@ -1,0 +1,231 @@
+# generado por rules/gen2223.py — no editar a mano
+- id: pii-clabe
+  sev: high
+  kind: pii
+  kw: ['clabe']
+  rx: "(?i)clabe[^0-9\\n]{0,20}(\\d{18})"
+  desc: "CLABE interbancaria (18 dígitos, identifica cuenta y banco)"
+
+- id: pii-cuenta-bancaria
+  sev: medium
+  kind: pii
+  kw: ['cuenta']
+  rx: "(?i)cuenta[^0-9\\n]{0,20}(\\d{10,11})"
+  desc: "Número de cuenta bancaria"
+
+- id: pii-tarjeta-pan
+  sev: high
+  kind: pii
+  kw: ['tarjeta']
+  rx: "(?i)tarjeta[^0-9\\n]{0,20}((?:\\d[ -]?){15,16})"
+  desc: "Número de tarjeta junto a la palabra tarjeta"
+
+- id: pii-track2
+  sev: critical
+  kind: pii
+  kw: ['%b']
+  rx: "(?i)(%B\\d{13,19}\\^[^\\n]{3,60}\\^\\d{4})"
+  desc: "Datos de banda magnética (track 2)"
+
+- id: pii-cvv
+  sev: critical
+  kind: pii
+  kw: ['cvv']
+  rx: "(?i)cvv2?\\s*[:=]\\s*(\\d{3,4})"
+  desc: "CVV junto a su etiqueta (prohibido almacenar)"
+
+- id: pii-rfc-contexto
+  sev: medium
+  kind: pii
+  kw: ['rfc']
+  rx: "(?i)rfc[^A-Z0-9\\n]{0,20}([A-ZÑ&]{3,4}\\d{6}[A-Z0-9]{3})"
+  desc: "RFC junto a su etiqueta"
+
+- id: pii-nss
+  sev: medium
+  kind: pii
+  kw: ['nss']
+  rx: "(?i)\\bnss\\b[^0-9\\n]{0,15}(\\d{11})"
+  desc: "Número de seguridad social (IMSS)"
+
+- id: pii-clave-elector
+  sev: medium
+  kind: pii
+  kw: ['clave de elector']
+  rx: "(?i)clave de elector[^A-Z0-9\\n]{0,20}([A-Z]{6}\\d{6}[HM][A-Z]{5}\\d{2,3})"
+  desc: "Clave de elector de la credencial INE"
+
+- id: pii-vin
+  sev: low
+  kind: pii
+  kw: ['vin']
+  rx: "(?i)\\bvin\\b[^A-Z0-9\\n]{0,10}([A-HJ-NPR-Z0-9]{17})"
+  desc: "Número de serie vehicular (VIN)"
+
+- id: pii-placas
+  sev: low
+  kind: pii
+  kw: ['placas']
+  rx: "(?i)placas?[^A-Z0-9\\n]{0,15}([A-Z]{3}[- ]?\\d{3}[- ]?[A-Z0-9]{1,2})"
+  desc: "Placas de un vehículo"
+
+- id: pii-cuenta-predial
+  sev: medium
+  kind: pii
+  kw: ['predial']
+  rx: "(?i)(?:cuenta|clave)\\s+(?:predial|catastral)[^0-9\\n]{0,15}(\\d{8,22})"
+  desc: "Cuenta predial o clave catastral"
+
+- id: pii-linea-captura
+  sev: medium
+  kind: pii
+  kw: ['de captura']
+  rx: "(?i)l(?:ínea|inea) de captura[^0-9\\n]{0,15}((?:\\d[ -]?){16,22})"
+  desc: "Línea de captura de un pago"
+
+- id: pii-folio-operacion
+  sev: low
+  kind: pii
+  kw: ['folio de operaci']
+  rx: "(?i)folio (?:de )?operaci(?:ón|on)[^A-Z0-9\\n]{0,15}([A-Z0-9]{8,24})"
+  desc: "Folio de operación"
+
+- id: pii-cfdi-uuid
+  sev: low
+  kind: pii
+  kw: ['uuid']
+  rx: "(?i)(?:uuid|folio fiscal)[^A-F0-9\\n-]{0,15}([A-F0-9]{8}-[A-F0-9]{4}-[A-F0-9]{4}-[A-F0-9]{4}-[A-F0-9]{12})"
+  desc: "UUID de un CFDI"
+
+- id: pii-nip
+  sev: high
+  kind: pii
+  kw: ['nip']
+  rx: "(?i)\\bnip\\b\\s*[:=]\\s*(\\d{4})"
+  desc: "NIP de tarjeta junto a su etiqueta"
+
+- id: pii-sueldo
+  sev: medium
+  kind: pii
+  kw: ['sueldo']
+  rx: "(?i)(?:sueldo|salario|percepci[oó]n(?:es)?)[^0-9\\n]{0,20}(\\d[\\d.,]{3,12})"
+  desc: "Sueldo o percepción de una persona"
+
+- id: pii-recibo-nomina
+  sev: low
+  kind: pii
+  kw: ['recibo de n']
+  rx: "(?i)(recibo de nómina|recibo de nomina)"
+  desc: "Documento de nómina publicado"
+
+- id: pii-expediente-clinico
+  sev: high
+  kind: pii
+  kw: ['expediente']
+  rx: "(?i)expediente (?:clínico|médico)[^A-Z0-9\\n]{0,15}([A-Z0-9\\-]{6,20})"
+  desc: "Número de expediente clínico"
+
+- id: pii-diagnostico
+  sev: high
+  kind: pii
+  kw: ['diagn']
+  rx: "(?i)diagn(?:óstico|ostico)\\s*[:=]\\s*([^<\\n]{3,60})"
+  desc: "Diagnóstico médico (dato sensible)"
+
+- id: pii-tipo-sangre
+  sev: medium
+  kind: pii
+  kw: ['tipo de sangre']
+  rx: "(?i)tipo de sangre\\s*[:=]?\\s*(O[+-]|A[+-]|B[+-]|AB[+-])"
+  desc: "Tipo de sangre (dato sensible)"
+
+- id: pii-discapacidad
+  sev: high
+  kind: pii
+  kw: ['discapacidad']
+  rx: "(?i)discapacidad\\s*[:=]\\s*([^<\\n]{3,60})"
+  desc: "Discapacidad declarada (dato sensible)"
+
+- id: pii-orientacion-sexual
+  sev: high
+  kind: pii
+  kw: ['orientaci']
+  rx: "(?i)orientaci(?:ón|on) sexual\\s*[:=]\\s*([^<\\n]{3,40})"
+  desc: "Orientación sexual (dato sensible)"
+
+- id: pii-religion
+  sev: high
+  kind: pii
+  kw: ['religi']
+  rx: "(?i)religi(?:ón|on)\\s*[:=]\\s*([^<\\n]{3,40})"
+  desc: "Religión (dato sensible)"
+
+- id: pii-afiliacion-politica
+  sev: high
+  kind: pii
+  kw: ['partido pol']
+  rx: "(?i)(?:partido pol(?:ítico|itico)|afiliaci(?:ón|on) pol(?:í|i)tica)\\s*[:=]\\s*([^<\\n]{3,60})"
+  desc: "Afiliación política (dato sensible)"
+
+- id: pii-beneficiario
+  sev: medium
+  kind: pii
+  kw: ['beneficiario']
+  rx: "(?i)beneficiario\\s*[:=]?\\s*([A-ZÁÉÍÓÚÑ][A-Za-zÁÉÍÓÚÑáéíóúñ ]{5,60})"
+  desc: "Nombre de beneficiario de un programa o pago"
+
+- id: pii-domicilio
+  sev: medium
+  kind: pii
+  kw: ['domicilio']
+  rx: "(?i)domicilio\\s*[:=]?\\s*([^<\\n]{10,80})"
+  desc: "Domicilio completo"
+
+- id: pii-pasaporte
+  sev: high
+  kind: pii
+  kw: ['pasaporte']
+  rx: "(?i)pasaporte[^A-Z0-9\\n]{0,15}([A-Z0-9]{6,9})"
+  desc: "Número de pasaporte"
+
+- id: pii-numero-empleado
+  sev: low
+  kind: pii
+  kw: ['mero de empleado']
+  rx: "(?i)número de empleado[^A-Z0-9\\n]{0,15}([A-Z0-9\\-]{3,15})"
+  desc: "Número de empleado"
+
+- id: pii-acta-nacimiento
+  sev: medium
+  kind: pii
+  kw: ['acta de nacimiento']
+  rx: "(?i)acta de nacimiento[^A-Z0-9\\n]{0,20}([A-Z0-9/\\-]{5,20})"
+  desc: "Acta de nacimiento"
+
+- id: pii-huella
+  sev: high
+  kind: pii
+  kw: ['huella']
+  rx: "(?i)huella(?:s)?(?: dactilar(?:es)?)?\\s*[:=]?\\s*([A-Za-z0-9+/=]{20,})"
+  desc: "Plantilla de huella dactilar"
+
+- id: pii-bcc-lista
+  sev: medium
+  kind: pii
+  kw: ['bcc:']
+  rx: "(?i)bcc:\\s*([^<\\n]{20,200}@)"
+  desc: "Lista de destinatarios en copia oculta (fuga de correos)"
+
+- id: pii-lista-correos
+  sev: medium
+  kind: pii
+  kw: ['@gmail.com']
+  rx: "((?:[A-Za-z0-9._%+\\-]{2,}@[A-Za-z0-9.\\-]{4,}\\.[a-z.]{2,6}[,;\\s]+){4,})"
+  desc: "Lista de correos personales (fuga masiva)"
+
+- id: pii-ine-archivo
+  sev: low
+  kind: pii
+  kw: ['credencial']
+  rx: "(?i)(?:foto|imagen|copia|escaneo)[^<\\n]{0,20}(?:de la )?credencial[^<\\n]{0,20}\\.(?:jpg|jpeg|png|pdf)"
+  desc: "Imagen o PDF de una credencial de elector"

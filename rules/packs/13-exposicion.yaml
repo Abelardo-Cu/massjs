@@ -1,0 +1,1980 @@
+# Generado por rules/gen13.py
+rules:
+- id: exp-a001
+  sev: high
+  kind: A
+  kw:
+  - db_password
+  - db_host
+  rx: (?i)\bDB_(?:PASSWORD|PASS|PWD)[ \t]*=[ \t]*(?:\x22|\x27)?([^\s\x22\x27\n]{3,120})
+  desc: 'Volcado de .env: password de base de datos en claro'
+  src: NT:exposures/configs
+- id: exp-a002
+  sev: high
+  kind: A
+  kw:
+  - app_key
+  rx: (?i)\bAPP_KEY[ \t]*=[ \t]*(base64:[A-Za-z0-9+/=]{20,80})
+  desc: Laravel APP_KEY expuesta (permite forjar cookies cifradas)
+  src: NT:exposures/configs
+- id: exp-a003
+  sev: high
+  kind: A
+  kw:
+  - db_name
+  rx: (?i)\bDB_(?:NAME|USER|PASSWORD)[ \t]*=[ \t]*(?:\x22|\x27)?([A-Za-z0-9_\-@.$]{2,64})
+  desc: Nombre de base de datos filtrado en .env
+  src: NT:exposures/configs
+- id: exp-a004
+  sev: critical
+  kind: A
+  kw:
+  - akia
+  rx: (?i)\b((?:AKIA|ASIA|AGPA|AIDA|AROA|AIPA|ANPA|ANVA)[0-9A-Z]{16})\b
+  desc: AWS Access Key ID
+  src: NT:exposures/tokens/amazon
+- id: exp-a005
+  sev: critical
+  kind: A
+  kw:
+  - aws_secret
+  rx: (?i)aws_?secret_?access_?key[ \t]*[:=][ \t]*[\x22\x27]?([A-Za-z0-9/+=]{30,45})
+  desc: AWS Secret Access Key
+  src: NT:exposures/tokens/amazon
+- id: exp-a006
+  sev: critical
+  kind: A
+  kw:
+  - private key
+  rx: (-----BEGIN (?:[A-Z]+ )?PRIVATE KEY-----\s{1,4}[A-Za-z0-9+/=]{60,})
+  desc: Clave privada PEM en respuesta
+  src: NT:exposures/files
+- id: exp-a007
+  sev: high
+  kind: A
+  kw:
+  - eyj
+  rx: \b(eyJ[A-Za-z0-9_-]{8,60}\.eyJ[A-Za-z0-9_-]{8,400}\.[A-Za-z0-9_-]{10,80})
+  desc: JWT completo embebido en HTML/JS/JSON
+  src: NT:exposures/tokens/generic
+- id: exp-a008
+  sev: critical
+  kind: A
+  kw:
+  - xox
+  rx: (xox[baprs]-[A-Za-z0-9-]{10,80})
+  desc: Token de Slack (bot/user/app)
+  src: NT:exposures/tokens/slack
+- id: exp-a009
+  sev: high
+  kind: A
+  kw:
+  - aiza
+  rx: (AIza[0-9A-Za-z_-]{30,40})
+  desc: Google API key
+  src: NT:exposures/tokens/google
+- id: exp-a010
+  sev: critical
+  kind: A
+  kw:
+  - sk_live_
+  rx: (sk_live_[0-9A-Za-z]{20,40})
+  desc: Stripe secret key de produccion
+  src: NT:exposures/tokens/stripe
+- id: exp-a011
+  sev: critical
+  kind: A
+  kw:
+  - ghp_
+  rx: (gh[pousr]_[A-Za-z0-9]{30,40})
+  desc: GitHub Personal Access Token
+  src: NT:exposures/tokens/github
+- id: exp-a012
+  sev: medium
+  kind: A
+  kw:
+  - sourcemappingurl
+  rx: (?i)sourceMappingURL=([^\s\x22\x27*]{3,200}\.map)
+  desc: 'Referencia a source map: descargar y reconstruir fuentes'
+  src: SRCMAP
+- id: exp-a013
+  sev: high
+  kind: A
+  kw:
+  - sourcescontent
+  rx: (\x22sourcesContent\x22[ \t]*:[ \t]*\[)
+  desc: Source map con codigo fuente original incluido
+  src: SRCMAP
+- id: exp-a014
+  sev: medium
+  kind: A
+  kw:
+  - __next_data__
+  rx: id=\x22__NEXT_DATA__\x22[^>]{0,40}>[ \t]*(\{[^<]{0,160})
+  desc: 'Next.js: __NEXT_DATA__ con props serializadas (buscar tokens/roles)'
+  src: WAPP:Next.js
+- id: exp-a015
+  sev: medium
+  kind: A
+  kw:
+  - __nuxt__
+  rx: window\.__NUXT__[ \t]*=[ \t]*(\{.{0,120})
+  desc: 'Nuxt: payload __NUXT__ con estado del servidor'
+  src: WAPP:Nuxt.js
+- id: exp-a016
+  sev: high
+  kind: A
+  kw:
+  - __schema
+  - querytype
+  rx: \x22__schema\x22[ \t]*:[ \t]*\{[^\n]{0,10}\x22(queryType|mutationType|subscriptionType)\x22
+  desc: GraphQL introspection habilitada (esquema completo expuesto)
+  src: NT:exposures/apis
+- id: exp-a017
+  sev: medium
+  kind: A
+  kw:
+  - introspectionquery
+  rx: (query[ \t]+[A-Za-z]*Introspection[A-Za-z]*[ \t]*\{[^\n]{0,80})
+  desc: Query de introspeccion GraphQL en el bundle
+  src: NT:exposures/apis
+- id: exp-a018
+  sev: medium
+  kind: A
+  kw:
+  - openapi
+  rx: \x22(?:openapi|swagger)\x22[ \t]*:[ \t]*\x22([0-9]+\.[0-9]+(?:\.[0-9]+)?)\x22
+  desc: Especificacion OpenAPI/Swagger servida
+  src: NT:exposures/apis/openapi.yaml
+- id: exp-a019
+  sev: low
+  kind: A
+  kw:
+  - swagger-ui
+  rx: (?i)(swagger-ui(?:-bundle|-standalone-preset)?\.(?:js|css))
+  desc: Swagger UI montada
+  src: NT:exposures/apis/swagger-api.yaml
+- id: exp-a020
+  sev: high
+  kind: A
+  kw:
+  - propertysources
+  rx: \x22propertySources\x22[ \t]*:[ \t]*\[[ \t]*\{[ \t]*\x22name\x22[ \t]*:[ \t]*\x22([^\x22]{2,80})\x22
+  desc: 'Spring Boot Actuator /env: propiedades del entorno'
+  src: NT:misconfiguration
+- id: exp-a021
+  sev: critical
+  kind: A
+  kw:
+  - heapdump
+  rx: \x22(heapdump|threaddump|shutdown|env|beans|mappings)\x22[ \t]*:[ \t]*\{[^\n]{0,80}\x22href\x22
+  desc: Actuator con endpoint peligroso enlazado (heapdump/shutdown)
+  src: NT:misconfiguration
+- id: exp-a022
+  sev: low
+  kind: A
+  kw:
+  - whitelabel error page
+  rx: (Whitelabel Error Page)
+  desc: 'Spring Boot: pagina de error por defecto (stack/entorno)'
+  src: NT:misconfiguration
+- id: exp-a023
+  sev: high
+  kind: A
+  kw:
+  - /debug/pprof
+  rx: (/debug/pprof/(?:heap|goroutine|profile|cmdline|symbol|trace))
+  desc: Go net/http/pprof expuesto
+  src: NT:misconfiguration
+- id: exp-a024
+  sev: medium
+  kind: A
+  kw:
+  - phpinfo
+  rx: (?i)<title>PHP ([0-9.]{3,10}) - phpinfo\(\)</title>
+  desc: 'phpinfo() accesible: rutas, secretos de entorno, modulos'
+  src: NT:exposures/files
+- id: exp-a025
+  sev: medium
+  kind: A
+  kw:
+  - apache server status
+  rx: (Apache Server Status for [^\s<]{3,80})
+  desc: mod_status de Apache expuesto
+  src: NT:misconfiguration
+- id: exp-a026
+  sev: medium
+  kind: A
+  kw:
+  - apache server information
+  rx: (Apache Server Information)
+  desc: mod_info de Apache expuesto (configuracion completa)
+  src: NT:misconfiguration
+- id: exp-a027
+  sev: high
+  kind: A
+  kw:
+  - index of /
+  rx: (?i)<title>Index of (/[^<]{0,120})</title>
+  desc: Directory listing habilitado
+  src: NT:exposures/backups/backup-directory-listing.yaml
+- id: exp-a028
+  sev: critical
+  kind: A
+  kw:
+  - <?php
+  - pdo
+  rx: (<\?php\b[^\n]{0,200}(?:PDO|mysqli?_connect|DB_(?:PASSWORD|USER)))
+  desc: Codigo PHP servido como texto (fichero .bak/.old/.swp)
+  src: NT:exposures/backups/generic-php-files.yaml
+- id: exp-a029
+  sev: critical
+  kind: A
+  kw:
+  - table_prefix
+  rx: (?i)define\([ \t]*\x22table_prefix\x22[ \t]*,[ \t]*\x22([^\x22]{1,40})\x22
+  desc: wp-config.php filtrado (password de WordPress)
+  src: NT:exposures/backups
+- id: exp-a030
+  sev: medium
+  kind: A
+  kw:
+  - mysql dump
+  rx: (-- (?:MySQL|MariaDB) dump [0-9.]{3,12})
+  desc: Dump SQL de MySQL/MariaDB servido
+  src: NT:exposures/backups/mysql-dump.yaml
+- id: exp-a031
+  sev: high
+  kind: A
+  kw:
+  - insert into
+  rx: INSERT INTO `?([A-Za-z0-9_]{2,64})`?[ \t]+VALUES
+  desc: 'Sentencias INSERT en respuesta: volcado de tabla'
+  src: NT:exposures/backups/mysql-dump.yaml
+- id: exp-a032
+  sev: medium
+  kind: A
+  kw:
+  - microsoft sql server
+  rx: (Microsoft SQL Server[ \t]+[0-9.]{1,12})
+  desc: Backup .bak de MSSQL servido
+  src: NT:exposures/backups/sql-server-dump.yaml
+- id: exp-a033
+  sev: high
+  kind: A
+  kw:
+  - whoops
+  rx: ((?:Whoops|Ignition)[^\n]{0,80}(?:Stack trace|Exception))
+  desc: Depurador Laravel/Ignition activo en produccion
+  src: NT:misconfiguration
+- id: exp-a034
+  sev: high
+  kind: A
+  kw:
+  - disallowedhost
+  rx: (?i)(DisallowedHost at /[^\s<]{0,80})
+  desc: 'Django DEBUG=True: pagina de error con traza y settings'
+  src: NT:misconfiguration
+- id: exp-a035
+  sev: medium
+  kind: A
+  kw:
+  - exception value
+  rx: (Exception Value:[ \t]*</?[^>]{0,8}>?[ \t]*[^\n<]{0,120})
+  desc: 'Django: Exception Value con detalle interno'
+  src: NT:misconfiguration
+- id: exp-a036
+  sev: medium
+  kind: A
+  kw:
+  - better errors
+  rx: (Better Errors)
+  desc: Rails better_errors montado (consola remota)
+  src: NT:misconfiguration
+- id: exp-a037
+  sev: medium
+  kind: A
+  kw:
+  - _profiler
+  rx: (/_profiler/[a-z0-9]{6,24})
+  desc: Symfony Profiler accesible (tokens, queries, sesion)
+  src: NT:misconfiguration
+- id: exp-a038
+  sev: medium
+  kind: A
+  kw:
+  - application trace
+  rx: (Application Trace|Trace Information)</h[12]>
+  desc: ASP.NET trace.axd habilitado
+  src: NT:misconfiguration
+- id: exp-a039
+  sev: medium
+  kind: A
+  kw:
+  - server error in
+  rx: (Server Error in \x27[^\x27]{0,60}\x27 Application)
+  desc: 'ASP.NET con customErrors off: traza completa'
+  src: NT:misconfiguration
+- id: exp-a040
+  sev: low
+  kind: A
+  kw:
+  - __viewstate
+  rx: id=\x22__VIEWSTATE\x22 value=\x22([^\x22]{20,400})\x22
+  desc: ASP.NET ViewState/MAC en claro (analizar machineKey)
+  src: NT:exposures/files
+- id: exp-a041
+  sev: high
+  kind: A
+  kw:
+  - you know, for search
+  rx: \x22tagline\x22[ \t]*:[ \t]*\x22(You Know, for Search)\x22
+  desc: Elasticsearch sin autenticacion (indices y documentos)
+  src: NT:exposed-panels
+- id: exp-a042
+  sev: high
+  kind: A
+  kw:
+  - couchdb
+  - welcome
+  rx: \x22couchdb\x22[ \t]*:[ \t]*\x22(Welcome)\x22
+  desc: CouchDB expuesto (/ _all_dbs)
+  src: NT:exposed-panels/couchdb-exposure.yaml
+- id: exp-a043
+  sev: medium
+  kind: A
+  kw:
+  - nodename
+  - consul
+  rx: \x22NodeName\x22[ \t]*:[ \t]*\x22([^\x22]{1,64})\x22
+  desc: Consul agent API expuesta
+  src: NT:exposed-panels/hashicorp-consul-agent.yaml
+- id: exp-a044
+  sev: high
+  kind: A
+  kw:
+  - sealed
+  rx: \x22sealed\x22[ \t]*:[ \t]*(true|false)
+  desc: Vault API expuesta (seal-status)
+  src: NT:exposed-panels/vault-panel.yaml
+- id: exp-a045
+  sev: high
+  kind: A
+  kw:
+  - rabbitmq_version
+  rx: \x22rabbitmq_version\x22[ \t]*:[ \t]*\x22([0-9.]{3,12})\x22
+  desc: RabbitMQ Management API abierta
+  src: NT:exposed-panels/rabbitmq-dashboard.yaml
+- id: exp-a046
+  sev: high
+  kind: A
+  kw:
+  - minio
+  rx: (?i)<title>[ \t]*(MinIO (?:Console|Browser))[ \t]*</title>
+  desc: Consola MinIO expuesta
+  src: NT:exposed-panels/minio-console.yaml
+- id: exp-a047
+  sev: medium
+  kind: A
+  kw:
+  - portainer
+  rx: (?i)<title>[ \t]*(Portainer[^<]{0,40})[ \t]*</title>
+  desc: Portainer expuesto (control de contenedores)
+  src: NT:exposed-panels/portainer-panel.yaml
+- id: exp-a048
+  sev: medium
+  kind: A
+  kw:
+  - harbor-app
+  rx: (<harbor-app>)
+  desc: Harbor registry UI expuesta
+  src: NT:exposed-panels/harbor-panel.yaml
+- id: exp-a049
+  sev: info
+  kind: A
+  kw:
+  - __grafana_public_path__
+  rx: (__grafana_public_path__[ \t]*=[ \t]*[\x22\x27][^\x22\x27]{0,120})
+  desc: Grafana presente (ruta publica y version en el bundle)
+  src: WAPP:Grafana
+- id: exp-a050
+  sev: info
+  kind: A
+  kw:
+  - kbn-name
+  rx: (?i)\bkbn-name:[ \t]*(kibana)\b
+  desc: Kibana presente (cabecera kbn-name)
+  src: WAPP:Kibana
+- id: exp-a051
+  sev: medium
+  kind: A
+  kw:
+  - x-jenkins
+  rx: (?i)x-jenkins:[ \t]*([0-9.]{3,12})
+  desc: Jenkins expuesto con version (CVEs por version)
+  src: WAPP:Jenkins
+- id: exp-a052
+  sev: high
+  kind: A
+  kw:
+  - script console
+  rx: (?i)(Jenkins Script Console)
+  desc: Jenkins Script Console sin auth = RCE directa
+  src: NT:exposed-panels
+- id: exp-a053
+  sev: info
+  kind: A
+  kw:
+  - sonarqube
+  rx: (?i)<title>(SonarQube)[^<]{0,20}</title>
+  desc: SonarQube expuesto
+  src: WAPP:SonarQube
+- id: exp-a054
+  sev: info
+  kind: A
+  kw:
+  - _gitlab_session
+  rx: (?i)_gitlab_session=([A-Za-z0-9%._-]{10,80})
+  desc: GitLab presente (cookie de sesion)
+  src: WAPP:GitLab
+- id: exp-a055
+  sev: medium
+  kind: A
+  kw:
+  - jupyter
+  rx: (?i)(Jupyter (?:Notebook|Lab))
+  desc: Jupyter accesible (kernel = RCE)
+  src: NT:exposed-panels
+- id: exp-a056
+  sev: info
+  kind: A
+  kw:
+  - moodlesession
+  rx: (?i)MoodleSession=([a-z0-9]{8,40})
+  desc: Moodle presente
+  src: WAPP:Moodle
+- id: exp-a057
+  sev: info
+  kind: A
+  kw:
+  - ckan
+  rx: \x22(?:ckan_version|ckanVersion)\x22[ \t]*:[ \t]*\x22([0-9.]{1,12})\x22
+  desc: CKAN API expuesta (catalogo de datos)
+  src: NT:exposures/apis
+- id: exp-a058
+  sev: info
+  kind: A
+  kw:
+  - geoserver
+  rx: (?i)<title>(GeoServer[^<]{0,30})</title>
+  desc: GeoServer expuesto
+  src: NT:exposed-panels/geoserver-login-panel.yaml
+- id: exp-a059
+  sev: info
+  kind: A
+  kw:
+  - geonode
+  rx: \x22(?:geonode_version|GeoNode)\x22[ \t]*:[ \t]*\x22?([0-9.]{1,12})
+  desc: GeoNode expuesto
+  src: NT:exposures/apis
+- id: exp-a060
+  sev: info
+  kind: A
+  kw:
+  - strapi
+  rx: (?i)<title>[ \t]*(Strapi Admin)[^<]{0,20}</title>
+  desc: Strapi admin expuesto (content-types publicos)
+  src: WAPP:Strapi
+- id: exp-a061
+  sev: info
+  kind: A
+  kw:
+  - ghost
+  rx: (?i)<meta name=\x22generator\x22 content=\x22Ghost ([0-9.]{1,12})\x22
+  desc: Ghost CMS y version
+  src: WAPP:Ghost
+- id: exp-a062
+  sev: info
+  kind: A
+  kw:
+  - docker-distribution-api-version
+  rx: (?i)docker-distribution-api-version:[ \t]*(registry/[0-9.]+)
+  desc: Docker Registry v2 expuesto (listar repos/tags)
+  src: NT:misconfiguration
+- id: exp-a063
+  sev: info
+  kind: A
+  kw:
+  - etcdserver
+  rx: \x22etcdserver\x22[ \t]*:[ \t]*\x22([0-9.]{1,12})\x22
+  desc: etcd expuesto (claves del cluster)
+  src: NT:misconfiguration
+- id: exp-a064
+  sev: info
+  kind: A
+  kw:
+  - healthz
+  rx: (?i)\x22/healthz\x22[ \t]*:[ \t]*\x22(ok)\x22
+  desc: Kubelet API accesible (exec en pods)
+  src: NT:misconfiguration
+- id: exp-a065
+  sev: info
+  kind: A
+  kw:
+  - kubernetes dashboard
+  rx: (?i)<title>[ \t]*(Kubernetes Dashboard[^<]{0,30})[ \t]*</title>
+  desc: Kubernetes Dashboard expuesto
+  src: NT:exposed-panels
+- id: exp-a066
+  sev: high
+  kind: A
+  kw:
+  - terraform_version
+  rx: \x22terraform_version\x22[ \t]*:[ \t]*\x22([0-9.]{1,12})\x22
+  desc: terraform.tfstate expuesto (secretos de recursos)
+  src: NT:exposures/files
+- id: exp-a067
+  sev: critical
+  kind: A
+  kw:
+  - http-basic
+  rx: (?i)\x22(?:http-basic|github-oauth)\x22[ \t]*:[ \t]*\{[^\n]{0,60}\x22([^\x22]{2,60})\x22[ \t]*:[ \t]*\{
+  desc: composer auth.json con credenciales de repositorio
+  src: NT:exposures/files/composer-auth-json.yaml
+- id: exp-a068
+  sev: high
+  kind: A
+  kw:
+  - _authtoken
+  rx: (?i)_authToken[ \t]*=[ \t]*([A-Za-z0-9_\-]{20,80})
+  desc: .npmrc con token de registro
+  src: NT:exposures/files
+- id: exp-a069
+  sev: high
+  kind: A
+  kw:
+  - ingest.sentry.io
+  rx: (https://[0-9a-f]{16,40}@o[0-9]{3,10}\.ingest\.sentry\.io/[0-9]{4,10})
+  desc: Sentry DSN (inyectar eventos / filtrar datos)
+  src: NT:exposures/files
+- id: exp-a070
+  sev: medium
+  kind: A
+  kw:
+  - apikey
+  - firebase
+  rx: \x22apiKey\x22[ \t]*:[ \t]*\x22(AIza[0-9A-Za-z_-]{30,40})\x22
+  desc: Config Firebase / Google en el cliente
+  src: NT:exposures/tokens/generic
+- id: exp-a071
+  sev: high
+  kind: A
+  kw:
+  - sk.eyj
+  rx: (sk\.eyJ[A-Za-z0-9_-]{30,120})
+  desc: Mapbox secret token (cuenta facturable)
+  src: NT:exposures/tokens/generic
+- id: exp-a072
+  sev: medium
+  kind: A
+  kw:
+  - algolia
+  rx: (?i)(?:admin_?api_?key|algolia_admin)[\x22\x27]?[ \t]*[:=][ \t]*[\x22\x27]([A-Za-z0-9]{20,40})
+  desc: Algolia Admin API key en el cliente
+  src: NT:exposures/tokens/algolia
+- id: exp-a073
+  sev: medium
+  kind: A
+  kw:
+  - sg.
+  rx: (SG\.[A-Za-z0-9_-]{16,32}\.[A-Za-z0-9_-]{16,64})
+  desc: SendGrid API key
+  src: NT:exposures/tokens/sendgrid
+- id: exp-a074
+  sev: medium
+  kind: A
+  kw:
+  - '-----begin'
+  rx: (-----BEGIN (?:PGP|CERTIFICATE)-----)
+  desc: Bloque PEM/CERT en respuesta (clave publica o PGP)
+  src: NT:exposures/files
+- id: exp-b001
+  sev: medium
+  kind: B
+  kw:
+  - innerhtml
+  rx: (?i)\.innerHTML[ \t]*=[ \t]*([A-Za-z_$][\w$.\x5b\x5d]{0,60})
+  desc: Sink innerHTML con valor no literal (candidato DOM XSS)
+  src: PS:dom-xss
+- id: exp-b002
+  sev: medium
+  kind: B
+  kw:
+  - outerhtml
+  rx: (?i)\.outerHTML[ \t]*=[ \t]*([A-Za-z_$][\w$.\x5b\x5d]{0,60})
+  desc: Sink outerHTML con valor no literal
+  src: PS:dom-xss
+- id: exp-b003
+  sev: medium
+  kind: B
+  kw:
+  - document.write
+  rx: (?i)document\.write(?:ln)?[ \t]*\([ \t]*([^)\n]{1,80})
+  desc: Sink document.write con concatenacion
+  src: PS:dom-xss
+- id: exp-b004
+  sev: high
+  kind: B
+  kw:
+  - eval(
+  rx: (?i)\beval[ \t]*\([ \t]*([A-Za-z_$][\w$.\x5b\x5d]{0,60})
+  desc: Sink eval() sobre variable (no literal)
+  src: PS:dom-xss
+- id: exp-b005
+  sev: high
+  kind: B
+  kw:
+  - new function
+  rx: (?i)new[ \t]+Function[ \t]*\(([^)\n]{0,80})
+  desc: Constructor Function() = eval equivalente
+  src: PS:dom-xss
+- id: exp-b006
+  sev: medium
+  kind: B
+  kw:
+  - settimeout
+  rx: (?i)setTimeout[ \t]*\([ \t]*(\x22[^\x22\n]{0,80}\x22|\x27[^\x27\n]{0,80}\x27)
+  desc: 'setTimeout con string: se evalua como codigo'
+  src: PS:dom-xss
+- id: exp-b007
+  sev: medium
+  kind: B
+  kw:
+  - setinterval
+  rx: (?i)setInterval[ \t]*\([ \t]*(\x22[^\x22\n]{0,80}\x22|\x27[^\x27\n]{0,80}\x27)
+  desc: 'setInterval con string: se evalua como codigo'
+  src: PS:dom-xss
+- id: exp-b008
+  sev: high
+  kind: B
+  kw:
+  - location.hash
+  rx: (?i)((?:location\.hash[^\n]{0,80}(?:innerHTML|outerHTML|document\.write|insertAdjacentHTML))|(?:(?:innerHTML|outerHTML|document\.write|insertAdjacentHTML)[^\n]{0,80}location\.hash))
+  desc: Flujo directo location.hash -> sink HTML
+  src: PS:dom-xss
+- id: exp-b009
+  sev: high
+  kind: B
+  kw:
+  - location.search
+  rx: (?i)((?:location\.search[^\n]{0,80}(?:innerHTML|outerHTML|document\.write|eval\())|(?:innerHTML|outerHTML|document\.write|eval\()[^\n]{0,80}location\.search)
+  desc: Flujo directo location.search -> sink
+  src: PS:dom-xss
+- id: exp-b010
+  sev: high
+  kind: B
+  kw:
+  - addeventlistener
+  - message
+  rx: (?i)addEventListener[ \t]*\([ \t]*[\x22\x27]message[\x22\x27][ \t]*,[ \t]*function[ \t]*\(([^)\n]{0,40})\)
+  desc: 'Handler postMessage: verificar ausencia de e.origin'
+  src: PS:dom-xss
+- id: exp-b011
+  sev: medium
+  kind: B
+  kw:
+  - postmessage
+  rx: (?i)postMessage[ \t]*\([ \t]*[^\x2c\n]{1,60},[ \t]*[\x22\x27](\*)[\x22\x27]
+  desc: postMessage con targetOrigin '*'
+  src: PS:dom-xss
+- id: exp-b012
+  sev: medium
+  kind: B
+  kw:
+  - document.domain
+  rx: (?i)document\.domain[ \t]*=[ \t]*[\x22\x27]([^\x22\x27]{1,60})
+  desc: document.domain relajado (rompe same-origin)
+  src: NT:misconfiguration
+- id: exp-b013
+  sev: medium
+  kind: B
+  kw:
+  - insertadjacenthtml
+  rx: (?i)insertAdjacentHTML[ \t]*\([ \t]*[\x22\x27]([a-z]{4,10})[\x22\x27][ \t]*,[ \t]*([A-Za-z_$][\w$.]{0,40})
+  desc: Sink insertAdjacentHTML con variable
+  src: PS:dom-xss
+- id: exp-b014
+  sev: medium
+  kind: B
+  kw:
+  - createcontextualfragment
+  rx: (?i)createContextualFragment[ \t]*\(([^)\n]{0,60})
+  desc: Sink createContextualFragment con HTML dinamico
+  src: PS:dom-xss
+- id: exp-b015
+  sev: medium
+  kind: B
+  kw:
+  - srcdoc
+  rx: (?i)\.srcdoc[ \t]*=[ \t]*([A-Za-z_$][\w$.]{0,40})
+  desc: iframe.srcdoc con variable (XSS en el frame)
+  src: PS:dom-xss
+- id: exp-b016
+  sev: medium
+  kind: B
+  kw:
+  - dangerouslysetinnerhtml
+  rx: (?i)dangerouslySetInnerHTML[ \t]*:[ \t]*\{[ \t]*__html[ \t]*:[ \t]*([A-Za-z_$][\w$.\x5b\x5d]{0,60})
+  desc: React dangerouslySetInnerHTML con variable
+  src: NT:misconfiguration
+- id: exp-b017
+  sev: medium
+  kind: B
+  kw:
+  - v-html
+  rx: (?i)v-html=\x22([^\x22]{1,60})\x22
+  desc: Vue v-html con binding dinamico
+  src: NT:misconfiguration
+- id: exp-b018
+  sev: medium
+  kind: B
+  kw:
+  - '[innerhtml]'
+  rx: (?i)\[innerHTML\]=\x22([^\x22]{1,60})\x22
+  desc: Angular [innerHTML] con binding
+  src: NT:misconfiguration
+- id: exp-b019
+  sev: medium
+  kind: B
+  kw:
+  - bypasssecuritytrust
+  rx: (?i)bypassSecurityTrust(?:Html|Script|Url|Style|ResourceUrl)[ \t]*\(([^)\n]{0,60})
+  desc: 'Angular: bypass explicito del sanitizador'
+  src: NT:misconfiguration
+- id: exp-b020
+  sev: low
+  kind: B
+  kw:
+  - ng-app
+  rx: (?i)ng-app(?:=\x22([^\x22]{0,40})\x22)?
+  desc: 'AngularJS (ng-app): riesgo de CSTI via {{ }}'
+  src: PS:dom-xss
+- id: exp-b021
+  sev: medium
+  kind: B
+  kw:
+  - $(location.hash
+  rx: (?i)\$\([ \t]*(location\.hash)[ \t]*\)
+  desc: 'jQuery $(location.hash): sink clasico de DOM XSS'
+  src: PS:dom-xss
+- id: exp-b022
+  sev: medium
+  kind: B
+  kw:
+  - $(
+  - .html(
+  rx: (?i)\.html[ \t]*\([ \t]*([A-Za-z_$][\w$.\x5b\x5d]{0,50})[ \t]*\)
+  desc: 'jQuery .html(var): sink HTML'
+  src: PS:dom-xss
+- id: exp-b023
+  sev: low
+  kind: B
+  kw:
+  - '@html'
+  rx: (?i)@html[ \t]+([A-Za-z_$][\w$.]{0,40})
+  desc: Svelte {@html} con variable
+  src: NT:misconfiguration
+- id: exp-b024
+  sev: high
+  kind: B
+  kw:
+  - localstorage.setitem
+  rx: (?i)localStorage\.setItem[ \t]*\([ \t]*[\x22\x27]([^\x22\x27]{1,60})[\x22\x27][ \t]*,[ \t]*([A-Za-z_$][\w$.]{0,40})
+  desc: Token/ secreto escrito en localStorage (robable por XSS)
+  src: NT:exposures/tokens/generic
+- id: exp-b025
+  sev: medium
+  kind: B
+  kw:
+  - sessionstorage.setitem
+  rx: (?i)sessionStorage\.setItem[ \t]*\([ \t]*[\x22\x27]([^\x22\x27]{1,60})[\x22\x27]
+  desc: Dato sensible en sessionStorage
+  src: NT:exposures/tokens/generic
+- id: exp-b026
+  sev: high
+  kind: B
+  kw:
+  - token=
+  rx: (?i)[?&](?:access_?token|id_?token|auth|jwt|api_?key)=([A-Za-z0-9._~+/-]{12,120})
+  desc: Token en la URL (queda en logs, Referer, historial)
+  src: NT:exposures/tokens/generic
+- id: exp-b027
+  sev: high
+  kind: B
+  kw:
+  - authorization
+  - bearer
+  rx: (?i)[\x22\x27]Authorization[\x22\x27][ \t]*:[ \t]*[\x22\x27]Bearer[ \t]+([A-Za-z0-9._~+/-]{12,120})
+  desc: Cabecera Authorization con Bearer hardcodeada
+  src: NT:exposures/tokens/generic
+- id: exp-b028
+  sev: medium
+  kind: B
+  kw:
+  - password
+  rx: (?i)(?:password|passwd|pwd)[\x22\x27]?[ \t]*[:=][ \t]*[\x22\x27]([^\x22\x27\s]{4,60})[\x22\x27]
+  desc: Password literal en JS/HTML
+  src: NT:exposures/configs
+- id: exp-b029
+  sev: medium
+  kind: B
+  kw:
+  - '-----begin'
+  rx: (-----BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY-----)
+  desc: Clave privada embebida en el bundle
+  src: NT:exposures/files
+- id: exp-b030
+  sev: medium
+  kind: B
+  kw:
+  - basic
+  rx: (?i)Basic[ \t]+([A-Za-z0-9+/=]{16,120})
+  desc: Credenciales Basic hardcodeadas
+  src: NT:exposures/tokens/generic
+- id: exp-b031
+  sev: low
+  kind: B
+  kw:
+  - hooks.slack.com
+  - discord.com/api/webhooks
+  - office.com/webhook
+  rx: (?i)(https://(?:hooks\.slack\.com|discord(?:app)?\.com/api/webhooks|outlook\.office\.com/webhook)[^\s\x22\x27<]{10,140})
+  desc: Webhook de Slack/Discord/Teams en el cliente
+  src: NT:exposures/tokens/slack
+- id: exp-b032
+  sev: medium
+  kind: B
+  kw:
+  - x-amz-signature
+  rx: (?i)X-Amz-Signature=([0-9a-f]{16,64})
+  desc: URL prefirmada de S3 (comprobar expiracion y scope)
+  src: NT:exposures/tokens/amazon
+- id: exp-b033
+  sev: medium
+  kind: B
+  kw:
+  - sig=
+  rx: (?i)[?&]sig=([A-Za-z0-9%+/=]{20,120})
+  desc: SAS token de Azure Blob/Service Bus
+  src: NT:exposures/tokens/azure
+- id: exp-b034
+  sev: low
+  kind: B
+  kw:
+  - aiza
+  rx: (?i)maps\.googleapis\.com/maps/api/js\?[^\x22\x27<]{0,80}key=([A-Za-z0-9_-]{30,45})
+  desc: Google Maps JS API key (restringir por referer)
+  src: NT:exposures/tokens/google
+- id: exp-b035
+  sev: low
+  kind: B
+  kw:
+  - pk_live_
+  rx: (pk_(?:live|test)_[0-9A-Za-z]{20,40})
+  desc: Stripe publishable key (informativo)
+  src: NT:exposures/tokens/stripe
+- id: exp-b036
+  sev: medium
+  kind: B
+  kw:
+  - wss://
+  - token
+  rx: (?i)(wss?://[^\s\x22\x27<]{4,120}[?&](?:token|auth|access_token)=[A-Za-z0-9._~-]{8,120})
+  desc: WebSocket con token en query (visible en proxy/historial)
+  src: NT:misconfiguration
+- id: exp-b037
+  sev: medium
+  kind: B
+  kw:
+  - access-control-allow-origin
+  rx: (?i)access-control-allow-origin:[ \t]*(\*)
+  desc: 'CORS comodin (correlacionar con Allow-Credentials: true)'
+  src: NT:misconfiguration
+- id: exp-b038
+  sev: high
+  kind: B
+  kw:
+  - access-control-allow-credentials
+  rx: (?i)access-control-allow-credentials:[ \t]*(true)
+  desc: 'Credenciales CORS habilitadas: ver si el origen se refleja'
+  src: NT:misconfiguration
+- id: exp-b039
+  sev: medium
+  kind: B
+  kw:
+  - access-control-allow-headers
+  rx: (?i)access-control-allow-headers:[ \t]*([^\r\n]{0,120})
+  desc: Lista de cabeceras CORS permitidas (detectar reflect de Origin)
+  src: NT:misconfiguration
+- id: exp-b040
+  sev: medium
+  kind: B
+  kw:
+  - callback=
+  rx: (?i)[?&](?:callback|jsonp|cb)=([A-Za-z_$][\w$.]{0,60})
+  desc: 'JSONP: callback controlable por el cliente'
+  src: NT:misconfiguration
+- id: exp-b041
+  sev: medium
+  kind: B
+  kw:
+  - redirect
+  - next=
+  - return=
+  - continue=
+  rx: (?i)[?&](?:redirect|redirect_uri|return|returnUrl|next|continue|dest|destination|r|u)=((?:https?%3a|https?:|//)[^\s\x22\x27<]{4,160})
+  desc: 'Open redirect: parametro de destino con URL absoluta'
+  src: NT:misconfiguration
+- id: exp-b042
+  sev: medium
+  kind: B
+  kw:
+  - url=
+  - uri=
+  - src=
+  - target=
+  - proxy=
+  - file=
+  rx: (?i)[?&](?:url|uri|path|src|source|target|host|site|feed|proxy|image|file)=([a-z][a-z0-9+.-]{1,10}://[^\s\x22\x27<]{4,160})
+  desc: 'Parametro con URL absoluta: candidato SSRF'
+  src: NT:misconfiguration
+- id: exp-b043
+  sev: medium
+  kind: B
+  kw:
+  - id=
+  rx: (?i)[?&](?:id|uid|user_?id|account_?id|order_?id|invoice_?id)=([0-9]{1,12})\b
+  desc: 'Parametro ID numerico secuencial: candidato IDOR'
+  src: NT:misconfiguration
+- id: exp-b044
+  sev: medium
+  kind: B
+  kw:
+  - role
+  - admin
+  rx: '(?i)[\x22\x27](is_?admin|isAdmin|role|roles|is_?staff|is_?superuser|permissions)[\x22\x27][ \t]*:'
+  desc: 'Campo de privilegio en el body: candidato mass assignment'
+  src: NT:misconfiguration
+- id: exp-b045
+  sev: low
+  kind: B
+  kw:
+  - debug
+  rx: (?i)[\x22\x27](?:debug|debug_?mode|dev_?mode|verbose|trace)[\x22\x27][ \t]*:[ \t]*(true)
+  desc: Flag de debug activado en configuracion cliente
+  src: NT:misconfiguration
+- id: exp-b046
+  sev: low
+  kind: B
+  kw:
+  - feature
+  - flag
+  rx: (?i)[\x22\x27](feature_?flags|features|flags|experiments|toggles)[\x22\x27][ \t]*:[ \t]*[\{\[]
+  desc: Feature flags expuestos (rutas y capacidades ocultas)
+  src: NT:misconfiguration
+- id: exp-b047
+  nowin: true
+  sev: medium
+  kind: B
+  kw:
+  - admin
+  rx: (?i)\x22(/[a-z0-9_\-/]{0,40}/(?:admin|internal|manage|backoffice|console|dashboard)[a-z0-9_\-/]{0,40})\x22
+  desc: Ruta administrativa embebida en el bundle
+  src: NT:misconfiguration
+- id: exp-b048
+  sev: low
+  kind: B
+  kw:
+  - api/v
+  rx: \x22(/api/v[0-9]{1,2}/[a-z0-9_\-/{}.]{2,80})\x22
+  desc: Endpoint versionado en el bundle (superficie de API)
+  src: LF:linkfinder
+- id: exp-b049
+  sev: medium
+  kind: B
+  kw:
+  - graphql
+  rx: (?i)\x22(/(?:graphql|graphiql|api/graphql|v1/graphql)[a-z0-9_\-/]{0,40})\x22
+  desc: Endpoint GraphQL en el cliente
+  src: NT:exposures/apis
+- id: exp-b050
+  sev: low
+  kind: B
+  kw:
+  - /actuator
+  rx: (?i)(/actuator/[a-z]{3,20})
+  desc: Ruta de management de Spring referenciada
+  src: NT:misconfiguration
+- id: exp-b051
+  sev: high
+  kind: B
+  kw:
+  - atob(
+  - eval
+  rx: (?i)eval[ \t]*\([ \t]*atob[ \t]*\(([^)\n]{1,60})
+  desc: 'eval(atob(...)): payload ofuscado en el cliente'
+  src: JSLEAK
+- id: exp-b052
+  sev: low
+  kind: B
+  kw:
+  - coinhive
+  rx: (?i)(coinhive\.min\.js|CoinHive\.Anonymous|cryptonight)
+  desc: Minero de criptomonedas en el cliente
+  src: NT:misconfiguration
+- id: exp-b053
+  sev: medium
+  kind: B
+  kw:
+  - console.log
+  rx: (?i)console\.(?:log|debug)[ \t]*\([ \t]*[\x22\x27]([^\x22\x27]{0,40}(?:token|password|secret|key)[^\x22\x27]{0,20})[\x22\x27]
+  desc: Log de depuracion con nombre sensible
+  src: NT:misconfiguration
+- id: exp-b054
+  sev: medium
+  kind: B
+  kw:
+  - _next/static
+  rx: (?i)(/_next/static/[a-z0-9_\-/.]{4,120}\.js)
+  desc: Chunk de Next.js (descargar y minar endpoints)
+  src: WAPP:Next.js
+- id: exp-b055
+  sev: medium
+  kind: B
+  kw:
+  - /_nuxt/
+  rx: (?i)(/_nuxt/[a-z0-9_.-]{2,80}\.js)
+  desc: Chunk de Nuxt (descargar y minar endpoints)
+  src: WAPP:Nuxt.js
+- id: exp-c001
+  sev: info
+  kind: C
+  kw:
+  - jsessionid
+  rx: (?i)JSESSIONID=([A-Za-z0-9._-]{8,60})
+  desc: 'JSESSIONID: stack Java (Tomcat / Jetty / Spring)'
+  src: WAPP:Apache Tomcat
+- id: exp-c002
+  sev: info
+  kind: C
+  kw:
+  - phpsessid
+  rx: (?i)PHPSESSID=([a-z0-9]{20,40})
+  desc: 'PHPSESSID: stack PHP'
+  src: WAPP:PHP
+- id: exp-c003
+  sev: info
+  kind: C
+  kw:
+  - asp.net_sessionid
+  rx: (?i)ASP\.NET_SessionId=([a-z0-9]{16,40})
+  desc: 'ASP.NET_SessionId: stack IIS / ASP.NET'
+  src: WAPP:IIS
+- id: exp-c004
+  sev: info
+  kind: C
+  kw:
+  - laravel_session
+  rx: (?i)laravel_session=([A-Za-z0-9%._-]{10,80})
+  desc: 'laravel_session: Laravel'
+  src: WAPP:Laravel
+- id: exp-c005
+  sev: info
+  kind: C
+  kw:
+  - connect.sid
+  rx: (?i)connect\.sid=([A-Za-z0-9%._-]{8,80})
+  desc: 'connect.sid: Express / Node.js (express-session)'
+  src: WAPP:Express
+- id: exp-c006
+  sev: info
+  kind: C
+  kw:
+  - django_language
+  rx: (?i)django_language=([a-z-]{2,10})
+  desc: 'django_language: Django'
+  src: WAPP:Django
+- id: exp-c007
+  sev: info
+  kind: C
+  kw:
+  - _session_id
+  rx: (?i)_session_id=([A-Za-z0-9%._-]{8,80})
+  desc: '_session_id: Ruby on Rails'
+  src: WAPP:Rails
+- id: exp-c008
+  sev: info
+  kind: C
+  kw:
+  - sess
+  rx: (?i)SESS([a-f0-9]{32})=([A-Za-z0-9%._-]{8,80})
+  desc: 'SESS<hash>: Drupal'
+  src: WAPP:Drupal
+- id: exp-c009
+  sev: info
+  kind: C
+  kw:
+  - joomla_
+  rx: (?i)joomla_([a-z0-9_]{4,40})=([A-Za-z0-9%._\-]{6,80})
+  desc: 'joomla_*: Joomla'
+  src: WAPP:Joomla
+- id: exp-c010
+  sev: info
+  kind: C
+  kw:
+  - wordpress_
+  rx: (?i)wordpress_(?:logged_in_)?([a-z0-9]{32})=([A-Za-z0-9%|._-]{8,120})
+  desc: 'wordpress_*: WordPress autenticado'
+  src: WAPP:WordPress
+- id: exp-c011
+  sev: info
+  kind: C
+  kw:
+  - sf_redirect
+  rx: (?i)sf_redirect=([A-Za-z0-9%._-]{8,80})
+  desc: 'sf_redirect: Symfony'
+  src: WAPP:Symfony
+- id: exp-c012
+  sev: info
+  kind: C
+  kw:
+  - keycloak_identity
+  rx: (?i)KEYCLOAK_(?:IDENTITY|SESSION)=([A-Za-z0-9%._-]{8,120})
+  desc: 'KEYCLOAK_*: Keycloak / Red Hat SSO'
+  src: KC:docs
+- id: exp-c013
+  sev: info
+  kind: C
+  kw:
+  - wp-content
+  rx: (?i)(/wp-(?:content|includes)/[a-z0-9._/-]{2,120})
+  desc: WordPress presente (ruta de assets)
+  src: WAPP:WordPress
+- id: exp-c014
+  sev: info
+  kind: C
+  kw:
+  - drupal
+  rx: (?i)<meta name=\x22Generator\x22 content=\x22Drupal ([0-9.]{1,12})\x22
+  desc: Drupal y version (meta generator)
+  src: WAPP:Drupal
+- id: exp-c015
+  sev: info
+  kind: C
+  kw:
+  - generator
+  - wordpress
+  rx: (?i)<meta name=\x22generator\x22 content=\x22WordPress ([0-9.]{1,12})\x22
+  desc: WordPress y version (meta generator)
+  src: WAPP:WordPress
+- id: exp-c016
+  sev: info
+  kind: C
+  kw:
+  - media/system/js
+  rx: (?i)(/media/system/js/[a-z0-9._-]{2,60})
+  desc: Joomla presente (assets de sistema)
+  src: WAPP:Joomla
+- id: exp-c017
+  sev: info
+  kind: C
+  kw:
+  - x-drupal-cache
+  rx: (?i)x-drupal-cache:[ \t]*([^\r\n]{1,20})
+  desc: Drupal con cache interna
+  src: WAPP:Drupal
+- id: exp-c018
+  sev: info
+  kind: C
+  kw:
+  - x-generator
+  rx: (?i)x-generator:[ \t]*(Drupal[^\r\n]{0,20})
+  desc: Drupal por cabecera X-Generator
+  src: WAPP:Drupal
+- id: exp-c019
+  sev: info
+  kind: C
+  kw:
+  - ng-version
+  rx: ng-version=\x22([0-9.]{1,12})\x22
+  desc: Angular y version
+  src: WAPP:Angular
+- id: exp-c020
+  sev: info
+  kind: C
+  kw:
+  - data-v-
+  rx: (data-v-[0-9a-f]{6,10})
+  desc: Vue.js con scoped CSS (build de produccion)
+  src: WAPP:Vue.js
+- id: exp-c021
+  sev: info
+  kind: C
+  kw:
+  - data-reactroot
+  rx: (data-reactroot)
+  desc: React renderizado en servidor
+  src: WAPP:React
+- id: exp-c022
+  sev: info
+  kind: C
+  kw:
+  - react.version
+  rx: (?i)React\.version[ \t]*=[ \t]*[\x22\x27]?([0-9.]{3,12})
+  desc: React y version expuesta en runtime
+  src: WAPP:React
+- id: exp-c023
+  sev: info
+  kind: C
+  kw:
+  - vue.version
+  rx: (?i)Vue\.version[ \t]*=[ \t]*[\x22\x27]?([0-9.]{3,12})
+  desc: Vue y version expuesta en runtime
+  src: WAPP:Vue.js
+- id: exp-c024
+  sev: info
+  kind: C
+  kw:
+  - __nuxt
+  rx: (?i)(window\.__NUXT__|id=\x22__nuxt\x22)
+  desc: Nuxt.js (SSR con estado hidratado)
+  src: WAPP:Nuxt.js
+- id: exp-c025
+  sev: info
+  kind: C
+  kw:
+  - next.js
+  rx: (?i)x-powered-by:[ \t]*(Next\.js)
+  desc: Next.js por cabecera
+  src: WAPP:Next.js
+- id: exp-c026
+  sev: info
+  kind: C
+  kw:
+  - sveltekit
+  rx: (?i)(__sveltekit[a-z0-9]{0,20}|data-sveltekit-[a-z-]{2,20})
+  desc: SvelteKit
+  src: WAPP:SvelteKit
+- id: exp-c027
+  sev: info
+  kind: C
+  kw:
+  - astro-island
+  rx: (astro-island)
+  desc: Astro (islas de hidratacion)
+  src: WAPP:Astro
+- id: exp-c028
+  sev: info
+  kind: C
+  kw:
+  - ___gatsby
+  rx: (___gatsby)
+  desc: Gatsby
+  src: WAPP:Gatsby
+- id: exp-c029
+  sev: info
+  kind: C
+  kw:
+  - x-powered-by
+  - express
+  rx: (?i)x-powered-by:[ \t]*(Express)
+  desc: Express / Node.js
+  src: WAPP:Express
+- id: exp-c030
+  sev: info
+  kind: C
+  kw:
+  - x-powered-by
+  - php
+  rx: (?i)x-powered-by:[ \t]*(?:PHP/?)([0-9.]{3,10})
+  desc: PHP y version en cabecera
+  src: WAPP:PHP
+- id: exp-c031
+  sev: info
+  kind: C
+  kw:
+  - apache
+  rx: (?im)^server:[ \t]*(Apache(?:/[0-9.]+)?)
+  desc: Apache HTTP Server
+  src: WAPP:Apache HTTP Server
+- id: exp-c032
+  sev: info
+  kind: C
+  kw:
+  - nginx
+  rx: (?im)^server:[ \t]*(nginx(?:/[0-9.]+)?)
+  desc: Nginx
+  src: WAPP:Nginx
+- id: exp-c033
+  sev: info
+  kind: C
+  kw:
+  - microsoft-iis
+  rx: (?im)^server:[ \t]*(Microsoft-IIS/[0-9.]+)
+  desc: IIS y version
+  src: WAPP:IIS
+- id: exp-c034
+  sev: info
+  kind: C
+  kw:
+  - apache-coyote
+  rx: (?i)server:[ \t]*(Apache-Coyote/[0-9.]*)
+  desc: Tomcat (conector Coyote)
+  src: WAPP:Apache Tomcat
+- id: exp-c035
+  sev: info
+  kind: C
+  kw:
+  - tomcat
+  rx: (?i)x-powered-by:[ \t]*(Tomcat/?[0-9.]*)
+  desc: Tomcat y version
+  src: WAPP:Apache Tomcat
+- id: exp-c036
+  sev: info
+  kind: C
+  kw:
+  - jetty
+  rx: (?im)^server:[ \t]*(Jetty[^ \r\n]{0,12})
+  desc: Jetty
+  src: WAPP:Jetty
+- id: exp-c037
+  sev: info
+  kind: C
+  kw:
+  - werkzeug
+  rx: (?im)^server:[ \t]*(Werkzeug[^ \r\n]{0,20})
+  desc: 'Werkzeug: Flask / Python WSGI'
+  src: WAPP:Werkzeug
+- id: exp-c038
+  sev: info
+  kind: C
+  kw:
+  - x-aspnet-version
+  rx: (?i)x-aspnet-version:[ \t]*([0-9.]{3,12})
+  desc: ASP.NET y version (CLR)
+  src: WAPP:ASP.NET
+- id: exp-c039
+  sev: info
+  kind: C
+  kw:
+  - x-application-context
+  rx: (?i)x-application-context:[ \t]*([^\r\n]{1,60})
+  desc: Spring Boot (nombre de aplicacion)
+  src: WAPP:Spring
+- id: exp-c040
+  sev: info
+  kind: C
+  kw:
+  - detail
+  - loc
+  rx: (?i)\x22detail\x22[ \t]*:[ \t]*\[\{[ \t]*\x22(loc)\x22
+  desc: 'FastAPI / Pydantic: error de validacion (stack Python)'
+  src: FASTAPI:docs
+- id: exp-c041
+  sev: info
+  kind: C
+  kw:
+  - csrfmiddlewaretoken
+  rx: (?i)name=\x22csrfmiddlewaretoken\x22[^>]{0,80}value=\x22([A-Za-z0-9]{32,64})\x22
+  desc: 'Django: token CSRF en formulario'
+  src: WAPP:Django
+- id: exp-c042
+  sev: info
+  kind: C
+  kw:
+  - csrf-param
+  rx: (?i)<meta name=\x22csrf-param\x22 content=\x22(auth[^\x22]{0,40})\x22
+  desc: 'Rails: meta csrf-param con authenticity_token'
+  src: WAPP:Rails
+- id: exp-c043
+  sev: info
+  kind: C
+  kw:
+  - sfjs
+  rx: (?i)(Sfjs\.[a-z]{3,20})
+  desc: Symfony Web Debug Toolbar / profiler en el cliente
+  src: WAPP:Symfony
+- id: exp-c044
+  sev: info
+  kind: C
+  kw:
+  - openid-connect
+  rx: (?i)(/realms/[a-z0-9_\-]{2,40}/protocol/openid-connect/[a-z/]{3,30})
+  desc: 'Keycloak: endpoint OIDC por realm'
+  src: KC:docs
+- id: exp-c045
+  sev: info
+  kind: C
+  kw:
+  - keycloak
+  rx: (?i)(keycloak(?:\.min)?\.js)
+  desc: Keycloak JS adapter
+  src: KC:docs
+- id: exp-c046
+  sev: info
+  kind: C
+  kw:
+  - cf-ray
+  rx: (?i)cf-ray:[ \t]*([0-9a-f]{16}-[A-Z]{3})
+  desc: Cloudflare delante del origen (buscar IP real)
+  src: WAPP:Cloudflare
+- id: exp-c047
+  sev: info
+  kind: C
+  kw:
+  - cf-cache-status
+  rx: (?i)cf-cache-status:[ \t]*([A-Z]{3,10})
+  desc: Cloudflare cache status
+  src: WAPP:Cloudflare
+- id: exp-c048
+  sev: info
+  kind: C
+  kw:
+  - x-akamai
+  rx: (?i)x-akamai-transformed:[ \t]*([^\r\n]{1,40})
+  desc: Akamai delante del origen
+  src: WAPP:Akamai
+- id: exp-c049
+  sev: info
+  kind: C
+  kw:
+  - x-cache
+  rx: (?i)x-cache:[ \t]*(Hit from cloudfront)
+  desc: AWS CloudFront
+  src: WAPP
+- id: exp-c050
+  sev: info
+  kind: C
+  kw:
+  - x-served-by
+  rx: (?i)x-served-by:[ \t]*([a-z0-9-]{4,40})
+  desc: Fastly / Varnish (POP de origen)
+  src: WAPP:Varnish
+- id: exp-c051
+  sev: info
+  kind: C
+  kw:
+  - noauth
+  rx: (?i)(?:^|\n)-(NOAUTH|ERR|WRONGTYPE)[^\n]{0,60}
+  desc: 'Redis: respuesta de error en claro (posible Redis expuesto)'
+  src: NT:exposed-panels
+- id: exp-c052
+  sev: info
+  kind: C
+  kw:
+  - errmsg
+  rx: (?i)\x22errmsg\x22[ \t]*:[ \t]*\x22([^\x22]{5,120})\x22
+  desc: 'MongoDB: documento de error (posible mongod expuesto)'
+  src: NT:exposed-panels
+- id: exp-c053
+  sev: info
+  kind: C
+  kw:
+  - zookeeper version
+  rx: (?i)Zookeeper version:[ \t]*([0-9][0-9.]{2,12})
+  desc: 'ZooKeeper: salida del comando 4lw ''srvr'''
+  src: NT:exposed-panels
+- id: exp-c054
+  sev: info
+  kind: C
+  kw:
+  - connectors
+  rx: (?i)\x22connectors\x22[ \t]*:[ \t]*\[([^\]]{0,120})\]
+  desc: Kafka Connect REST (broker Kafka no tiene banner HTTP)
+  src: NT:exposed-panels
+- id: exp-d001
+  sev: low
+  kind: D
+  kw:
+  - admin
+  rx: (?i)\x22(/[a-z0-9_\-]{1,30}/?(?:admin|administrator|adminpanel|cpanel)[a-z0-9_\-/]{0,40})\x22
+  desc: Ruta con segmento admin referenciada en el cuerpo
+  src: ARJUN:large; SECLISTS:discovery/web-content
+- id: exp-d002
+  sev: low
+  kind: D
+  kw:
+  - internal
+  rx: (?i)\x22(/[a-z0-9_\-]{0,30}/?(?:internal|intranet|private|restricted)[a-z0-9_\-/]{0,40})\x22
+  desc: Ruta con segmento internal/private
+  src: SECLISTS:discovery/web-content
+- id: exp-d003
+  nowin: true
+  sev: low
+  kind: D
+  kw:
+  - debug
+  rx: (?i)\x22(/[a-z0-9_\-]{0,30}/?(?:debug|diagnostics|healthcheck|health|status|metrics)[a-z0-9_\-/]{0,30})\x22
+  desc: Ruta de diagnostico referenciada
+  src: NT:misconfiguration
+- id: exp-d004
+  nowin: true
+  sev: low
+  kind: D
+  kw:
+  - staging
+  rx: (?i)\x22(https?://[a-z0-9.\-]{2,60}(?:staging|stage|preprod|uat|qa|test|dev|sandbox)[a-z0-9.\-]{0,40}/?[^\x22]{0,60})\x22
+  desc: Host de entorno no productivo en el cuerpo
+  src: HADDIX:v4
+- id: exp-d005
+  sev: low
+  kind: D
+  kw:
+  - backup
+  rx: (?i)\x22([a-z0-9_\-/]{0,40}(?:backup|bak|old|copy|archive|dump)[a-z0-9_\-/]{0,40}\.(?:zip|tar|gz|tgz|sql|bak|old|7z|rar))\x22
+  desc: Referencia a archivo de backup en el cuerpo
+  src: NT:exposures/backups
+- id: exp-d006
+  sev: low
+  kind: D
+  kw:
+  - api/v
+  rx: (?i)\x22(/api/v[0-9]{1,2}[a-z0-9_\-/]{0,60})\x22
+  desc: Endpoint de API versionado (superficie a enumerar)
+  src: LF:linkfinder
+- id: exp-d007
+  sev: low
+  kind: D
+  kw:
+  - api_key
+  rx: (?i)[?&](?:api_?key|apikey|key|access_?key|client_?id)=([A-Za-z0-9._~-]{8,80})
+  desc: Parametro de credencial en la URL
+  src: ARJUN:large
+- id: exp-d008
+  sev: low
+  kind: D
+  kw:
+  - secret
+  rx: (?i)[?&](?:secret|client_?secret|app_?secret|private_?key)=([A-Za-z0-9._~-]{8,80})
+  desc: Parametro 'secret' en la URL
+  src: ARJUN:large
+- id: exp-d009
+  sev: low
+  kind: D
+  kw:
+  - password
+  rx: (?i)[?&](?:password|passwd|pwd|pass)=([^&\s\x22\x27<]{3,60})
+  desc: Password en query string
+  src: ARJUN:large
+- id: exp-d010
+  sev: low
+  kind: D
+  kw:
+  - session
+  rx: (?i)[?&](?:session|session_?id|sess|sid|jsessionid|phpsessid)=([A-Za-z0-9._~%-]{8,80})
+  desc: Identificador de sesion en la URL
+  src: ARJUN:large
+- id: exp-d011
+  sev: low
+  kind: D
+  kw:
+  - eyj
+  rx: ((?:eyJ[A-Za-z0-9_-]{8,}\.){2}[A-Za-z0-9_-]{8,})
+  desc: JWT en claro en el cuerpo (revisar claims y caducidad)
+  src: JSLEAK:patterns
+- id: exp-d012
+  sev: low
+  kind: D
+  kw:
+  - role
+  rx: (?i)[?&](?:role|roles|scope|permission|perm|group|is_?admin|admin|superuser)=([A-Za-z0-9_,.-]{1,40})
+  desc: Parametro de privilegio controlable por el cliente
+  src: ARJUN:large
+- id: exp-d013
+  sev: low
+  kind: D
+  kw:
+  - uid
+  rx: (?i)[?&](?:uid|userid|user_?id|account|account_?id|org_?id|tenant)=([A-Za-z0-9_-]{1,40})
+  desc: Parametro de identidad en la URL (IDOR / tenant hopping)
+  src: ARJUN:large
+- id: exp-d014
+  sev: low
+  kind: D
+  kw:
+  - debug
+  rx: (?i)[?&](?:debug|test|dev|trace|verbose|log|env|mode)=([A-Za-z0-9_-]{0,20})
+  desc: Flag de modo debug en la URL
+  src: ARJUN:large
+- id: exp-d015
+  sev: low
+  kind: D
+  kw:
+  - callback
+  rx: (?i)[?&](?:callback|jsonp|cb|jsoncallback|format)=([A-Za-z0-9._$-]{1,40})
+  desc: Parametro de formato/callback (JSONP y content negotiation)
+  src: ARJUN:large
+- id: exp-d016
+  sev: medium
+  kind: D
+  kw:
+  - .sql
+  rx: (?i)\x22([a-z0-9_\-/.]{1,80}\.(?:sql|dump|db))(?:\x22|\?)
+  desc: Archivo de volcado SQL referenciado o enlazado
+  src: NT:exposures/backups
+- id: exp-d017
+  sev: medium
+  kind: D
+  kw:
+  - .env
+  rx: (?i)\x22([a-z0-9_\-/.]{0,60}\.env(?:\.(?:bak|old|local|prod|dev|example|sample|save|swp))?)\x22
+  desc: Referencia a .env (o variante)
+  src: NT:exposures/configs
+- id: exp-d018
+  sev: medium
+  kind: D
+  kw:
+  - .git
+  rx: (?i)\x22([a-z0-9_\-/.]{0,40}\.git/(?:config|HEAD|index|logs/HEAD))(?:\x22|\?)
+  desc: Referencia a metadatos de .git
+  src: NT:exposures/configs
+- id: exp-d019
+  sev: low
+  kind: D
+  kw:
+  - .bak
+  rx: (?i)\x22([a-z0-9_\-/.]{1,80}\.(?:bak|old|orig|save|swp|swo|tmp|copy|backup))(?:\x22|\?)
+  desc: Fichero con extension de backup referenciado
+  src: SECLISTS:discovery/backups
+- id: exp-d020
+  sev: low
+  kind: D
+  kw:
+  - .zip
+  - .tar.gz
+  - .tgz
+  - .7z
+  - .rar
+  rx: (?i)\x22([a-z0-9_\-/.]{1,80}\.(?:zip|tar|tar\.gz|tgz|7z|rar|bz2))(?:\x22|\?)
+  desc: Archivo comprimido referenciado (posible codigo fuente)
+  src: XNLinkFinder:regexFiles
+- id: exp-d021
+  sev: low
+  kind: D
+  kw:
+  - .log
+  rx: (?i)\x22([a-z0-9_\-/.]{1,80}\.(?:log|txt|out|err))(?:\x22|\?)
+  desc: Fichero de log/texto referenciado
+  src: NT:exposures/logs
+- id: exp-d022
+  sev: low
+  kind: D
+  kw:
+  - .map
+  rx: (?i)([a-z0-9_\-/.]{1,80}\.js\.map)
+  desc: Source map referenciado (recupera el codigo original)
+  src: SOURCE MAPPER:readme
+- id: exp-d023
+  sev: medium
+  kind: D
+  kw:
+  - stack trace
+  rx: (?i)(Stack trace:|Traceback \(most recent call last\)|at [a-z_$][\w.$]*\.[a-z_$][\w$]*\([A-Za-z0-9_$.]+:[0-9]+\))
+  desc: Stack trace en la respuesta
+  src: NT:misconfiguration
+- id: exp-d024
+  sev: medium
+  kind: D
+  kw:
+  - fatal error
+  rx: (?i)(Fatal error:[^\n]{0,120})
+  desc: Fatal error de PHP con ruta del servidor
+  src: NT:misconfiguration
+- id: exp-d025
+  sev: medium
+  kind: D
+  kw:
+  - undefined index
+  - mysqli_
+  - pg_
+  rx: (?i)((?:Notice|Warning):[ \t]*(?:Undefined (?:index|variable|offset)|mysqli_[a-z_]+|pg_[a-z_]+)[^\n]{0,100})
+  desc: Warning/Notice de PHP con detalles de implementacion
+  src: NT:misconfiguration
+- id: exp-d026
+  sev: medium
+  kind: D
+  kw:
+  - sql syntax
+  rx: (?i)(You have an error in your SQL syntax[^\n\x3c]{0,140})
+  desc: Error SQL de MySQL en la respuesta (inyectable o mal escapado)
+  src: NT:misconfiguration
+- id: exp-d027
+  sev: medium
+  kind: D
+  kw:
+  - ora-
+  rx: (?i)(ORA-[0-9]{4,5}:[^\n\x3c]{0,120})
+  desc: Error de Oracle con codigo ORA
+  src: NT:misconfiguration
+- id: exp-d028
+  sev: medium
+  kind: D
+  kw:
+  - syntax error at or near
+  rx: (?i)((?:ERROR|FATAL):[ \t]{1,3}(?:syntax error at or near|relation \x22[a-z0-9_.]+\x22 does not exist|password authentication failed)[^\n\x3c]{0,100})
+  desc: Error de PostgreSQL en la respuesta
+  src: NT:misconfiguration
+- id: exp-d029
+  sev: medium
+  kind: D
+  kw:
+  - microsoft ole db
+  rx: (?i)(Microsoft OLE DB Provider for (?:SQL Server|ODBC)[^\n\x3c]{0,120})
+  desc: 'Error de ADO/OLEDB: stack ASP clasico'
+  src: NT:misconfiguration
+- id: exp-d030
+  sev: medium
+  kind: D
+  kw:
+  - system.nullreferenceexception
+  rx: (?i)(System\.[A-Za-z.]*Exception:[^\n\x3c]{0,120})
+  desc: Excepcion .NET en la respuesta (modo detallado)
+  src: NT:misconfiguration
+- id: exp-d031
+  sev: medium
+  kind: D
+  kw:
+  - java.lang.
+  rx: (?i)((?:java|javax|org\.springframework)\.[A-Za-z0-9_.$]*Exception[^\n\x3c]{0,120})
+  desc: Excepcion Java en la respuesta
+  src: NT:misconfiguration
+- id: exp-d032
+  sev: medium
+  kind: D
+  kw:
+  - django.
+  - rest_framework.
+  - sqlalchemy.
+  rx: (?i)((?:django|rest_framework|flask|werkzeug|sqlalchemy)\.[A-Za-z0-9_.]*Error[^\n\x3c]{0,100})
+  desc: Error de framework Python con modulo interno
+  src: NT:misconfiguration
+- id: exp-d033
+  sev: medium
+  kind: D
+  kw:
+  - actioncontroller
+  - activerecord
+  - activemodel
+  rx: (?i)((?:ActionController|ActiveRecord|ActiveModel)::[A-Za-z:]{3,40}[^\n\x3c]{0,100})
+  desc: Error de Rails con clase interna
+  src: NT:misconfiguration
+- id: exp-d034
+  sev: medium
+  kind: D
+  kw:
+  - symfony\
+  rx: (?i)((?:Symfony|Illuminate|Doctrine)\\[A-Za-z0-9_\\]{3,60}[^\n\x3c]{0,100})
+  desc: Error de Symfony/Laravel/Doctrine con namespace
+  src: NT:misconfiguration
+- id: exp-d035
+  sev: low
+  kind: D
+  kw:
+  - 'warning:'
+  rx: (?i)(Warning:[ \t][A-Za-z_][\w.]*\(\)[^\n\x3c]{0,80}in /[a-z0-9_/.-]{3,80})
+  desc: Warning con ruta absoluta del servidor (path disclosure)
+  src: NT:misconfiguration
+- id: exp-d036
+  sev: low
+  kind: D
+  kw:
+  - on line
+  rx: (?i)on line <b>([0-9]{1,6})</b>
+  desc: 'PHP: numero de linea expuesto en HTML'
+  src: NT:misconfiguration
+- id: exp-d037
+  sev: high
+  kind: D
+  kw:
+  - 'jdbc:'
+  rx: (?i)(jdbc:[a-z0-9]{2,12}://[^\s\x22\x27<]{6,180})
+  desc: Cadena JDBC con host/usuario (posible credencial)
+  src: SECLISTS:patterns
+- id: exp-d038
+  sev: high
+  kind: D
+  kw:
+  - mongodb://
+  - mongodb+srv://
+  - postgresql://
+  - postgres://
+  - redis://
+  - amqp://
+  - mysql://
+  rx: (?i)((?:mongodb(?:\+srv)?|redis|amqp|postgres(?:ql)?|mysql):\/\/[^\s\x22\x27<]{6,180})
+  desc: URI de base de datos / cola con credenciales embebidas
+  src: SECLISTS:patterns
+- id: exp-d039
+  sev: medium
+  kind: D
+  kw:
+  - '10.'
+  rx: (?i)\b(\d{1,3}\.\d{1,3}\.\d{1,3}\.\d{1,3}):([0-9]{2,5})\b
+  desc: IP:puerto en el cuerpo (enumerar servicios internos)
+  src: NT:misconfiguration
+- id: exp-d040
+  sev: low
+  kind: D
+  kw:
+  - .internal
+  - .corp
+  - .intranet
+  - .local
+  - .lan
+  - .localdomain
+  rx: (?i)([a-z0-9.\-]{2,50}\.(?:internal|intranet|local|lan|corp|localdomain))
+  desc: Hostname interno filtrado
+  src: NT:misconfiguration
+- id: exp-d041
+  sev: low
+  kind: D
+  kw:
+  - localhost
+  - 127.0.0.1
+  - 0.0.0.0
+  rx: (?i)(https?://(?:localhost|127\.0\.0\.1|0\.0\.0\.0)(?::[0-9]{1,5})?[^\s\x22\x27<]{0,80})
+  desc: URL a loopback en el cuerpo (debug o SSRF directo)
+  src: NT:misconfiguration
+- id: exp-d042
+  sev: medium
+  kind: D
+  kw:
+  - 169.254.169.254
+  rx: (169\.254\.169\.254[^\s\x22\x27<]{0,80})
+  desc: Referencia al metadata service de la nube (SSRF a credenciales)
+  src: NT:misconfiguration
+- id: exp-d043
+  sev: low
+  kind: D
+  kw:
+  - x-frame-options
+  rx: (?i)x-frame-options:[ \t]*(ALLOW-FROM[^\r\n]{0,80})
+  desc: 'X-Frame-Options: ALLOW-FROM (obsoleto, no soportado por navegadores)'
+  src: NT:misconfiguration
+- id: exp-d044
+  sev: low
+  kind: D
+  kw:
+  - access-control-allow-origin
+  rx: (?i)access-control-allow-origin:[ \t]*(https?://[a-z0-9.\-:]{3,80})
+  desc: 'CORS con origen explicito: comprobar si se refleja el Origin'
+  src: NT:misconfiguration
+- id: exp-d045
+  sev: low
+  kind: D
+  kw:
+  - x-powered-by
+  rx: (?i)x-powered-by:[ \t]*([^\r\n]{1,60})
+  desc: Divulgacion de tecnologia via X-Powered-By
+  src: NT:misconfiguration
+- id: exp-d046
+  sev: low
+  kind: D
+  kw:
+  - 'server:'
+  rx: (?i)server:[ \t]*([A-Za-z][A-Za-z0-9._-]{1,30}/[0-9][0-9.]{0,12})
+  desc: Version exacta del servidor en la cabecera Server
+  src: NT:misconfiguration
+- id: exp-d047
+  sev: low
+  kind: D
+  kw:
+  - x-aspnetmvc-version
+  rx: (?i)x-aspnetmvc-version:[ \t]*([0-9.]{3,10})
+  desc: Version de ASP.NET MVC expuesta
+  src: NT:misconfiguration
+- id: exp-d048
+  sev: low
+  kind: D
+  kw:
+  - x-backend-server
+  rx: (?i)x-(?:backend|upstream|origin|real)-[a-z-]{2,20}:[ \t]*([^\r\n]{1,60})
+  desc: Cabecera de enrutamiento interno (posible bypass de proxy)
+  src: NT:misconfiguration
+- id: exp-d049
+  sev: low
+  kind: D
+  kw:
+  - type="hidden"
+  rx: (?i)<input[^>]{0,80}type=\x22hidden\x22[^>]{0,80}name=\x22([a-z0-9_\-]{2,40})\x22
+  desc: Campo hidden de formulario (revisar mass assignment)
+  src: NT:misconfiguration
+- id: exp-d050
+  sev: low
+  kind: D
+  kw:
+  - action=
+  rx: (?i)<form[^>]{0,80}action=\x22([^\x22]{1,120})\x22
+  desc: Formulario apuntando a un endpoint (superficie de entrada)
+  src: NT:misconfiguration
+- id: exp-d051
+  sev: low
+  kind: D
+  kw:
+  - 'todo:'
+  rx: '(?i)(?:TODO|FIXME|HACK|XXX)[: \t]([^\n\x2a\x3c]{4,100})'
+  desc: Comentario de desarrollo filtrado
+  src: NT:misconfiguration
+- id: exp-d052
+  sev: low
+  kind: D
+  kw:
+  - <!--
+  rx: (?i)<!--[^>]{0,120}(password|token|secret|api[_\-]?key|admin)[^>]{0,60}-->
+  desc: Comentario HTML con palabra sensible
+  src: NT:misconfiguration
+- id: exp-d053
+  sev: low
+  kind: D
+  kw:
+  - version
+  rx: (?i)(?:\x22version\x22|\x22build\x22|\x22commit\x22)[ \t]*:[ \t]*\x22([0-9a-fv][0-9a-f.\-]{2,40})\x22
+  desc: Version/build expuesto en JSON (mapear a CVE conocidas)
+  src: NT:exposures/configs
+- id: exp-d054
+  sev: low
+  kind: D
+  kw:
+  - x-debug-token
+  rx: (?i)x-(?:debug|env|stage|request-id|trace-id)[a-z-]{0,20}:[ \t]*([^\r\n]{1,60})
+  desc: Cabecera de diagnostico activa en produccion
+  src: NT:misconfiguration
+- id: exp-d055
+  sev: low
+  kind: D
+  kw:
+  - __schema
+  - querytype
+  - mutationtype
+  - __typename
+  - subscriptiontype
+  rx: (?i)\x22(__typename|queryType|mutationType|subscriptionType)\x22
+  desc: Respuesta de introspeccion GraphQL (esquema completo)
+  src: NT:exposures/apis
+- id: exp-d056
+  sev: low
+  kind: D
+  kw:
+  - '"openapi"'
+  - '"swagger"'
+  rx: (?i)\x22(swagger|openapi)\x22[ \t]*:[ \t]*\x22([0-9.]{3,8})\x22
+  desc: Documento OpenAPI/Swagger servido
+  src: NT:exposures/apis
+- id: exp-d057
+  sev: low
+  kind: D
+  kw:
+  - sourcemap
+  rx: (?i)(?:sourceMappingURL=([^\s\x2a]{1,120}\.map)|[\x22\x27]([a-z0-9_\-/.]{1,80}\.map)[\x22\x27])
+  desc: Source map accesible (codigo fuente reconstruible)
+  src: NT:exposures/files

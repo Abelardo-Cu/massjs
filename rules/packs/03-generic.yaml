@@ -1,0 +1,358 @@
+- id: private-key-pem
+  sev: critical
+  kind: crypto
+  desc: bloque PEM de clave privada
+  kw:
+  - '-----begin rsa private key'
+  - '-----begin private key'
+  - '-----begin ec private key'
+  - '-----begin openssh private key'
+  - '-----begin pgp private'
+  rx: '-----BEGIN (?:RSA |EC |DSA |OPENSSH |PGP |ENCRYPTED )?PRIVATE KEY(?: BLOCK)?-----'
+- id: openssh-private-key
+  sev: critical
+  kind: crypto
+  desc: clave privada OpenSSH completa
+  kw:
+  - openssh private key
+  rx: '-----BEGIN OPENSSH PRIVATE KEY-----\s*[A-Za-z0-9+/=\s]{100,}'
+- id: pkcs12-bundle
+  sev: low
+  kind: crypto
+  desc: keystore PKCS#12 referenciado con contraseña
+  kw:
+  - .p12
+  - .pfx
+  - keystore
+  rx: (?i)(?:keystore|storepass|keypass)[^;\n]{0,40}["']([^"'\n]{6,40})["']
+- id: jwt-token
+  sev: high
+  kind: jwt
+  desc: JWT de tres segmentos
+  kw:
+  - eyj
+  rx: \b(eyJ[A-Za-z0-9_\-]{8,}\.eyJ[A-Za-z0-9_\-]{8,}\.[A-Za-z0-9_\-]{8,})\b
+- id: jwt-none-alg
+  sev: high
+  kind: jwt
+  desc: JWT con alg none declarado
+  kw:
+  - eyjjbgcioiJub25l
+  rx: \b(eyJ[A-Za-z0-9_\-]*ImFsZyI6Im5vbmUi[A-Za-z0-9_\-]*\.[A-Za-z0-9_\-]+\.[A-Za-z0-9_\-]*)\b
+- id: basic-auth-in-url
+  sev: critical
+  kind: credential
+  desc: usuario y contraseña en URL
+  kw:
+  - ://
+  rx: \b([a-z][a-z0-9+.\-]{1,15}://[^/\s:@",'{}<>]{2,60}:([^/\s@",'{}<>]{3,60})@[^\s"'<>]{3,120})
+  unless: '(?i)://mailto:|://(user|usuario|username|demo|test):(pass|password|passwd|pwd|contrase|secret)@|amqps?://guest:guest@(localhost|127\.0\.0\.1)'
+  unless_win: 0
+- id: authorization-header
+  sev: high
+  kind: credential
+  desc: cabecera Authorization con credencial
+  kw:
+  - authorization
+  rx: (?i)authorization["']?\s*[:=]\s*["']?(Basic|Bearer|Token|Digest)\s+([A-Za-z0-9\-._~+/=]{10,})
+- id: api-key-assignment
+  sev: high
+  kind: secret
+  desc: asignación genérica de api key
+  kw:
+  - api_key
+  - apikey
+  - api-key
+  - api_secret
+  rx: (?i)(?:api[_\-\s]?key|apikey|api[_\-\s]?secret)["']?\s*[:=]\s*["']([A-Za-z0-9_\-\.\+/]{16,120})["']
+- id: secret-assignment
+  sev: high
+  kind: secret
+  desc: asignación genérica de secret
+  kw:
+  - secret
+  rx: (?i)(?:client[_\-\s]?secret|app[_\-\s]?secret|secret[_\-\s]?key)["']?\s*[:=]\s*["']([A-Za-z0-9_\-\.\+/]{12,120})["']
+- id: password-assignment
+  sev: high
+  kind: secret
+  desc: contraseña en asignación
+  kw:
+  - password
+  - passwd
+  - pwd
+  rx: (?i)(?:password|passwd|pwd)["']?\s*[:=]\s*["']([^"'\s]{6,120})["']
+  unless: ^\d+(?:\.\d+)+$|^Contrase(?:ñ|n)a$
+  unless_win: 0
+- id: token-assignment
+  sev: medium
+  kind: secret
+  desc: asignación genérica de token
+  kw:
+  - token
+  rx: (?i)(?:access[_\-\s]?token|auth[_\-\s]?token|refresh[_\-\s]?token|bearer)["']?\s*[:=]\s*["']([A-Za-z0-9_\-\.\+/]{16,200})["']
+- id: private-key-inline
+  sev: high
+  kind: crypto
+  desc: clave privada en una sola línea
+  kw:
+  - private_key
+  - privatekey
+  rx: (?i)private[_\-\s]?key["']?\s*[:=]\s*["']([A-Za-z0-9+/=]{40,})["']
+- id: env-file-assignment
+  sev: medium
+  kind: secret
+  desc: línea de .env con valor sensible
+  kw:
+  - _key=
+  - _secret=
+  - _token=
+  - _pass=
+  - _pwd=
+  rx: (?m)^([A-Z][A-Z0-9_]{2,40}(?:KEY|SECRET|TOKEN|PASS|PWD|CREDENTIAL)[A-Z0-9_]{0,20})=([^\s#"'\n]{6,200})$
+- id: htpasswd-entry
+  sev: high
+  kind: credential
+  desc: entrada de htpasswd con hash
+  kw:
+  - $apr1$
+  - $2y$
+  - $2a$
+  - $1$
+  rx: (?m)^([A-Za-z0-9._\-]{2,40}):(\$(?:apr1|2[aby]|1|5|6)\$[A-Za-z0-9./$]{10,})
+- id: shadow-entry
+  sev: critical
+  kind: credential
+  desc: línea de /etc/shadow
+  kw:
+  - root:$
+  - :$6$
+  rx: '(?m)^([a-z_][a-z0-9_\-]{0,30}):(\$[0-9a-z]+\$[A-Za-z0-9./$]{10,}):'
+- id: ssh-authorized-key
+  sev: low
+  kind: crypto
+  desc: clave pública SSH autorizada (inventario)
+  kw:
+  - ssh-rsa aaaa
+  - ssh-ed25519 aaaa
+  rx: \b(ssh-(?:rsa|ed25519|dss) AAAA[A-Za-z0-9+/=]{60,})
+- id: pgp-private-block
+  sev: critical
+  kind: crypto
+  desc: bloque de clave privada PGP
+  kw:
+  - '-----begin pgp private key block-----'
+  rx: '-----BEGIN PGP PRIVATE KEY BLOCK-----'
+- id: age-secret-key
+  sev: high
+  kind: crypto
+  desc: clave secreta de age
+  kw:
+  - age-secret-key-
+  rx: \b(AGE-SECRET-KEY-1[A-Z0-9]{58})\b
+- id: wireguard-private-key
+  sev: critical
+  kind: crypto
+  desc: clave privada de WireGuard
+  kw:
+  - privatekey =
+  rx: (?i)PrivateKey\s*=\s*([A-Za-z0-9+/]{42,44}=)
+- id: rsa-modulus-exposed
+  sev: low
+  kind: crypto
+  desc: módulo RSA expuesto (clave pública)
+  kw:
+  - modulus
+  - exponent
+  rx: (?i)"?modulus"?\s*[:=]\s*"?([A-Fa-f0-9]{64,})
+- id: saml-private-key
+  sev: critical
+  kind: signing
+  desc: clave de firma SAML
+  kw:
+  - ds:x509certificate
+  - signingkey
+  rx: (?i)(?:signing|saml)[_\-\s]?key["']?\s*[:=]\s*["']([A-Za-z0-9+/=]{60,})
+- id: encryption-key-hex
+  sev: high
+  kind: crypto
+  desc: clave de cifrado en hexadecimal de 32/48/64 bytes
+  kw:
+  - encryption_key
+  - enc_key
+  - aes_key
+  - cipher_key
+  rx: (?i)(?:encryption|enc|aes|cipher)[_\-\s]?key["']?\s*[:=]\s*["']([a-f0-9]{64,128})["']
+- id: iv-static
+  sev: low
+  kind: crypto
+  desc: IV estático declarado (patrón CBC mal usado)
+  kw:
+  - iv =
+  - 'iv:'
+  - initialization vector
+  rx: (?i)\biv["']?\s*[:=]\s*["']([a-f0-9]{16,32})["']
+- id: hardcoded-crypto-key
+  sev: high
+  kind: crypto
+  desc: clave usada en CryptoJS/AES con valor literal
+  kw:
+  - cryptojs
+  - aes.encrypt
+  - createcipheriv
+  rx: (?i)(?:AES|CryptoJS)\.(?:encrypt|decrypt)\([^,]{0,40},\s*["']([^"']{8,64})["']
+- id: bcrypt-hash
+  sev: medium
+  kind: credential
+  desc: hash bcrypt expuesto
+  kw:
+  - $2a$
+  - $2b$
+  - $2y$
+  rx: \b(\$2[aby]\$1[0-4]\$[A-Za-z0-9./]{53})\b
+- id: md5-hash-credential
+  sev: low
+  kind: credential
+  desc: MD5 asociado a contraseña
+  kw:
+  - md5
+  - password
+  rx: (?i)(?:md5|password)[^;\n]{0,30}["']([a-f0-9]{32})["']
+- id: sha1-hash-credential
+  sev: low
+  kind: credential
+  desc: SHA1 asociado a contraseña
+  kw:
+  - sha1
+  - password
+  rx: (?i)(?:sha1|password)[^;\n]{0,30}["']([a-f0-9]{40})["']
+- id: wp-secret-constant
+  sev: critical
+  kind: credential
+  desc: constante secreta de wp-config.php
+  kw:
+  - auth_key
+  - secure_auth_key
+  - logged_in_key
+  - nonce_key
+  - _salt
+  - db_password
+  - db_user
+  rx: (?i)define\s*\(\s*['"](AUTH_KEY|SECURE_AUTH_KEY|LOGGED_IN_KEY|NONCE_KEY|AUTH_SALT|SECURE_AUTH_SALT|LOGGED_IN_SALT|NONCE_SALT|DB_PASSWORD|DB_USER|DB_NAME|DB_HOST)['"]\s*,\s*['"]([^'"]{4,200})['"]
+- id: wp-config-backup
+  sev: critical
+  kind: backup
+  desc: copia de wp-config expuesta
+  kw:
+  - wp-config
+  rx: (?i)(wp-config\.php\.(?:bak|old|orig|save|swp|txt|zip|tar|gz|copy|1|2))
+- id: django-secret-key
+  sev: high
+  kind: credential
+  desc: SECRET_KEY de Django
+  kw:
+  - secret_key =
+  rx: (?i)SECRET_KEY\s*=\s*['"]([A-Za-z0-9_\-!@#$%^&*()]{20,80})['"]
+- id: flask-secret-key
+  sev: high
+  kind: credential
+  desc: SECRET_KEY de Flask
+  kw:
+  - app.secret_key
+  rx: (?i)app\.secret_key\s*=\s*['"]([^'"]{8,80})['"]
+- id: rails-secret-key-base
+  sev: critical
+  kind: credential
+  desc: secret_key_base de Rails
+  kw:
+  - secret_key_base
+  rx: (?i)secret_key_base["']?\s*[:=]\s*["']?([a-f0-9]{64,128})
+- id: laravel-app-key
+  sev: critical
+  kind: credential
+  desc: APP_KEY de Laravel
+  kw:
+  - app_key=base64
+  rx: (?i)APP_KEY\s*=\s*(base64:[A-Za-z0-9+/=]{40,})
+- id: spring-datasource-password
+  sev: critical
+  kind: credential
+  desc: password de datasource en Spring
+  kw:
+  - spring.datasource
+  rx: (?i)spring\.datasource\.(?:password|username)\s*=\s*([^\s]{4,120})
+- id: node-env-secret
+  sev: high
+  kind: secret
+  desc: process.env con valor por defecto secreto
+  kw:
+  - process.env
+  rx: (?i)process\.env\.[A-Z0-9_]*(?:KEY|SECRET|TOKEN|PASS)[A-Z0-9_]*\s*(?:\|\||\?\?)\s*["']([^"']{8,120})["']
+- id: hardcoded-jdbc-password
+  sev: critical
+  kind: credential
+  desc: contraseña embebida en configuración JDBC
+  kw:
+  - hibernate.connection.password
+  - datasource.password
+  rx: (?i)(?:hibernate\.connection\.password|datasource\.password)\s*[=:]\s*([^\s&]{3,120})
+- id: smtp-credential
+  sev: high
+  kind: credential
+  desc: credenciales SMTP en claro
+  kw:
+  - smtp
+  rx: (?i)smtp[^;\n]{0,40}(?:user|login)["']?\s*[:=]\s*["']([^"'\s@]{3,60})["']
+- id: ftp-credential
+  sev: high
+  kind: credential
+  desc: credenciales FTP en claro
+  kw:
+  - ftp://
+  rx: (ftp://[^:@\s]{2,40}:([^@\s]{3,60})@[^\s"'<>]{3,120})
+- id: ldap-bind-credential
+  sev: high
+  kind: credential
+  desc: bind DN y contraseña de LDAP
+  kw:
+  - ldap
+  - binddn
+  rx: (?i)(?:binddn|bind_dn)\s*[=:]\s*["']?(cn=[^,"'\s]{2,80})["']?[^;\n]{0,40}(?:password|credentials)\s*[=:]\s*["']?([^"'\s]{2,80})
+- id: wifi-psk
+  sev: low
+  kind: credential
+  desc: PSK de WiFi en configuración exportada
+  kw:
+  - wifi
+  - psk
+  rx: (?i)(?:wifi|wlan)[_\-\s]?(?:psk|password|pass)["']?\s*[:=]\s*["']([^"'\s]{8,64})["']
+- id: otp-secret
+  sev: high
+  kind: credential
+  desc: secreto TOTP en base32
+  kw:
+  - otpauth://
+  - totp
+  rx: (otpauth://totp/[^\s"'<>]{10,200})
+- id: backup-filename
+  nowin: true
+  sev: medium
+  kind: backup
+  desc: nombre de fichero de respaldo
+  kw:
+  - .bak
+  - .old
+  - .sql
+  - .dump
+  - .tar.gz
+  - .7z
+  - .rar
+  rx: (?i)([A-Za-z0-9._\-]{2,80}\.(?:bak|backup|old|orig|save|sql|dump|tar\.gz|tgz|zip|7z|rar))(?:\s|["'<>]|$)
+- id: database-dump-name
+  sev: medium
+  kind: backup
+  desc: volcado de base de datos por nombre
+  kw:
+  - dump
+  - backup
+  - db.
+  rx: (?i)((?:db|database|mysql|postgres|backup|dump)[A-Za-z0-9._\-]{0,40}\.(?:sql|dump|sql\.gz|tar\.gz))

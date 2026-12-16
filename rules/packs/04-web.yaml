@@ -1,0 +1,453 @@
+# superficie de ataque web: sinks, sources, parámetros peligrosos y cabeceras
+# esto no encuentra "secretos" sino puntos donde mirar: es el mapa de ataque
+
+- id: sink-innerhtml
+  sev: medium
+  kind: sink
+  desc: asignación a innerHTML (DOM XSS)
+  kw: ["innerhtml"]
+  rx: '(?i)\.innerHTML\s*=\s*([^;\n]{3,200})'
+
+- id: sink-outerhtml
+  sev: medium
+  kind: sink
+  desc: asignación a outerHTML
+  kw: ["outerhtml"]
+  rx: '(?i)\.outerHTML\s*=\s*([^;\n]{3,200})'
+
+- id: sink-insertadjacenthtml
+  sev: medium
+  kind: sink
+  desc: insertAdjacentHTML
+  kw: ["insertadjacenthtml"]
+  rx: "(?i)insertAdjacentHTML\\s*\\(\\s*['\"](?:beforebegin|afterbegin|beforeend|afterend)['\"]\\s*,\\s*([^;\\n]{3,200})"
+
+- id: sink-document-write
+  sev: medium
+  kind: sink
+  desc: document.write con contenido dinámico
+  kw: ["document.write"]
+  rx: '(?i)document\.write(?:ln)?\s*\(\s*([^;)\n]{3,200})'
+
+- id: sink-eval
+  sev: info
+  kind: sink
+  desc: eval de valor dinámico (superficie, no vulnerabilidad por sí sola)
+  kw: ["eval("]
+  rx: '(?i)\beval\s*\(\s*([^;)\n]{3,200})'
+
+- id: sink-function-constructor
+  sev: info
+  kind: sink
+  desc: new Function con string (patrón de librería, no hallazgo)
+  kw: ["new function"]
+  rx: '(?i)new\s+Function\s*\(\s*([^)\n]{3,200})'
+
+- id: sink-settimeout-string
+  sev: medium
+  kind: sink
+  desc: setTimeout/setInterval con string
+  kw: ["settimeout(", "setinterval("]
+  rx: "(?i)set(?:Timeout|Interval)\\s*\\(\\s*['\"]([^'\"]{3,200})['\"]"
+
+- id: sink-location-assign
+  sev: low
+  kind: sink
+  desc: navegación controlable (open redirect cliente)
+  kw: ["location.href", "location.assign", "location.replace"]
+  rx: '(?i)location\.(?:href|assign|replace)\s*=?\s*\(?\s*([^;\n)]{3,200})'
+
+- id: sink-jquery-html
+  sev: medium
+  kind: sink
+  desc: jQuery .html()/.append() con dato
+  kw: [".html(", ".append(", ".prepend("]
+  rx: '(?i)\.(?:html|append|prepend)\s*\(\s*([^;\n)]{3,200})'
+
+- id: sink-vhtml
+  sev: low
+  kind: sink
+  desc: v-html de Vue (XSS por plantilla)
+  kw: ["v-html"]
+  rx: 'v-html\s*=\s*["'']([^"'']{3,200})["'']'
+
+- id: sink-dangerouslysetinnerhtml
+  sev: medium
+  kind: sink
+  desc: dangerouslySetInnerHTML de React
+  kw: ["dangerouslysetinnerhtml"]
+  rx: 'dangerouslySetInnerHTML\s*=\s*\{\{\s*__html\s*:\s*([^}]{3,200})'
+
+- id: source-location-search
+  sev: low
+  kind: source
+  desc: lectura de la query string (source de DOM XSS)
+  kw: ["location.search", "location.hash", "document.url"]
+  rx: '(?i)(?:location\.(?:search|hash)|document\.(?:URL|documentURI))'
+
+- id: source-postmessage
+  sev: medium
+  kind: source
+  desc: receptor de postMessage sin validar origen
+  kw: ["addEventListener(\"message\"", "addeventlistener('message'"]
+  rx: "(?i)addEventListener\\s*\\(\\s*['\"]message['\"]\\s*,\\s*(?:function|\\(|async)"
+
+- id: source-storage
+  sev: low
+  kind: source
+  desc: lectura de localStorage/sessionStorage
+  kw: ["localstorage.getitem", "sessionstorage.getitem"]
+  rx: '(?i)(?:localStorage|sessionStorage)\.getItem\s*\(\s*["'']([^"'']{2,60})["'']'
+
+- id: postmessage-wildcard
+  sev: high
+  kind: misconfig
+  desc: postMessage con targetOrigin comodín
+  kw: ["postmessage"]
+  rx: "(?i)postMessage\\s*\\([^,]{1,200},\\s*['\"]\\*['\"]"
+
+- id: param-url-ssrf
+  nowin: true
+  sev: medium
+  kind: ssrf
+  desc: parámetro con forma de URL (candidato SSRF)
+  kw: ["url=", "uri=", "path=", "dest=", "redirect=", "return=", "next=", "target=", "proxy=", "fetch=", "callback=", "webhook=", "image=", "img=", "src=", "domain=", "host=", "site=", "link=", "file="]
+  rx: '(?i)[?&](url|uri|path|dest|destination|redirect|redirect_uri|return|returnurl|next|target|proxy|fetch|callback|cb|webhook|image|img|src|source|domain|host|site|link|file|folder|load|page|view|template|include)\s*=\s*([^&\s"''<>]{3,200})'
+
+- id: param-file-traversal
+  sev: high
+  kind: path
+  desc: parámetro de fichero con traversal
+  kw: ["file=", "path=", "page=", "include=", "dir=", "download="]
+  rx: '(?i)[?&](file|path|page|include|inc|dir|folder|download|read|load|template)\s*=\s*([^&\s"''<>]*(?:\.\./|%2e%2e|/etc/|c:\\|\.\.\\)[^&\s"''<>]*)'
+
+- id: param-sqli-error
+  sev: medium
+  kind: sqli
+  desc: parámetro con firma inequívoca de inyección SQL (no comillas sueltas)
+  # Antes la kw incluía una comilla simple y %27, así que casaba cualquier
+  # URL con apóstrofo: 13 499 "high" que eran ruido. Ahora se exigen
+  # construcciones que no aparecen por accidente en una URL legítima.
+  kw: ["union", "select", "sleep(", "benchmark(", "information_schema", "waitfor", "extractvalue", "updatexml", "pg_sleep"]
+  rx: '(?i)[?&][a-z0-9_]{1,30}=([^&\s"\''<>]{0,80}(?:union(?:[\s+]|%(?:20|09|0a|0d))+(?:all(?:[\s+]|%(?:20|09|0a|0d))+)?select|(?:or|and)(?:[\s+]|%(?:20|09|0a|0d))+(?:1=1|%271%27=%271%27|\''1\''=\''1\''|true)|(?:sleep|benchmark|pg_sleep)\s*\(\s*\d|information_schema\.|extractvalue\s*\(|updatexml\s*\(|waitfor(?:[\s+]|%(?:20|09|0a|0d))+delay)[^&\s"\''<>]{0,120})'
+
+- id: param-xss-payload
+  sev: high
+  kind: xss
+  desc: carga XSS reflejada en la URL archivada
+  kw: ["<script", "onerror=", "javascript:", "%3cscript"]
+  rx: '(?i)[?&][a-z0-9_]{1,30}=([^&\s"''<>]{0,80}(?:<script|onerror\s*=|onload\s*=|javascript:|%3cscript)[^&\s"''<>]{0,120})'
+
+- id: param-template-injection
+  sev: medium
+  kind: ssti
+  desc: marcadores de plantilla en parámetro (SSTI)
+  kw: ["{{", "${", "<%", "#{"]
+  rx: '(?i)[?&][a-z0-9_]{1,30}=([^&\s"''<>]{0,40}(?:\{\{|\$\{|<%|#\{)[^&\s"''<>]{0,80})'
+
+- id: param-command-injection
+  nowin: true
+  sev: high
+  kind: source
+  desc: metacaracteres de shell en parámetro
+  kw: [";", "|", "$(", "`"]
+  rx: '(?i)[?&][a-z0-9_]{1,30}=([^&\s"''<>]{0,40}(?:;\s*(?:id|whoami|cat|ls|uname|curl|wget)\b|\|\s*(?:id|whoami|cat|ls)\b|\$\(|\x60)[^&\s"''<>]{0,120})'
+
+- id: param-idor-candidate
+  sev: low
+  kind: id
+  desc: identificador numérico o UUID en parámetro (candidato IDOR)
+  kw: ["id=", "uid=", "user=", "account=", "invoice=", "order=", "doc="]
+  rx: '(?i)[?&](id|uid|userid|user_id|account|accountid|invoice|order|orderid|doc|docid|pid|sid)\s*=\s*(\d{1,12}|[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})'
+
+- id: form-action-external
+  sev: medium
+  kind: form
+  desc: formulario que envía a un dominio externo
+  kw: ["<form"]
+  rx: '(?i)<form[^>]{0,300}action\s*=\s*["''](https?://[^"''/]{6,200})["'']'
+
+
+
+
+- id: form-password-get
+  sev: high
+  kind: form
+  desc: formulario con contraseña por GET
+  kw: ["type=\"password\"", "type='password'"]
+  rx: '(?i)<form[^>]{0,200}method\s*=\s*["'']?get["'']?[^>]{0,400}type\s*=\s*["'']?password'
+
+- id: form-no-csrf
+  sev: low
+  kind: form
+  desc: formulario POST sin campo de token CSRF
+  kw: ["method=\"post\"", "method='post'"]
+  rx: '(?is)<form[^>]{0,300}method\s*=\s*["'']?post["'']?[^>]{0,800}[\s\S]{0,800}</form>'
+  unless: '(?i)csrf|authenticity_token|_token|nonce'
+  unless_win: 2200
+
+
+- id: cors-wildcard
+  sev: high
+  kind: cors
+  desc: Access-Control-Allow-Origin comodín
+  kw: ["access-control-allow-origin"]
+  rx: '(?i)access-control-allow-origin\s*:\s*(\*)'
+
+- id: cors-reflect-origin
+  sev: high
+  kind: cors
+  desc: CORS refleja el Origin y permite credenciales
+  kw: ["access-control-allow-credentials"]
+  rx: '(?i)access-control-allow-credentials\s*:\s*true'
+
+- id: cors-null-origin
+  sev: high
+  kind: cors
+  desc: CORS acepta Origin null
+  kw: ["access-control-allow-origin: null"]
+  rx: '(?i)access-control-allow-origin\s*:\s*null'
+
+- id: csp-absent-inline
+  nowin: true
+  sev: info
+  kind: csp
+  desc: uso de inline script (incompatible con CSP estricta)
+  kw: ["<script>"]
+  rx: '(?i)<script(?:\s[^>]*)?>'
+  unless: '(?i)\bsrc\s*='
+  unless_win: 30
+
+
+- id: csp-unsafe-inline
+  sev: medium
+  kind: csp
+  desc: CSP con unsafe-inline
+  kw: ["unsafe-inline"]
+  rx: "(?i)script-src[^;\\n]{0,200}unsafe-inline"
+
+- id: csp-unsafe-eval
+  sev: medium
+  kind: csp
+  desc: CSP con unsafe-eval
+  kw: ["unsafe-eval"]
+  rx: '(?i)unsafe-eval'
+
+- id: csp-report-only
+  sev: low
+  kind: csp
+  desc: CSP en modo report-only (no bloquea)
+  kw: ["content-security-policy-report-only"]
+  rx: '(?i)content-security-policy-report-only'
+
+- id: xfo-absent
+  sev: low
+  kind: clickjacking
+  desc: respuesta sin X-Frame-Options ni frame-ancestors
+  kw: ["x-frame-options"]
+  rx: '(?i)HTTP/[12]\.[01]\s+\d{3}'
+  unless: '(?i)x-frame-options|frame-ancestors'
+  unless_win: 0
+
+
+- id: cookie-no-httponly
+  sev: medium
+  kind: cookie
+  desc: cookie de sesión sin HttpOnly
+  kw: ["set-cookie"]
+  rx: '(?i)set-cookie:\s*([A-Za-z0-9_\-\.]{2,40})=([^;\n]{1,200})'
+  unless: '(?i)httponly'
+  unless_win: 260
+
+
+- id: cookie-no-secure
+  sev: medium
+  kind: cookie
+  desc: cookie de sesión sin Secure
+  kw: ["set-cookie"]
+  rx: '(?i)set-cookie:\s*((?:session|sess|auth|token|jwt|sid)[A-Za-z0-9_\-]{0,20})=([^;\n]{1,200})'
+  unless: '(?i);\s*secure'
+  unless_win: 260
+
+
+- id: cookie-samesite-none
+  sev: low
+  kind: cookie
+  desc: cookie con SameSite=None
+  kw: ["samesite=none"]
+  rx: '(?i)samesite=none'
+
+- id: header-server-version
+  sev: low
+  kind: version
+  desc: versión de servidor expuesta
+  kw: ["server:", "x-powered-by"]
+  rx: '(?i)(?:server|x-powered-by)\s*:\s*([A-Za-z][A-Za-z0-9/.\-_ ]{3,60})'
+
+- id: header-debug-token
+  sev: medium
+  kind: debug
+  desc: cabeceras de depuración activas
+  kw: ["x-debug", "x-runtime", "x-aspnet-version", "x-aspnetmvc-version"]
+  rx: '(?i)(x-(?:debug|runtime|aspnet-version|aspnetmvc-version|powered-by))\s*:\s*([^\n]{1,80})'
+
+- id: header-hsts-absent
+  sev: low
+  kind: misconfig
+  desc: falta Strict-Transport-Security
+  kw: ["strict-transport-security"]
+  rx: '(?i)HTTP/[12]\.[01]\s+\d{3}'
+  unless: '(?i)strict-transport-security'
+  unless_win: 0
+
+
+- id: header-cors-any-method
+  sev: low
+  kind: cors
+  desc: CORS permite métodos peligrosos
+  kw: ["access-control-allow-methods"]
+  rx: '(?i)access-control-allow-methods\s*:\s*([^\n]{0,120})'
+
+- id: sri-missing
+  sev: medium
+  kind: sri
+  desc: script de CDN sin integrity
+  kw: ["<script"]
+  rx: '(?i)<script[^>]{0,200}src\s*=\s*["''](?:https?:)?//[^"'']{4,200}["''][^>]{0,200}>'
+
+- id: sri-present
+  sev: info
+  kind: sri
+  desc: script con integrity (inventario)
+  kw: ["integrity="]
+  rx: 'integrity\s*=\s*["''](sha(?:256|384|512)-[A-Za-z0-9+/=]{20,})["'']'
+
+- id: tabnabbing-target-blank
+  sev: low
+  kind: sink
+  desc: target=_blank sin rel=noopener
+  kw: ["target=\"_blank\""]
+  rx: '(?i)<a[^>]{0,200}target\s*=\s*["'']_blank["''][^>]{0,200}>'
+
+- id: jsonp-callback
+  sev: medium
+  kind: jsonp
+  desc: endpoint JSONP con callback controlable
+  kw: ["callback=", "jsonp"]
+  rx: '(?i)[?&](callback|jsonp|cb)\s*=\s*([A-Za-z_$][A-Za-z0-9_$.]{1,60})'
+
+- id: websocket-url
+  sev: info
+  kind: ws
+  desc: endpoint WebSocket
+  kw: ["ws://", "wss://"]
+  rx: '(?i)\b(wss?://[^\s"''<>]{4,200})'
+
+- id: websocket-no-origin-check
+  sev: medium
+  kind: ws
+  desc: WebSocket sin comprobación de Origin
+  kw: ["new websocket"]
+  rx: '(?i)new\s+WebSocket\s*\(\s*([^)\n]{3,200})'
+
+- id: graphql-endpoint
+  nowin: true
+  sev: low
+  kind: graphql
+  desc: endpoint GraphQL
+  kw: ["/graphql", "/gql", "/api/graphql"]
+  rx: '(?i)(/[a-z0-9_\-/]{0,30}(?:graphql|gql)[a-z0-9_\-/]{0,20})'
+
+- id: graphql-introspection
+  sev: medium
+  kind: graphql
+  desc: consulta de introspección GraphQL
+  kw: ["__schema", "introspectionquery"]
+  rx: '(?i)(__schema\s*\{|IntrospectionQuery)'
+
+- id: graphql-mutation
+  sev: low
+  kind: graphql
+  desc: mutación GraphQL expuesta
+  kw: ["mutation"]
+  rx: '(?i)\bmutation\s+([A-Za-z0-9_]{2,60})\s*[({]'
+
+- id: api-key-in-query
+  sev: high
+  kind: token
+  desc: token en la query string (se filtra por logs y Referer)
+  kw: ["api_key=", "apikey=", "access_token=", "token=", "key="]
+  rx: '(?i)[?&](api_?key|apikey|access_?token|auth_?token|token|key|secret)\s*=\s*([A-Za-z0-9_\-\.]{16,200})'
+
+- id: open-redirect-param
+  sev: medium
+  kind: redirect
+  desc: parámetro de redirección con destino externo
+  kw: ["redirect=", "next=", "returnurl=", "continue="]
+  rx: '(?i)[?&](redirect|redirect_uri|next|return|returnurl|return_url|continue|dest|destination|url)\s*=\s*(https?://[^&\s"''<>]{6,200}|//[^&\s"''<>]{4,200})'
+
+- id: xxe-doctype-external
+  sev: high
+  kind: xxe
+  desc: DOCTYPE con entidad externa (patrón XXE)
+  kw: ["<!doctype", "<!entity", "system \""]
+  rx: '(?is)<!DOCTYPE[^>]{0,200}\[(?:[^\]]{0,400})<!ENTITY\s+[A-Za-z0-9_]+\s+SYSTEM'
+
+- id: deserialization-java
+  sev: high
+  kind: deser
+  desc: firma binaria de serialización Java (base64)
+  kw: ["raced", "rO0AB"]
+  rx: '\b(rO0AB[A-Za-z0-9+/=]{20,})'
+
+- id: deserialization-php
+  sev: medium
+  kind: deser
+  desc: objeto serializado de PHP en parámetro
+  kw: ["o:", "a:", "s:"]
+  rx: '(?i)[?&][a-z0-9_]{1,30}=((?:O:\d{1,3}:"[A-Za-z0-9_\\]{3,60}":\d{1,3}:\{)|(?:a:\d{1,3}:\{))'
+
+- id: deserialization-python-pickle
+  sev: high
+  kind: deser
+  desc: pickle de Python en base64
+  kw: ["gasm", "gajl"]
+  rx: '\b(gASV[A-Za-z0-9+/=]{10,})'
+
+- id: mass-assignment-field
+  nowin: true
+  sev: low
+  kind: role
+  desc: campo sensible enviado en formulario (candidato mass assignment)
+  kw: ["is_admin", "isadmin", "role=", "is_staff", "is_superuser", "verified", "balance", "price"]
+  rx: '(?i)(?:name|id)\s*=\s*["''](is_?admin|is_?staff|is_?superuser|role|roles|permissions?|verified|approved|balance|amount|price|discount|owner_?id|user_?id|tenant_?id)["'']'
+
+- id: feature-flag
+  nowin: true
+  sev: info
+  kind: spec
+  desc: bandera de funcionalidad en cliente
+  kw: ["featureflag", "feature_flag", "enable_", "flags"]
+  rx: '(?i)\b(feature[_\-]?flags?|enable[_\-]?[a-z0-9_]{3,30})\s*[:=]\s*(true|false|["''][^"'']{1,40}["''])'
+
+- id: hidden-route-hint
+  sev: low
+  kind: route
+  desc: ruta interna mencionada en comentario o string
+  kw: ["//todo", "admin/", "internal/", "debug/", "/api/v"]
+  rx: '(?i)(?:^|[\s"''(])((?:/|\.\./)?(?:admin|internal|private|debug|dev|test|staging|backend|api/v[0-9])/[A-Za-z0-9_\-/]{2,80})'
+
+- id: todo-security-comment
+  nowin: true
+  sev: info
+  kind: comment
+  desc: comentario que admite deuda de seguridad
+  kw: ["todo", "fixme", "hack", "xxx", "no auth", "sin auth"]
+  rx: '(?i)(?://|/\*|#|<!--)\s*(?:TODO|FIXME|HACK|XXX|BUG)[^\n]{0,160}'
+
+- id: basic-auth-prompt
+  sev: low
+  kind: auth
+  desc: realm de autenticación básica
+  kw: ["www-authenticate"]
+  rx: '(?i)www-authenticate\s*:\s*Basic\s+realm\s*=\s*["'']?([^"''\n]{1,80})'

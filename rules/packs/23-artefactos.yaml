@@ -1,0 +1,259 @@
+# generado por rules/gen2223.py — no editar a mano
+- id: art-npmrc-token
+  sev: high
+  kind: exposed
+  kw: ['_authtoken']
+  rx: "(?i)_authToken\\s*=\\s*(\\$\\{[^}]+\\}|[A-Za-z0-9_\\-]{20,})"
+  desc: "Token de registro npm en .npmrc"
+
+- id: art-pypirc
+  sev: high
+  kind: exposed
+  kw: ['pypi']
+  rx: "(?i)\\[pypi\\][^\\n]{0,60}\\n\\s*username\\s*=\\s*[^\\n]{1,40}\\n\\s*password\\s*=\\s*([^\\n]{6,60})"
+  desc: "Credencial de PyPI en .pypirc"
+
+- id: art-netrc
+  sev: high
+  kind: exposed
+  kw: ['machine']
+  rx: "(?i)machine\\s+[^\\s]{3,60}\\s+login\\s+[^\\s]{2,40}\\s+password\\s+([^\\s]{3,60})"
+  desc: "Credencial en .netrc"
+
+- id: art-git-credentials
+  sev: high
+  kind: exposed
+  kw: ['github.com', 'gitlab.com', 'bitbucket.org']
+  rx: "(?i)(https://[^\\s/:@]{2,40}:[^\\s/@]{3,60}@(?:github|gitlab|bitbucket)\\.[a-z.]+)"
+  desc: "Credencial de Git en .git-credentials"
+
+- id: art-aws-credentials-file
+  sev: critical
+  kind: exposed
+  kw: ['aws_secret_access_key']
+  rx: "(?i)aws_secret_access_key\\s*=\\s*([A-Za-z0-9/+=]{40})"
+  desc: "Clave secreta de AWS en ~/.aws/credentials"
+
+- id: art-boto-config
+  sev: high
+  kind: exposed
+  kw: ['aws_access_key_id']
+  rx: "(?i)aws_access_key_id\\s*=\\s*(AKIA[A-Z0-9]{16})"
+  desc: "Access key de AWS en .boto o ~/.aws/config"
+
+- id: art-s3cmd
+  sev: high
+  kind: exposed
+  kw: ['secret_key']
+  rx: "(?i)secret_key\\s*=\\s*([A-Za-z0-9/+=]{20,})"
+  desc: "Secret key en .s3cfg"
+
+- id: art-rclone
+  sev: high
+  kind: exposed
+  kw: ['[remote', 'rclone']
+  rx: "(?i)\\[remote[^\\]]*\\]\\n[\\s\\S]{0,400}?pass\\s*=\\s*([A-Za-z0-9_\\-+/=]{20,})"
+  desc: "Contraseña ofuscada de un remoto de rclone"
+
+- id: art-winscp
+  sev: high
+  kind: exposed
+  kw: ['winscp']
+  rx: "(?i)winscp[^\\n]{0,120}?password=([^\\s\\r\\n]{3,60})"
+  desc: "Contraseña en un script o sesión de WinSCP"
+
+- id: art-filezilla
+  sev: high
+  kind: exposed
+  kw: ['filezilla']
+  rx: "(?i)<Pass[^>]*>([A-Za-z0-9+/=]{10,})</Pass>"
+  desc: "Contraseña codificada de FileZilla"
+
+- id: art-mremoteng
+  sev: high
+  kind: exposed
+  kw: ['mremoteng']
+  rx: "(?i)mremoteng[^\\n]{0,160}?password=\\\"?([A-Za-z0-9+/=]{10,})\\\"?"
+  desc: "Contraseña de conexiones en mRemoteNG"
+
+- id: art-ovpn-auth
+  sev: high
+  kind: exposed
+  kw: ['<auth-user-pass>']
+  rx: "(?i)<auth-user-pass>\\s*([^<\\n]{3,120})"
+  desc: "Usuario y contraseña embebidos en un .ovpn"
+
+- id: art-ovpn-inline-key
+  sev: critical
+  kind: exposed
+  kw: ['<key>']
+  rx: "(?i)<key>\\s*(-----BEGIN [A-Z ]+-----)"
+  desc: "Clave privada embebida en un .ovpn"
+
+- id: art-google-services
+  sev: medium
+  kind: exposed
+  kw: ['current_key']
+  rx: "(?i)\\\"current_key\\\"\\s*:\\s*\\\"([A-Za-z0-9_\\-]{20,})\\\""
+  desc: "Clave de API de Firebase en google-services.json"
+
+- id: art-googleservice-plist
+  sev: medium
+  kind: exposed
+  kw: ['api_key']
+  rx: "(?i)<key>API_KEY</key>\\s*<string>([A-Za-z0-9_\\-]{20,})</string>"
+  desc: "Clave de API de Firebase en GoogleService-Info.plist"
+
+- id: art-amplify-config
+  sev: medium
+  kind: exposed
+  kw: ['aws_user_pools_web_client_id']
+  rx: "(?i)\\\"aws_user_pools_web_client_id\\\"\\s*:\\s*\\\"([a-z0-9]{20,})\\\""
+  desc: "Configuración de Cognito en amplifyconfiguration.json"
+
+- id: art-awsconfiguration
+  sev: medium
+  kind: exposed
+  kw: ['credentialsprovider']
+  rx: "(?i)\\\"CredentialsProvider\\\"[^\\n]{0,200}?\\\"PoolId\\\"\\s*:\\s*\\\"([A-Za-z0-9:\\-]{20,})\\\""
+  desc: "Configuración de Cognito en awsconfiguration.json"
+
+- id: art-cleartext-http
+  sev: medium
+  kind: exposed
+  kw: ['cleartexttrafficpermitted']
+  rx: "(?i)(cleartextTrafficPermitted=\\\"true\\\")"
+  desc: "Tráfico en claro permitido en network_security_config.xml"
+
+- id: art-android-allowbackup
+  sev: low
+  kind: exposed
+  kw: ['allowbackup']
+  rx: "(?i)(android:allowBackup=\\\"true\\\")"
+  desc: "Permite extraer los datos de la app con adb backup"
+
+- id: art-ios-ats
+  sev: medium
+  kind: exposed
+  kw: ['nsallowsarbitraryloads']
+  rx: "(?i)(NSAllowsArbitraryLoads</key>\\s*<true/>)"
+  desc: "App Transport Security desactivado en Info.plist"
+
+- id: art-mobileconfig-password
+  sev: high
+  kind: exposed
+  kw: ['<key>password</key>']
+  rx: "(?i)<key>Password</key>\\s*<string>([^<]{3,60})</string>"
+  desc: "Contraseña dentro de un perfil .mobileconfig"
+
+- id: art-webconfig-connstring
+  sev: high
+  kind: exposed
+  kw: ['connectionstring']
+  rx: "(?i)connectionString=\\\"[^\\\"]{0,200}?(?:password|pwd)=([^;\\\"]{2,60})"
+  desc: "Cadena de conexión con contraseña en web.config"
+
+- id: art-appsettings-conn
+  sev: high
+  kind: exposed
+  kw: ['connectionstrings']
+  rx: "(?i)\\\"ConnectionStrings\\\"\\s*:\\s*\\{[^}]{0,300}?\\\"[^\\\"]+\\\"\\s*:\\s*\\\"([^\\\"]{10,200})\\\""
+  desc: "Cadena de conexión en appsettings.json"
+
+- id: art-machinekey
+  sev: critical
+  kind: exposed
+  kw: ['machinekey']
+  rx: "(?i)machineKey[^\\n]{0,120}?decryptionKey=\\\"([A-Za-z0-9+/=]{20,})\\\""
+  desc: "machineKey de ASP.NET (permite forjar cookies y ViewState)"
+
+- id: art-appinsights-key
+  sev: low
+  kind: exposed
+  kw: ['instrumentationkey']
+  rx: "(?i)InstrumentationKey=([0-9a-f\\-]{36})"
+  desc: "Instrumentation key de Application Insights"
+
+- id: art-sap-jco
+  sev: high
+  kind: exposed
+  kw: ['jco.client.passwd']
+  rx: "(?i)jco\\.client\\.passwd\\s*=\\s*([^\\s<]{3,60})"
+  desc: "Contraseña de cliente SAP JCo"
+
+- id: art-genexus-auth
+  sev: medium
+  kind: exposed
+  kw: ['gx_auth']
+  rx: "(?i)GX_AUTH[A-Z0-9_]*\\s*[:=]\\s*[\\\"']?([A-Za-z0-9_\\-.]{20,})"
+  desc: "Token de sesión de GeneXus"
+
+- id: art-openedge-pf
+  sev: medium
+  kind: exposed
+  kw: ['-pf']
+  rx: "(?i)-pf\\s+\\S+\\s+-p\\s+([^\\s<]{3,60})"
+  desc: "Contraseña en un fichero de conexión Progress OpenEdge"
+
+- id: art-tomcat-users
+  sev: high
+  kind: exposed
+  kw: ['<user ']
+  rx: "(?i)<user[^>]{0,120}?password=\\\"([^\\\"]{3,60})\\\""
+  desc: "Usuario y contraseña en tomcat-users.xml"
+
+- id: art-drupal-settings
+  sev: high
+  kind: exposed
+  kw: ['databases']
+  rx: "(?i)\\$databases\\s*=\\s*\\[[^\\]]{0,400}?'password'\\s*=>\\s*'([^']{3,60})'"
+  desc: "Contraseña de base de datos en settings.php de Drupal"
+
+- id: art-joomla-config
+  sev: high
+  kind: exposed
+  kw: ['public $password']
+  rx: "(?i)public \\$password\\s*=\\s*'([^']{3,60})'"
+  desc: "Contraseña de base de datos en configuration.php de Joomla"
+
+- id: art-prestashop-cookie
+  sev: high
+  kind: exposed
+  kw: ['_cookie_key_']
+  rx: "(?i)_COOKIE_KEY_'\\s*,\\s*'([A-Za-z0-9]{20,})'"
+  desc: "Clave de cookie de PrestaShop (permite forjar sesiones)"
+
+- id: art-odoo-adminpasswd
+  sev: critical
+  kind: exposed
+  kw: ['admin_passwd']
+  rx: "(?i)admin_passwd\\s*=\\s*([^\\s<]{3,60})"
+  desc: "Contraseña maestra de Odoo"
+
+- id: art-moodle-dbpass
+  sev: high
+  kind: exposed
+  kw: ['dbpass']
+  rx: "(?i)\\$CFG->dbpass\\s*=\\s*'([^']{3,60})'"
+  desc: "Contraseña de base de datos en config.php de Moodle"
+
+- id: art-gitlab-dbpass
+  sev: high
+  kind: exposed
+  kw: ['gitlab_rails']
+  rx: "(?i)gitlab_rails\\['db_password'\\]\\s*=\\s*'([^']{3,60})'"
+  desc: "Contraseña de base de datos de GitLab"
+
+- id: art-sonar-dbpass
+  sev: high
+  kind: exposed
+  kw: ['sonar.jdbc.password']
+  rx: "(?i)sonar\\.jdbc\\.password\\s*=\\s*([^\\s<]{3,60})"
+  desc: "Contraseña de base de datos de SonarQube"
+
+- id: art-glassfish-admin
+  sev: high
+  kind: exposed
+  kw: ['admin-password']
+  rx: "(?i)admin-password\\s*=\\s*([^\\s<]{3,60})"
+  desc: "Contraseña de administración de GlassFish"

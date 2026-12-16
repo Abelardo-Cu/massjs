@@ -1,0 +1,323 @@
+# Generado por rules/gen12.py - cobertura amplia, un escalon menos de precision.
+rules:
+  - id: u-sensitive-query-param
+    sev: medium
+    kw: ["access_token=", "api_key=", "apikey=", "?token=", "&token=", "?auth=", "&auth=", "?secret=", "&secret=", "?password=", "&password=", "?session=", "&session=", "?jwt=", "&jwt=", "?sig=", "&sig=", "?signature=", "&signature=", "?pwd=", "&pwd="]
+    rx: "(?i)[?&](?:access_token|api_key|apikey|auth|token|secret|password|passwd|pwd|session|sessionid|jwt|sig|signature)=([^&\\s\"\\'<>]{8,200})"
+    desc: "Parametro de credencial viajando en la query string de una URL."
+  - id: u-debug-endpoint
+    sev: medium
+    kw: ["actuator", "server-status", "server-info", "jolokia", "heapdump", "threaddump", "debug/vars", "pprof"]
+    rx: "(?i)/(actuator(?:/[a-z0-9_-]{1,20})?|server-status|server-info|jolokia|heapdump|threaddump|debug/vars|debug/pprof(?:/[a-z]{2,12})?)(?:[\"\\'?\\s>/]|$)"
+    desc: "Endpoint de diagnostico o debug expuesto."
+  - id: u-admin-panel-path
+    sev: medium
+    kw: ["wp-admin", "phpmyadmin", "pma", "adminer", "manager/html", "host-manager", "jmx-console", "web-console"]
+    rx: "(?i)/(wp-admin|phpmyadmin|pma|adminer(?:\\.php)?|manager/html|host-manager/html|jmx-console|web-console)(?:[\"\\'?\\s>/]|$)"
+    desc: "Ruta de panel de administracion."
+  - id: u-vcs-path
+    sev: high
+    kw: [".git/config", ".git/head", ".svn/entries", ".hg/", ".bzr/", "cvs/entries"]
+    rx: "(?i)/(?:\\.git/(?:config|HEAD|index|logs/HEAD|packed-refs)|\\.svn/entries|\\.hg/requires|\\.bzr/branch|CVS/Entries)(?:[\"\\'?\\s]|$)"
+    desc: "Metadatos de control de versiones accesibles: permite reconstruir el codigo fuente."
+  - id: u-backup-file
+    sev: low
+    kw: [".sql", ".bak", ".backup", ".old", ".orig", ".swp", ".dump", ".tgz"]
+    rx: "(?i)/([a-z0-9_.\\-]{2,60})\\.(?:sql|sql\\.gz|dump|bak|backup|old|orig|swp|tar\\.gz|tgz)(?:[\"\\'?\\s]|$)"
+    desc: "Fichero de copia de seguridad o volcado servido en el directorio web."
+  - id: u-secret-file-ref
+    sev: medium
+    kw: [".env", "secrets.json", "credentials.json", "service-account.json", "config.json"]
+    rx: "(?i)/(\\.env(?:\\.[a-z]{2,12})?|\\.env\\.local|\\.env\\.production|secrets\\.json|credentials\\.json|service-account\\.json)(?:[\"\\'?\\s]|$)"
+    desc: "Referencia a fichero de entorno o credenciales."
+  - id: u-metadata-file
+    sev: low
+    kw: [".ds_store", ".idea/", ".vscode/", "thumbs.db"]
+    rx: "(?i)(?:\\.DS_Store|/\\.idea/|/\\.vscode/|Thumbs\\.db)"
+    desc: "Fichero de metadatos de editor o sistema operativo expuesto."
+  - id: u-dom-sink-innerhtml
+    sev: low
+    kw: ["innerhtml", "outerhtml"]
+    rx: "(?i)\\.(?:innerHTML|outerHTML)\\s*=\\s*([a-z_$][\\w$.\\[\\]\\'\"]{0,60})"
+    desc: "Asignacion a innerHTML/outerHTML: sink clasico de DOM XSS."
+  - id: u-document-write
+    sev: low
+    kw: ["document.write"]
+    rx: "(?i)document\\.write(?:ln)?\\s*\\(\\s*([^)]{1,120})\\)"
+    desc: "document.write con contenido dinamico: sink de DOM XSS."
+  - id: u-token-in-storage
+    sev: medium
+    kw: ["localstorage", "sessionstorage"]
+    rx: "(?i)(?:localStorage|sessionStorage)\\.setItem\\s*\\(\\s*[\"\\'][^\"\\']{0,40}(?:token|jwt|auth|session)[^\"\\']{0,20}[\"\\']\\s*,\\s*([a-z_$][\\w$.]{0,60})"
+    desc: "Token de sesion almacenado en localStorage/sessionStorage: expuesto a cualquier XSS."
+  - id: u-token-in-url-js
+    sev: medium
+    kw: ["access_token=", "?token=", "&token=", "?jwt="]
+    rx: "(?i)[\"\\'`][^\"\\'`]{0,80}[?&](?:token|access_token|jwt|auth)=[\"\\'`]\\s*\\+"
+    desc: "Token concatenado a una URL en JavaScript: acaba en logs, Referer e historial."
+  - id: u-cors-wildcard-cred
+    sev: high
+    kw: ["access-control-allow-origin"]
+    rx: "(?i)access-control-allow-origin:\\s*\\*[^\\n]{0,200}\\n?[^\\n]{0,200}access-control-allow-credentials:\\s*true"
+    desc: "CORS con comodin y credenciales: cualquier origen lee respuestas autenticadas."
+  - id: u-http-form-action
+    sev: medium
+    kw: ["<form"]
+    rx: "(?i)<form[^>]{0,300}action\\s*=\\s*[\"\\']http://[^\"\\']{0,200}"
+    desc: "Formulario que envia datos por HTTP en claro."
+  - id: u-http-script-src
+    sev: high
+    kw: ["<script"]
+    rx: "(?i)<script[^>]{0,300}src\\s*=\\s*[\"\\']http://[^\"\\']{0,200}"
+    desc: "Script cargado por HTTP en claro: ejecucion de codigo de terceros en la pagina."
+  - id: u-http-iframe-src
+    sev: medium
+    kw: ["<iframe"]
+    rx: "(?i)<iframe[^>]{0,300}src\\s*=\\s*[\"\\']http://[^\"\\']{0,200}"
+    desc: "Iframe cargado por HTTP en claro."
+  - id: u-js-uri-href
+    sev: low
+    kw: ["javascript:"]
+    rx: "(?i)href\\s*=\\s*[\"\\']javascript:[^\"\\']{0,120}"
+    desc: "Enlace javascript: en el HTML."
+  - id: u-metadata-ip
+    sev: medium
+    kw: ["169.254.169.254"]
+    rx: "\\b(169\\.254\\.169\\.254)\\b"
+    desc: "Endpoint de metadatos de instancia cloud: via SSRF entrega credenciales del rol."
+  - id: u-localhost-url
+    sev: low
+    kw: ["localhost", "127.0.0.1", "0.0.0.0", "[::1]"]
+    rx: "(?i)https?://(?:localhost|127\\.0\\.0\\.1|0\\.0\\.0\\.0|\\[::1\\])(?::\\d{1,5})?(/[^\\s\"\\'<>]{0,80})?"
+    desc: "URL a localhost incrustada en el cliente: revela topologia interna."
+  - id: u-s3-bucket-host
+    sev: low
+    kw: [".amazonaws.com"]
+    rx: "(?i)\\b([a-z0-9][a-z0-9.\\-]{2,61})\\.s3(?:[.\\-][a-z0-9\\-]{2,20})?\\.amazonaws\\.com"
+    desc: "Bucket S3 referenciado: candidato a listado publico."
+  - id: u-gcs-bucket-host
+    sev: low
+    kw: ["storage.googleapis.com"]
+    rx: "(?i)storage\\.googleapis\\.com/([a-z0-9][a-z0-9._\\-]{2,60})"
+    desc: "Bucket de Google Cloud Storage referenciado."
+  - id: u-azure-blob-host
+    sev: low
+    kw: [".blob.core.windows.net"]
+    rx: "(?i)([a-z0-9]{3,24})\\.blob\\.core\\.windows\\.net"
+    desc: "Cuenta de Azure Blob Storage referenciada."
+  - id: u-firebase-hosting-host
+    sev: low
+    kw: [".web.app", ".firebaseapp.com", ".appspot.com"]
+    rx: "(?i)([a-z0-9\\-]{4,40})\\.(?:web\\.app|firebaseapp\\.com|appspot\\.com)"
+    desc: "Hosting de Firebase o App Engine: candidato a lectura/escritura sin reglas."
+  - id: u-internal-host
+    sev: low
+    kw: [".internal", ".local", ".lan", ".corp", ".intranet", ".priv"]
+    rx: "(?i)https?://[a-z0-9\\-]{2,40}\\.(?:internal|local|lan|corp|intranet|priv)(?:[:\\/][^\\s\"\\'<>]{0,60})?"
+    desc: "Host interno filtrado en el contenido publico."
+  - id: u-php-error
+    sev: low
+    kw: ["on line", "fatal error", "parse error", "warning:"]
+    rx: "(?i)(?:Warning|Notice|Fatal error|Parse error):[^\\n]{0,160}on line\\s*\\d+"
+    desc: "Error de PHP con fichero y linea: divulgacion de rutas y logica."
+  - id: u-python-traceback
+    sev: low
+    kw: ["traceback (most recent call last)"]
+    rx: "Traceback \\(most recent call last\\):"
+    desc: "Traza de Python expuesta: divulgacion de rutas y versiones."
+  - id: u-java-stack-frame
+    sev: low
+    kw: [".java:"]
+    rx: "(?i)at (?:[a-z_$][\\w$]*\\.){2,}[A-Z][\\w$]*\\.(?:[a-z][\\w$]*)\\([A-Za-z0-9_$]*\\.java:\\d+\\)"
+    desc: "Traza de Java con paquetes y lineas: divulgacion de la version y del codigo."
+  - id: u-dotnet-exception
+    sev: low
+    kw: ["exception:"]
+    rx: "(?i)System\\.[A-Za-z.]{3,40}Exception:[^\\n]{0,120}"
+    desc: "Excepcion de .NET expuesta."
+  - id: u-filesystem-path
+    sev: low
+    kw: ["/var/www/", "/home/", "c:\\inetpub", "/usr/local/"]
+    rx: "(?i)(?:/var/www/[^\\s\"\\'<>]{3,80}|/home/[a-z0-9_]{2,30}/public_html[^\\s\"\\'<>]{0,60}|C:\\\\inetpub\\\\[^\\s\"\\'<>]{3,80}|/usr/local/[^\\s\"\\'<>]{3,80})"
+    desc: "Ruta absoluta del servidor filtrada."
+  - id: u-laravel-debug
+    sev: medium
+    kw: ["whoops", "vendor/laravel", "ignition"]
+    rx: "(?i)(?:Whoops!|vendor/laravel|Ignition[^\\n]{0,40}Exception)"
+    desc: "Laravel con el depurador activo."
+  - id: u-django-debug
+    sev: medium
+    kw: ["disallowedhost", "debug = true", "django.core.exceptions"]
+    rx: "(?i)(?:DisallowedHost|You.re seeing this error because you have DEBUG = True|django\\.core\\.exceptions)"
+    desc: "Django con DEBUG activo: vuelca ajustes y variables de entorno."
+  - id: u-rails-debug
+    sev: low
+    kw: ["actioncontroller::", "activerecord::"]
+    rx: "(?i)(?:ActionController::(?:RoutingError|UnknownFormat)|ActiveRecord::(?:StatementInvalid|RecordNotFound)|Rails\\.root:)"
+    desc: "Error de Rails con informacion interna."
+  - id: u-spring-whitelabel
+    sev: low
+    kw: ["whitelabel error page", "org.springframework."]
+    rx: "(?i)(?:Whitelabel Error Page|org\\.springframework\\.[A-Za-z.]{3,60}Exception)"
+    desc: "Spring Boot con la pagina de error por defecto o traza de framework."
+  - id: u-aspnet-error-page
+    sev: low
+    kw: ["server error in", "system.web."]
+    rx: "(?i)(?:Server Error in .{0,3}/. Application|System\\.Web\\.HttpUnhandledException)"
+    desc: "Error de ASP.NET con detalles de la aplicacion."
+  - id: u-swagger-ui
+    sev: low
+    kw: ["swagger-ui", "api-docs", "openapi.json", "swagger.json"]
+    rx: "(?i)(?:swagger-ui|/v2/api-docs|/v3/api-docs|openapi\\.json|swagger\\.json)"
+    desc: "Documentacion de API expuesta: entrega el mapa completo de endpoints."
+  - id: u-graphql-endpoint
+    sev: low
+    kw: ["/graphql", "/gql"]
+    rx: "(?i)[\"\\'](?:/[a-z0-9_\\-]{0,20})?(?:graphql|gql)[\"\\']"
+    desc: "Endpoint de GraphQL: candidato a introspeccion abierta."
+  - id: u-keycloak-realm-config
+    sev: low
+    kw: ["openid-configuration"]
+    rx: "(?i)/realms/[A-Za-z0-9_\\-]{2,40}/\\.well-known/openid-configuration"
+    desc: "Realm de Keycloak publicado: revela endpoints y flujos habilitados."
+  - id: u-geoserver-path
+    sev: low
+    kw: ["/geoserver/"]
+    rx: "(?i)/geoserver/(?:wfs|wms|wcs|rest|web)"
+    desc: "GeoServer expuesto: el WFS suele leerse sin autenticacion."
+  - id: u-ckan-action
+    sev: low
+    kw: ["/api/3/action/"]
+    rx: "(?i)/api/3/action/[a-z_]{3,40}"
+    desc: "API de CKAN expuesta: los paquetes de datos suelen ser publicos."
+  - id: u-jupyter-tree
+    sev: low
+    kw: ["jupyter", "/api/kernels"]
+    rx: "(?i)(?:jupyter|/api/kernels(?:pec)?|/tree\\?)"
+    desc: "Instancia de Jupyter referenciada: ejecucion de codigo si no pide token."
+  - id: u-curp-strict
+    sev: high
+    kw: ["curp"]
+    rx: "\\b([A-Z][AEIOUX][A-Z]{2}\\d{2}(?:0[1-9]|1[0-2])(?:0[1-9]|[12]\\d|3[01])[HM](?:AS|BC|BS|CC|CS|CH|CL|CM|DF|DG|GT|GR|HG|JC|MC|MN|MS|NT|NL|OC|PL|QT|QR|SP|SL|SR|TC|TS|TL|VZ|YN|ZS|NE)[B-DF-HJ-NP-TV-Z]{3}[A-Z0-9]\\d)\\b"
+    desc: "CURP con estructura valida: identificador unico de persona en Mexico."
+  - id: u-rfc-persona
+    sev: medium
+    nowin: true
+    kw: ["rfc"]
+    rx: "\\b([A-Z\u00d1&]{3,4}\\d{6}[A-Z0-9]{3})\\b"
+    desc: "RFC con estructura valida."
+  - id: u-phone-mx-context
+    sev: medium
+    kw: ["telefono", "teléfono", "celular", "whatsapp", "movil", "móvil"]
+    rx: "(?i)(?:tel[e\u00e9]fono|celular|whatsapp|m[o\u00f3]vil)\\D{0,20}(\\+?52)?[\\s\\-]?(\\(?\\d{2,3}\\)?[\\s.\\-]?\\d{3,4}[\\s.\\-]?\\d{4})"
+    desc: "Telefono mexicano con contexto explicito."
+  - id: u-role-in-client
+    sev: low
+    kw: ["isadmin", "is_admin", "role"]
+    rx: "(?i)(?:isAdmin|is_admin|role)\\s*[:=]\\s*(?:true|1|[\"\\']admin[\"\\'])"
+    desc: "Bandera de rol evaluada en el cliente: manipulable."
+  - id: u-debug-flag-client
+    sev: low
+    kw: ["debug", "verbosemode", "sandbox"]
+    rx: "(?i)(?:debug|verboseMode|sandbox|testMode)\\s*[:=]\\s*(?:true|1|[\"\\']true[\"\\'])"
+    desc: "Bandera de depuracion activa en el cliente."
+  - id: u-price-in-client
+    sev: info
+    kw: ["precio", "price", "amount", "total", "monto"]
+    rx: "(?i)(?:precio|price|amount|total|monto)\\s*[:=]\\s*(\\d{1,9}(?:\\.\\d{1,2})?)"
+    desc: "Importe calculado en el cliente: candidato a manipulacion de precio."
+  - id: u-generic-secret-assignment
+    sev: medium
+    kw: ["secret", "passwd", "password", "pwd", "apikey", "api_key", "access_key", "private_key", "client_secret"]
+    rx: "(?i)(?:secret|passwd|password|pwd|apikey|api_key|access_key|private_key|client_secret)\\s*[:=]\\s*[\"\\']([A-Za-z0-9+/=_\\-]{12,120})[\"\\']"
+    desc: "Asignacion de credencial generica en el codigo."
+  - id: u-bearer-literal
+    sev: high
+    kw: ["bearer "]
+    rx: "(?i)authorization[\"\\']?\\s*[:=]\\s*[\"\\']?bearer\\s+([A-Za-z0-9\\-._~+/]{16,400})"
+    desc: "Token Bearer literal en el codigo o en una respuesta."
+  - id: u-connection-string
+    sev: high
+    kw: ["://"]
+    rx: "(?i)((?:mongodb(?:\\+srv)?|postgres(?:ql)?|mysql|mariadb|redis|rediss|amqp|amqps|mssql|oracle|clickhouse|cassandra|neo4j|influxdb)://[^\\s\"\\'<>]{6,200})"
+    desc: "Cadena de conexion a base de datos con credenciales embebidas."
+  - id: u-jdbc-string
+    sev: high
+    kw: ["jdbc:"]
+    rx: "(?i)(jdbc:[a-z]{3,12}://[^\\s\"\\'<>]{6,200})"
+    desc: "Cadena JDBC expuesta."
+  - id: u-huggingface-token
+    sev: high
+    kw: ["hf_"]
+    rx: "\\b(hf_[A-Za-z0-9]{30,45})\\b"
+    desc: "Token de Hugging Face."
+  - id: u-anthropic-key
+    sev: critical
+    kw: ["sk-ant-"]
+    rx: "\\b(sk-ant-(?:api|admin)\\d{2}-[A-Za-z0-9_\\-]{80,140})\\b"
+    desc: "Clave de API de Anthropic."
+  - id: u-openai-modern-key
+    sev: critical
+    kw: ["sk-proj-", "sk-svcacct-", "sk-admin-"]
+    rx: "\\b(sk-(?:proj|svcacct|admin)-[A-Za-z0-9_\\-]{40,220})\\b"
+    desc: "Clave de API de OpenAI (formato nuevo)."
+  - id: u-groq-key
+    sev: high
+    kw: ["gsk_"]
+    rx: "\\b(gsk_[A-Za-z0-9]{40,70})\\b"
+    desc: "Clave de API de Groq."
+  - id: u-perplexity-key
+    sev: high
+    kw: ["pplx-"]
+    rx: "\\b(pplx-[A-Za-z0-9]{40,70})\\b"
+    desc: "Clave de API de Perplexity."
+  - id: u-replicate-token
+    sev: high
+    kw: ["r8_"]
+    rx: "\\b(r8_[A-Za-z0-9]{30,45})\\b"
+    desc: "Token de Replicate."
+  - id: u-vercel-token
+    sev: high
+    kw: ["vercel_"]
+    rx: "\\b(vercel_[A-Za-z0-9]{20,60})\\b"
+    desc: "Token de Vercel."
+  - id: u-netlify-token
+    sev: high
+    kw: ["nfp_"]
+    rx: "\\b(nfp_[A-Za-z0-9]{35,60})\\b"
+    desc: "Token de Netlify."
+  - id: gl2-azure-ad-client-secret
+    sev: high
+    kw: ["q~"]
+    rx: "(?:^|[\\\\\\'\"\\x60\\s>=:(,)])([a-zA-Z0-9_~.]{3}\\dQ~[a-zA-Z0-9_~.\\-]{31,34})(?:$|[\\\\\\'\"\\x60\\s<),])"
+    desc: "Client secret de Azure AD."
+  - id: gl2-curl-auth-header
+    sev: high
+    kw: ["curl"]
+    rx: "(?i)\\bcurl\\b[^\\n]{0,200}(?:-H|--header)\\s{0,5}[\"\\'](?:Authorization|(?:X-[a-z]+-)?(?:Api-?)?(?:Key|Token)):\\s{0,5}(?:Basic|Bearer|Token)?\\s{0,5}([\\w=~@.+\\-/]{8,})[\"\\']"
+    desc: "Credencial pasada en una cabecera con curl."
+  - id: gl2-curl-auth-user
+    sev: high
+    kw: ["curl"]
+    rx: "(?i)\\bcurl\\b[^\\n]{0,200}(?:-u|--user)\\s{0,5}[\"\\']?([^:\"\\'\\s]{3,}:[^\"\\'\\s]{3,})[\"\\']?"
+    desc: "Credencial pasada con curl -u."
+  - id: gl2-jwt
+    sev: medium
+    kw: ["eyj"]
+    rx: "\\b(eyJ[A-Za-z0-9_\\-]{10,}\\.eyJ[A-Za-z0-9_\\-]{10,}\\.[A-Za-z0-9_\\-]{10,})\\b"
+    desc: "JSON Web Token completo en el contenido."
+  - id: gl2-openshift-user-token
+    sev: high
+    kw: ["sha256~"]
+    rx: "\\b(sha256~[\\w\\-]{43})\\b"
+    desc: "Token de usuario de OpenShift."
+  - id: gl2-pkcs12-file
+    sev: medium
+    kw: [".p12", ".pfx"]
+    rx: "(?i)(?:^|/)([^/\\s\"\\'<>]{1,80}\\.p(?:12|fx))(?:\\?|[\"\\'\\s]|$)"
+    desc: "Fichero PKCS#12 referenciado: suele contener clave privada y certificado."
+  - id: gl2-sentry-org-token
+    sev: high
+    kw: ["sntrys_"]
+    rx: "\\b(sntrys_eyJ[A-Za-z0-9+/_\\-]{20,400})\\b"
+    desc: "Token de organizacion de Sentry."

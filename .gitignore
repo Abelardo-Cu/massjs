@@ -1,0 +1,23 @@
+__pycache__/
+*.pyc
+*.db
+*.db-shm
+*.db-wal
+*.log
+*.pack
+_exp/
+_partes/
+_evidencia/
+_rules_all/
+massjs/
+tmp/
+
+# build de Rust: solo se versiona el binario release que usa massjs
+uatools/target/*
+!uatools/target/release/
+uatools/target/release/*
+!uatools/target/release/uatools.exe
+
+tests/_work/
+_t_*/
+

@@ -1,0 +1,238 @@
+# generado por rules/gen2021.py — no editar a mano
+- id: ses-phpsessid
+  sev: medium
+  kind: exposed
+  kw: ['phpsessid']
+  rx: "(?i)\\bPHPSESSID=([a-z0-9]{26,32})"
+  desc: "ID de sesión PHP (suplantación si sigue viva)"
+
+- id: ses-jsessionid
+  sev: medium
+  kind: exposed
+  kw: ['jsessionid']
+  rx: "(?i)\\bjsessionid=([A-F0-9]{20,40})"
+  desc: "ID de sesión Java"
+
+- id: ses-aspnet-session
+  sev: medium
+  kind: exposed
+  kw: ['asp.net_sessionid']
+  rx: "(?i)ASP\\.NET_SessionId=([a-z0-9]{20,32})"
+  desc: "ID de sesión ASP.NET"
+
+- id: ses-aspnet-auth-cookie
+  sev: high
+  kind: exposed
+  kw: ['.aspxauth=']
+  rx: "(?i)\\.ASPXAUTH=([A-F0-9]{40,})"
+  desc: "Cookie de autenticación de formularios ASP.NET"
+
+- id: ses-aspnet-core-cookie
+  sev: high
+  kind: exposed
+  kw: ['.aspnetcore.cookies']
+  rx: "(?i)\\.AspNetCore\\.Cookies=([A-Za-z0-9_\\-]{40,})"
+  desc: "Cookie de autenticación ASP.NET Core"
+
+- id: ses-laravel
+  sev: medium
+  kind: exposed
+  kw: ['laravel_session']
+  rx: "(?i)laravel_session=([A-Za-z0-9%]{30,})"
+  desc: "Cookie de sesión de Laravel"
+
+- id: ses-codeigniter
+  sev: medium
+  kind: exposed
+  kw: ['ci_session']
+  rx: "(?i)ci_session=([a-z0-9]{26,40})"
+  desc: "Cookie de sesión de CodeIgniter"
+
+- id: ses-wordpress-logged
+  sev: high
+  kind: exposed
+  kw: ['wordpress_logged_in_']
+  rx: "(?i)(wordpress_logged_in_[a-f0-9]{8,12}=[^;\\s\\\"']{20,})"
+  desc: "Cookie de sesión de WordPress"
+
+- id: ses-woocommerce
+  sev: medium
+  kind: exposed
+  kw: ['wp_woocommerce_session_']
+  rx: "(?i)(wp_woocommerce_session_[a-f0-9]{8,12}=[^;\\s\\\"']{20,})"
+  desc: "Cookie de sesión de WooCommerce"
+
+- id: ses-express-session
+  sev: medium
+  kind: exposed
+  kw: ['connect.sid']
+  rx: "(?i)connect\\.sid=(s%3A[A-Za-z0-9_\\-%]{20,})"
+  desc: "Cookie de sesión de Express"
+
+- id: ses-generic-cookie-sid
+  sev: low
+  kind: exposed
+  kw: ['sessionid=']
+  rx: "(?i)\\bsessionid=([A-Za-z0-9_\\-]{20,60})"
+  desc: "Identificador de sesión genérico en URL o cabecera"
+
+- id: ses-cookie-password
+  sev: high
+  kind: exposed
+  kw: ['cookie']
+  rx: "(?i)Set-Cookie:[^\\n]{0,120}?(?:password|passwd|pwd|clave)=([^;\\s\\\"']{3,60})"
+  desc: "Cookie que transporta una contraseña"
+
+- id: ses-remember-token
+  sev: medium
+  kind: exposed
+  kw: ['remember_token']
+  rx: "(?i)remember_token=([A-Za-z0-9%_\\-]{20,})"
+  desc: "Token de recordar sesión"
+
+- id: ses-fedauth
+  sev: high
+  kind: exposed
+  kw: ['fedauth=']
+  rx: "(?i)FedAuth=([A-Za-z0-9_\\-]{40,})"
+  desc: "Cookie de federación (ADFS/Claims)"
+
+- id: ses-saml-response
+  sev: high
+  kind: exposed
+  kw: ['samlresponse=']
+  rx: "(?i)SAMLResponse=([A-Za-z0-9+/=]{80,})"
+  desc: "Aserción SAML en la URL (contiene identidad y a veces atributos)"
+
+- id: ses-saml-request
+  sev: low
+  kind: exposed
+  kw: ['samlrequest=']
+  rx: "(?i)SAMLRequest=([A-Za-z0-9+/=]{60,})"
+  desc: "Petición SAML en la URL"
+
+- id: ses-wsfed-result
+  sev: medium
+  kind: exposed
+  kw: ['wresult=']
+  rx: "(?i)wresult=([A-Za-z0-9+/=%]{80,})"
+  desc: "Resultado WS-Federation (token de identidad)"
+
+- id: ses-viewstate
+  sev: low
+  kind: exposed
+  kw: ['__viewstate']
+  rx: "(?i)__VIEWSTATE=([A-Za-z0-9+/=]{200,})"
+  desc: "ViewState de ASP.NET (a veces descifrable y con datos de sesión)"
+
+- id: ses-eventvalidation
+  sev: low
+  kind: exposed
+  kw: ['__eventvalidation']
+  rx: "(?i)__EVENTVALIDATION=([A-Za-z0-9+/=]{100,})"
+  desc: "EventValidation de ASP.NET"
+
+- id: ses-ntlm-token
+  sev: medium
+  kind: exposed
+  kw: ['tlrmtvntua']
+  rx: "\\b(TlRMTVNTUA[A-Za-z0-9+/=]{20,})"
+  desc: "Token NTLM en base64 (reutilizable en relay)"
+
+- id: ses-aws-signature
+  sev: medium
+  kind: exposed
+  kw: ['aws4-hmac-sha256 credential=']
+  rx: "(?i)AWS4-HMAC-SHA256\\s+Credential=([A-Z0-9/]{16,})"
+  desc: "Credencial en una firma SigV4 (expone el access key id)"
+
+- id: ses-azure-sas
+  sev: high
+  kind: exposed
+  kw: ['sig=']
+  rx: "(?i)\\bsv=\\d{4}-\\d{2}-\\d{2}[^\\s\\\"'<]{0,200}?&sig=([A-Za-z0-9%+/=]{20,})"
+  desc: "Firma SAS de Azure (acceso temporal a blobs o colas)"
+
+- id: ses-oauth-consumer-key
+  sev: medium
+  kind: exposed
+  kw: ['oauth_consumer_key']
+  rx: "(?i)oauth_consumer_key=([A-Za-z0-9]{16,})"
+  desc: "Consumer key de OAuth 1.0a"
+
+- id: ses-oauth-token-secret
+  sev: high
+  kind: exposed
+  kw: ['oauth_token_secret']
+  rx: "(?i)oauth_token_secret=([A-Za-z0-9]{16,})"
+  desc: "Token secret de OAuth 1.0a (firma peticiones en nombre del usuario)"
+
+- id: ses-cas-ticket
+  sev: medium
+  kind: exposed
+  kw: ['st-']
+  rx: "\\b(ST-[0-9]{4,}-[A-Za-z0-9_\\-]{10,})"
+  desc: "Ticket de servicio CAS"
+
+- id: ses-shibboleth
+  sev: medium
+  kind: exposed
+  kw: ['_shibsession_']
+  rx: "(?i)(_shibsession_[a-f0-9]{8,16}=[^;\\s\\\"']{10,})"
+  desc: "Sesión de Shibboleth"
+
+- id: ses-play-framework
+  sev: medium
+  kind: exposed
+  kw: ['play_session']
+  rx: "(?i)PLAY_SESSION=([A-Za-z0-9_\\-%]{30,})"
+  desc: "Sesión de Play Framework"
+
+- id: ses-rack
+  sev: medium
+  kind: exposed
+  kw: ['rack.session']
+  rx: "(?i)rack\\.session=([A-Za-z0-9_\\-%]{30,})"
+  desc: "Sesión de Rack/Rails"
+
+- id: ses-spring-remember
+  sev: medium
+  kind: exposed
+  kw: ['remember-me']
+  rx: "(?i)remember-me=([A-Za-z0-9%_\\-]{20,})"
+  desc: "Cookie remember-me de Spring Security"
+
+- id: ses-localstorage-token
+  sev: medium
+  kind: exposed
+  kw: ['localstorage.setitem']
+  rx: "(?i)localStorage\\.setItem\\(\\s*[\\\"'](?:access_?token|id_?token|refresh_?token|jwt|token)[\\\"']\\s*,\\s*[^)]{10,}"
+  desc: "Token guardado en localStorage (robable por XSS)"
+
+- id: ses-sessionstorage-token
+  sev: medium
+  kind: exposed
+  kw: ['sessionstorage.setitem']
+  rx: "(?i)sessionStorage\\.setItem\\(\\s*[\\\"'](?:access_?token|id_?token|jwt|auth)[\\\"']\\s*,\\s*[^)]{10,}"
+  desc: "Token guardado en sessionStorage"
+
+- id: ses-document-cookie-write
+  sev: low
+  kind: exposed
+  kw: ['document.cookie']
+  rx: "(?i)document\\.cookie\\s*=\\s*[^;]{10,}?(?:token|session|auth|pass)"
+  desc: "Escritura de cookie de sesión desde JavaScript (sin HttpOnly)"
+
+- id: ses-basic-in-url
+  sev: medium
+  kind: exposed
+  kw: ['user=']
+  rx: "(?i)[?&]user=([^&\\s\\\"'<]{2,40})&(?:pass|password|pwd)=([^&\\s\\\"'<]{2,40})"
+  desc: "Usuario y contraseña en la query string"
+
+- id: ses-api-key-header
+  sev: medium
+  kind: exposed
+  kw: ['x-api-key']
+  rx: "(?i)x-api-key[\\\"']?\\s*[:=]\\s*[\\\"']([A-Za-z0-9_\\-]{16,})[\\\"']"
+  desc: "API key en una cabecera del frontend"
