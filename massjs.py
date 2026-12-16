@@ -98,6 +98,8 @@ TO_READ = 12.0
 # escribe los facts en crudo; cualquier etapa posterior (contexto, flujo...)
 # sube este numero y queda sellado en facts.analysis_version (Fase 0).
 ANALISIS = os.environ.get("MASSJS_ANALISIS") or "base"
+# M16: store content-addressed (None = apagado). Se crea en main() con --store.
+STORE = None
 
 
 def _pide(esq, host, camino, tope, to_conn, to_read):
@@ -601,6 +603,7 @@ def pack_stream(path: Path, lotes: list[dict]) -> tuple[dict, int]:
     los facts por dominio sigan siendo comparables con el modo aislado.
     """
     sha_de, vistos, n = {}, set(), 0
+    cuerpos = {}
     path.parent.mkdir(parents=True, exist_ok=True)
     with path.open("wb") as f:
         for r in lotes:
@@ -613,11 +616,14 @@ def pack_stream(path: Path, lotes: list[dict]) -> tuple[dict, int]:
                         sha_de[sha].append(etiqueta)
                     continue
                 vistos.add(sha)
+                cuerpos[sha] = body
                 f.write(b"\n<<<SHA:" + sha.encode() + b">>>\n")
                 f.write(body)
                 f.write(b"\n<<<END>>>\n")
                 sha_de[sha] = [etiqueta]
                 n += 1
+    if STORE is not None:
+        STORE.guarda(sha_de, cuerpos)
     return sha_de, n
 
 
@@ -693,8 +699,17 @@ def main():
                          "Swagger, Actuator). Solo lectura; off por defecto")
     ap.add_argument("--breadth-dir", default="",
                     help="carpeta del jsonl de hallazgos (defecto WORK)")
+    ap.add_argument("--store", default="",
+                    help="M16: directorio del blob store content-addressed; "
+                         "guarda los bytes de cada tanda para re-analizar sin red")
+    ap.add_argument("--store-max", type=float, default=50.0,
+                    help="tope blando del store en GB (por defecto 50)")
     ap.add_argument("--json", help="escribir el resumen aqui")
     a = ap.parse_args()
+    global STORE
+    if a.store:
+        from scanner import store as _st
+        STORE = _st.Store(a.store, max_bytes=int(a.store_max * (1 << 30)))
 
     doms = list(a.dominios)
     if a.lote:

@@ -1,5 +1,15 @@
 # Changelog — MassJS
 
+## v5.0.0-dev · M16 blob store content-addressed (2026-12-15)
+
+- **`scanner/store.py`**: store por sha `<DIR>/blobs/<sha[:2]>/<sha>.z` (zlib 6)
+  + índice `<DIR>/index.db` con `blobs_v2` y `blob_origin`; `--store DIR`
+  (tope blando `--store-max`, def. 50 GB) integrado en `pack_stream()`.
+  `_corre_csv.py` lo acepta por `STORE` / `STORE_MAX`.
+- Medido en 6 dominios: 18 blobs, 625 535 → 171 577 B (3,65×). Re-escaneo
+  offline del pack exportado: **472/472 facts idénticos**.
+- Prueba `tests/test_store.py`; doc `docs/M16_STORE.md`.
+
 ## v5.0.0-dev · Fase 0: fixes de medicion (2026-12-15)
 
 - **Sin tope de 40 criticos**: `reporta()` y `reporta_lote()` ya no recortan

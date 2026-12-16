@@ -84,7 +84,9 @@ def main():
              "--js", JS, "--par", PAR, "--batch", BATCH, "--overlap", "2",
              "--to-con", os.environ.get("TO_CON","2"), "--to-read", os.environ.get("TO_READ","8"),
              "--dns-hilos", "900", "--tcp-hilos", TCP_HILOS,
-             "--json", destino],
+             "--json", destino]
+            + (["--store", os.environ["STORE"]] if os.environ.get("STORE") else [])
+            + (["--store-max", os.environ["STORE_MAX"]] if os.environ.get("STORE_MAX") else []),
             cwd=HERE, capture_output=True, text=True, encoding="utf-8", errors="replace",
             env={**os.environ, "PYTHONIOENCODING": "utf-8",
                  "MASSJS_FACTS": os.environ["MASSJS_FACTS"]},
