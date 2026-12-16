@@ -1,5 +1,18 @@
 # Changelog — MassJS
 
+## v5.0.0-dev · M18 score compuesto (2026-12-15)
+
+- **`scanner/score.py`**: `score = capability_weight(M3) × rareza × factor_validación`,
+  con huecos para M8/M10/recencia a 1.0. `rareza = ln(N_prov/(df+1))/ln N_prov`;
+  `N_prov` = valores distintos del proveedor en el lote; `df` = dominios del valor.
+  `public_by_design` → 0 (nunca en top 100). CLI `--triage`, `--facts` (JOIN blobs),
+  `--capacidades`, `--validaciones`, `--top`.
+- Medición sobre `triage.json` (597 pares, 76 reales): sin M14 precision@top1 % = 0;
+  **con factor de validación = 1,0 (6/6), cero públicos en top 100**, recall 7,9 %
+  en el top 1 % (el ranking no descarta). Sobre `_facts/batch00000.db` (28 540 pares)
+  el top sin validar lo copan FP de reglas genéricas: el score hereda errores de M3.
+- Pruebas `tests/test_score.py` (10/10); doc `docs/M18_SCORE.md`.
+
 ## v5.0.0-dev · M14 despachador de validación con caché (2026-12-15)
 
 - **`scanner/verify_dispatch.py`**: despacho sólo-lectura por familia (33 oráculos:
