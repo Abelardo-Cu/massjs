@@ -59,6 +59,12 @@ Banderas principales (todas las instrucciones de detalle están en `python massj
   y prueba TCP.
 - `--archivo`: si el sitio no responde, sacar el HTML de Common Crawl (baja por rangos).
 - `--breadth`: M12 verificación de precondiciones en vivo (solo lectura).
+- `--diff [--estado PATH]`: M19 motor de diff entre pasadas; estado SQLite por
+  dominio (`manifest_hash`, ETag/Last-Modified, firma de portada `home_sig`,
+  `home_sha`, blobs y enlaces). Con 304 o portada igual no se re-escanea; con
+  cambio solo se escanea el delta de blobs (`docs/M19_DIFF.md`).
+- `--adaptativo`: M20 parada adaptativa del presupuesto de secciones (grupos
+  de 2; 2 grupos sin señales nuevas cortan; por defecto off).
 - `--json PATH`: escribe el resumen por dominio.
 
 ## Salidas

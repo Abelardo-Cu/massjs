@@ -23,3 +23,7 @@ _t_*/
 
 _val/
 validations.db
+# temporales de sondeo y resultados de banco
+_t_*.py
+bench/_*.json
+bench/_*.txt

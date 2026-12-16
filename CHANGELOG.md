@@ -1,5 +1,33 @@
 # Changelog — MassJS
 
+## v5.0.0-dev · M19 motor de diff entre pasadas (2026-12-16)
+
+- **`scanner/estado.py`**: estado SQLite por hilo con `domain_state`
+  (manifest_hash, ruleset_version, analysis_version, last_scan, last_change,
+  home_etag, home_lm, home_sig, base_url, home_sha),
+  `domain_blob(domain, sha, url, first_seen, last_seen)` y
+  `domain_link(domain, url, first_seen, last_seen)`; migración in situ de
+  `home_sha` con `ALTER TABLE`. `guarda()` hace UPSERT y `toca()` actualiza
+  solo validadores/última pasada.
+- **`massjs.py --diff [--estado PATH]`**: GET condicional con
+  `If-None-Match`/`If-Modified-Since`; 304 o `home_sha` igual → `sin_cambios`
+  (1 petición); `home_sig` = sha256 de los `<script src>` ordenados (medido
+  estable 57/57 en 57 pares de portadas) → modo `solo_home` (escanea portada
+  + enlaces nuevos, sin bajar JS); cambio real → pasada completa reutilizando
+  el cuerpo ya bajado. Solo se escanea el delta de blobs por sha contra
+  `domain_blob`; al final se guarda el estado nuevo. `ruleset_version` o
+  `analysis_version` distintos → no comparable (pasada completa).
+- **Medición** (`bench/urls_200.txt`, `--paginas 10 --js 8 --par 48 --batch 300
+  --overlap 2`, 2026-12-16): pasada 1 1 663 peticiones / 198 filas / 172 124
+  facts / 97 critical / 1 260 high; pasada 2 **246 peticiones** / 196 filas /
+  121 `sin_cambios` / 71 ok / 12 333 facts / 0 critical / 24 high →
+  **−85,2 % de peticiones (6,76×)**, por encima de la compuerta ≥80 %.
+  Trayectoria v1 1 520→484 (−68,2 %), v2 1 494→482, v3 1 505→619 (corregido:
+  `base_url` final tras redirección + `domain_link`), v4 1 663→246.
+- Pruebas `tests/test_estado.py` (18/18) y `tests/test_diff.py` (36/36, con
+  casos de 304, delta de portada, delta de JS, solo_home y enlace nuevo);
+  doc `docs/M19_DIFF.md`.
+
 ## v5.0.0-dev · M10 sintetizador de endpoints JS/HTML (2026-12-16)
 
 - **`scanner/synth.py`**: reconstruye llamadas de red declaradas en el código

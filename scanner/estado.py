@@ -46,6 +46,13 @@ CREATE TABLE IF NOT EXISTS domain_blob(
   last_seen INTEGER,
   PRIMARY KEY(domain, sha)
 );
+CREATE TABLE IF NOT EXISTS domain_link(
+  domain TEXT NOT NULL,
+  url TEXT NOT NULL,
+  first_seen INTEGER,
+  last_seen INTEGER,
+  PRIMARY KEY(domain, url)
+);
 """
 COLS = ("domain", "manifest_hash", "ruleset_version", "analysis_version",
         "last_scan", "last_change", "home_etag", "home_lm", "home_sig",
@@ -170,4 +177,35 @@ class Estado:
         c = self._c()
         c.execute("delete from domain_state where domain=?", (domain,))
         c.execute("delete from domain_blob where domain=?", (domain,))
+        try:
+            c.execute("delete from domain_link where domain=?", (domain,))
+        except sqlite3.OperationalError:
+            pass
         c.commit()
+
+    def links(self, domain: str) -> set[str]:
+        """Enlaces ya vistos (portadas anteriores y secciones visitadas)."""
+        c = self._c()
+        try:
+            return {r[0] for r in c.execute(
+                "select url from domain_link where domain=?", (domain,))}
+        except sqlite3.OperationalError:
+            return set()
+
+    def guarda_links(self, domain: str, urls, ts: int | None = None) -> None:
+        """Registra enlaces vistos (union con los ya guardados)."""
+        ts = int(time.time() if ts is None else ts)
+        c = self._c()
+        try:
+            c.executemany(
+                "insert into domain_link(domain, url, first_seen, last_seen)"
+                " values(?,?,?,?) on conflict(domain, url) do update set"
+                " last_seen=excluded.last_seen",
+                [(domain, u[:2000], ts, ts) for u in urls if u])
+            c.commit()
+        except sqlite3.OperationalError:
+            try:
+                c.rollback()
+            except Exception:
+                pass
+            raise

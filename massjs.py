@@ -162,7 +162,7 @@ def _pide(esq, host, camino, tope, to_conn, to_read, extra=None):
 
 
 def baja_vivo(url: str, tope: int = 3_000_000, to_conn=None, to_read=None, saltos: int = 3,
-              con_cab: bool = False):
+              con_cab: bool = False, con_final: bool = False):
     """GET directo al objetivo. Sin reintentos: si falla, se pierde y ya.
 
     Probado y refutado (rama exp/massjs-batch): reutilizar la conexion por host
@@ -184,6 +184,8 @@ def baja_vivo(url: str, tope: int = 3_000_000, to_conn=None, to_read=None, salto
             return None
         st, cab, cuerpo = r
         if st == 200:
+            if con_final:
+                return (cuerpo, cab, u) if con_cab else (cuerpo, u)
             if con_cab:
                 return cuerpo, cab
             return cuerpo
@@ -326,6 +328,91 @@ def _senales_pagina(body: bytes, url: str, dominio: str, vistos_src: set,
     return aporte
 
 
+EXCLUIR_SEC = ("css", "js", "img", "images", "fonts", "assets", "media",
+               "wp-content", "wp-includes", "static", "uploads", "build")
+
+
+def _hrefs_home(base: str, body: bytes) -> set[str]:
+    """Enlaces same-site de una pagina, normalizados a scheme://host/path."""
+    txt = body.decode("utf-8", "replace")
+    host0 = urllib.parse.urlparse(base).netloc.lower()
+    out = set()
+    for m in RX_A.finditer(txt):
+        h = m.group(1).strip()
+        if not h or h.startswith(("mailto:", "tel:", "javascript:", "data:", "#")):
+            continue
+        if h.startswith("//"):
+            h = "https:" + h
+        u = urllib.parse.urljoin(base, h)
+        try:
+            pu = urllib.parse.urlparse(u)
+        except Exception:
+            continue
+        host = (pu.netloc or "").lower()
+        if pu.scheme not in ("http", "https"):
+            continue
+        if not (host == host0 or host.endswith("." + host0) or host0.endswith("." + host)):
+            continue
+        out.add(f"{pu.scheme}://{host}{pu.path or '/'}")
+    return out
+
+
+def _candidatos(base: str, cuerpo: bytes, k: int,
+                vistos_links: set | None = None) -> list[str]:
+    """Hasta k secciones de primer nivel a partir de los enlaces de `cuerpo`.
+
+    Si `vistos_links` viene dado, solo devuelve secciones cuya URL no este en
+    ese conjunto (las ya vistas en portadas anteriores o ya visitadas).
+    """
+    if k <= 0:
+        return []
+    txt = cuerpo.decode("utf-8", "replace")
+    host0 = urllib.parse.urlparse(base).netloc.lower()
+    cand, vistos = [], set()
+    for m in RX_A.finditer(txt):
+        h = m.group(1).strip()
+        if not h or h.startswith(("mailto:", "tel:", "javascript:", "data:", "#")):
+            continue
+        if h.startswith("//"):
+            h = "https:" + h
+        u = urllib.parse.urljoin(base, h)
+        try:
+            pu = urllib.parse.urlparse(u)
+        except Exception:
+            continue
+        if pu.scheme not in ("http", "https"):
+            continue
+        host = (pu.netloc or "").lower()
+        if not (host == host0 or host.endswith("." + host0) or host0.endswith("." + host)):
+            continue
+        seg = (pu.path or "/").strip("/").split("/")[0]
+        if not seg or seg in vistos or seg in EXCLUIR_SEC:
+            continue
+        cu = f"{pu.scheme}://{host}/{seg}"
+        if vistos_links is not None and cu in vistos_links:
+            continue
+        vistos.add(seg)
+        cand.append(cu)
+        if len(cand) >= k:
+            break
+    return cand
+
+
+def _guarda_links(dominio: str, base: str, home_body: bytes, urls=()) -> None:
+    """Registra en `domain_link` los enlaces de la portada, las secciones
+    candidatas (todas, no solo las bajadas: una seccion de primer nivel ya
+    conocida no es "nueva" en la pasada siguiente) y las URLs bajadas."""
+    if not (DIFF and ESTADO is not None) or not home_body:
+        return
+    try:
+        s = _hrefs_home(base, home_body)
+        s.update(_candidatos(base, home_body, 500))
+        s.update(u for u in urls if u)
+        ESTADO.guarda_links(dominio, s)
+    except Exception:
+        pass
+
+
 def vivo_paginas_cab(dominio: str, n: int, procs: int = 8, previo=None,
                      adaptativo=None):
     """Portada + hasta n-1 secciones de primer nivel, con sus cabeceras.
@@ -342,48 +429,22 @@ def vivo_paginas_cab(dominio: str, n: int, procs: int = 8, previo=None,
         cabs[base] = cab_slim(hcab or {})
     else:
         base = f"https://{dominio}/"
-        r = baja_vivo(base, con_cab=True) or baja_vivo(f"http://{dominio}/", con_cab=True)
+        r = (baja_vivo(base, con_cab=True, con_final=True)
+             or baja_vivo(f"http://{dominio}/", con_cab=True, con_final=True))
         if not r:
             return [], {}
-        home, hcab = r
+        home, hcab, base_fin = r
+        if base_fin:
+            base = base_fin
         cabs[base] = cab_slim(hcab)
     out = [(base, home)]
     if n <= 1:
         return out, cabs
-    txt = home.decode("utf-8", "replace")
-    host0 = urllib.parse.urlparse(base).netloc.lower()
-    cand, vistos = [], set()
-    for m in RX_A.finditer(txt):
-        h = m.group(1).strip()
-        if not h or h.startswith(("mailto:", "tel:", "javascript:", "data:", "#")):
-            continue
-        if h.startswith("//"):
-            h = "https:" + h
-        # Acepta rutas relativas Y URLs absolutas del mismo sitio. Antes solo
-        # entraban las que empiezan por "/", asi que en cualquier CMS que
-        # publique enlaces absolutos (WordPress con URL completa, la mayoria)
-        # se quedaba en la portada: 83 % de los 12 482 dominios del corpus
-        # salieron con html=1 por este motivo, uanl.mx entre ellos.
-        u = urllib.parse.urljoin(base, h)
-        try:
-            pu = urllib.parse.urlparse(u)
-        except Exception:
-            continue
-        if pu.scheme not in ("http", "https"):
-            continue
-        host = pu.netloc.lower()
-        if not (host == host0 or host.endswith("." + host0) or host0.endswith("." + host)):
-            continue
-        seg = (pu.path or "/").strip("/").split("/")[0]
-        if not seg or seg in vistos:
-            continue
-        if seg in ("css", "js", "img", "images", "fonts", "assets", "media",
-                   "wp-content", "wp-includes", "static", "uploads", "build"):
-            continue
-        vistos.add(seg)
-        cand.append(f"{pu.scheme}://{host}/{seg}")
-        if len(cand) >= n - 1:
-            break
+    # Acepta rutas relativas Y URLs absolutas del mismo sitio: antes solo
+    # entraban las que empiezan por "/", asi que cualquier CMS que publique
+    # enlaces absolutos se quedaba en la portada (83 % de 12 482 dominios del
+    # corpus salieron con html=1; uanl.mx entre ellos).
+    cand = _candidatos(base, home, n - 1)
     def _baja(u):
         r = baja_vivo(u, con_cab=True)
         return (u, r[0], r[1]) if r else (u, None, None)
@@ -585,18 +646,16 @@ def version_reglas() -> str:
 
 
 def _firma_home(body: bytes) -> str:
-    """Firma estructural de portada (M19): scripts src + enlaces del HTML.
+    """Firma de portada (M19): solo los scripts src del HTML.
 
-    Medido en 57 pares de portada: la longitud cambia en 13 de 57 (nonces,
-    contadores, banners) y con ella la firma vieja (`srcs+len`); `srcs+hrefs`
-    fue estable en 57/57. La longitud no entra.
+    Medido en 57 pares de portada: `srcs` fue estable 57/57; la longitud
+    cambia en 13 de 57 (nonces, contadores) y los hrefs rotan en carruseles
+    y listados de noticias. Los hrefs se siguen aparte en `domain_link` para
+    detectar solo las secciones nuevas.
     """
     txt = body.decode("utf-8", "replace")
     srcs = sorted({m.group(1).strip() for m in RX_SRC.finditer(txt)})
-    hrefs = sorted({hre for m in RX_A.finditer(txt) for hre in [urllib.parse.urljoin(
-        "http://_/", m.group(1).strip()).split("?")[0].split("#")[0]]})
-    return hashlib.sha256(
-        ("\n".join(srcs) + "\n||\n" + "\n".join(hrefs)).encode("utf-8", "replace")).hexdigest()
+    return hashlib.sha256("\n".join(srcs).encode("utf-8", "replace")).hexdigest()
 
 
 def _sin_cambios(dominio: str, t0: float) -> dict:
@@ -654,6 +713,7 @@ def _diff_preparar(dominio: str, t0: float):
     if st == 200 and cuerpo:
         sig = _firma_home(cuerpo)
         hdr = cab_slim(cab)
+        base_final = _final or base_url
         sha = hashlib.sha256(cuerpo).hexdigest()
         mismo_sig = bool(est.get("home_sig") and sig == est.get("home_sig"))
         mismo_sha = bool(est.get("home_sha") and sha == est.get("home_sha"))
@@ -672,12 +732,16 @@ def _diff_preparar(dominio: str, t0: float):
             except Exception:
                 pass
             return _sin_cambios(dominio, t0), None, est, True, False
-        if mismo_sig and not cambio_por_etag:
-            # Mismo esqueleto de scripts/enlaces, bytes distintos (nonce,
-            # contador): solo la portada nueva, sin secciones ni JS.
-            return None, (base_url, cuerpo, hdr), est, True, True
+        if cambio_por_etag and mismo_sha:
+            # Mismo cuerpo pero ETag nuevo: pudo cambiar solo el JS -> full.
+            return None, (base_final, cuerpo, hdr), est, True, False
+        if mismo_sig:
+            # Mismos scripts src, bytes distintos (nonce, contador, carrusel):
+            # solo la portada nueva + secciones que aparezcan como enlace
+            # nuevo, sin volver a bajar JS.
+            return None, (base_final, cuerpo, hdr), est, True, True
         # La portada cambio de verdad: se reutiliza el cuerpo ya bajado.
-        return None, (base_url, cuerpo, hdr), est, True, False
+        return None, (base_final, cuerpo, hdr), est, True, False
     return None, None, est, True, False
 
 
@@ -868,6 +932,21 @@ def procesa(dominio: str, crawls: list[str], paginas: int, njs: int, procs: int,
     t_a = time.time()
     htmls, cabs = vivo_paginas_cab(dominio, 1 if solo_home else paginas, procs,
                                    previo=previo)
+    if solo_home and paginas > 1 and htmls:
+        try:
+            vistos_l = ESTADO.links(dominio) if (DIFF and ESTADO is not None) else set()
+        except Exception:
+            vistos_l = set()
+        cand = _candidatos(htmls[0][0], htmls[0][1], paginas - 1, vistos_l)
+        if cand:
+            def _baja_sec(u):
+                r = baja_vivo(u, con_cab=True)
+                return (u, r[0], r[1]) if r else (u, None, None)
+            with ThreadPoolExecutor(max_workers=procs) as ex:
+                for u, b, hc in ex.map(_baja_sec, cand):
+                    if b and len(b) > 300:
+                        htmls.append((u, b))
+                        cabs[u] = cab_slim(hc)
     t_red = time.time() - t_a
     t_idx = 0.0
     if not htmls and archivo:
@@ -886,6 +965,7 @@ def procesa(dominio: str, crawls: list[str], paginas: int, njs: int, procs: int,
     t_html = t_red + t_idx
     if not htmls:
         return {"dominio": dominio, "error": "sin HTML", "seg": round(time.time() - t0, 2)}
+    _guarda_links(dominio, htmls[0][0], htmls[0][1], [u for u, _ in htmls])
 
     ranking, inline = extrae(htmls, dominio)
     elegidos = [] if solo_home else [u for u, s in ranking[:njs]]
@@ -972,8 +1052,24 @@ def procesa_fetch(dominio: str, paginas: int, njs: int, procs: int):
         return res_sc
     htmls, cabs = vivo_paginas_cab(dominio, 1 if solo_home else paginas, procs,
                                    previo=previo)
+    if solo_home and paginas > 1 and htmls:
+        try:
+            vistos_l = ESTADO.links(dominio) if (DIFF and ESTADO is not None) else set()
+        except Exception:
+            vistos_l = set()
+        cand = _candidatos(htmls[0][0], htmls[0][1], paginas - 1, vistos_l)
+        if cand:
+            def _baja_sec(u):
+                r = baja_vivo(u, con_cab=True)
+                return (u, r[0], r[1]) if r else (u, None, None)
+            with ThreadPoolExecutor(max_workers=procs) as ex:
+                for u, b, hc in ex.map(_baja_sec, cand):
+                    if b and len(b) > 300:
+                        htmls.append((u, b))
+                        cabs[u] = cab_slim(hc)
     if not htmls:
         return {"dominio": dominio, "error": "sin HTML", "seg": round(time.time() - t0, 2)}
+    _guarda_links(dominio, htmls[0][0], htmls[0][1], [u for u, _ in htmls])
     t_h = time.time() - t0
     ranking, inline = extrae(htmls, dominio)
     elegidos = [] if solo_home else [u for u, s in ranking[:njs]]

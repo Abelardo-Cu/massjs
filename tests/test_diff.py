@@ -182,6 +182,21 @@ chk(M.PET["n"] - n0 == 1, f"9: solo_home = 1 peticion (vio {M.PET['n'] - n0})")
 chk(len(rd2.get("piezas", [])) == 1, f"9: delta de 1 blob (vio {len(rd2.get('piezas', []))})")
 chk(not any(et.split("\t", 1)[-1].endswith(".js") for et, _ in rd2.get("piezas", [])),
     "9: sin JS en el delta")
+M._guarda_estado("dyn.test", rd2["estado"])
+
+# --- 10) solo_home con enlace NUEVO: se baja solo la seccion nueva, sin JS
+NUEVA = "<html><body><h1>nueva</h1>" + PAD + "</body></html>"
+fake.set("dyn.test", "/nueva", NUEVA)
+DYN3 = ("<html><head><script src='/app.js'></script></head><body>"
+        "<a href='/about'>about</a><a href='/nueva'>nueva</a>" + PAD +
+        "<p>visitas 3</p></body></html>")
+fake.set("dyn.test", "/", DYN3)
+n0 = M.PET["n"]
+rd3 = M.procesa_fetch("dyn.test", 2, 5, 4)
+chk(M.PET["n"] - n0 == 2, f"10: portada + seccion nueva = 2 peticiones (vio {M.PET['n'] - n0})")
+etqs3 = [et.split("\t", 1)[-1] for et, _ in rd3.get("piezas", [])]
+chk(any(u.endswith("/nueva") for u in etqs3), "10: delta incluye /nueva")
+chk("10: sin JS" if not any(u.endswith(".js") for u in etqs3) else "", "10: sin JS en el delta")
 
 print(f"test_diff: {OK}/{OK + FAIL} ok")
 sys.exit(0 if FAIL == 0 else 1)
