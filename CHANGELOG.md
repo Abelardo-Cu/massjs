@@ -1,5 +1,19 @@
 # Changelog — MassJS
 
+## v5.0.0-dev · M3 capability classifier (2026-12-15)
+
+- **`scanner/capability.py`**: nivel de capacidad (none < public < quota < read <
+  write < billing < admin < signing) por **tipo** del secreto (formato + regla),
+  con ajuste por contexto de M1 (comment/test_mock→none; config/env/Authorization
+  →+1). `clasifica()` y `ajusta()`; `python -m scanner.capability <json>` resume.
+- Medición sobre 2 712 críticos etiquetados: 229 altos (8,44 %) con 41 vivos →
+  precisión 17,9 % frente a base 1,51 % (**11,8×**); `public`/`none` 0 vivos.
+  Sobre `_facts_bb18` (1 750 449 facts): ≥write = 232 (0,013 %) → top 0,3 %.
+- Pruebas `tests/test_capability.py` (33/33); doc `docs/M3_CAPACITY.md`.
+- **`blobs` con PK (sha, dominio, url)**: antes `sha` era PK y un sha
+  multi-origen se colapsaba al último dominio; ahora se conserva cada origen.
+
+
 ## v5.0.0-dev · Fase 0 (punto 5): cabeceras por dominio (2026-12-15)
 
 - `baja_vivo(con_cab=True)` y `cab_slim()`; `vivo_paginas_cab()` devuelve las
