@@ -1,5 +1,20 @@
 # Changelog — MassJS
 
+## v5.0.0-dev · M8a flujo fuente→sink heurístico (2026-12-16)
+
+- **`scanner/flow.py`**: `flow_conf` 0..3 por sink de `rules/packs/04-web.yaml`
+  (11 reglas `sink-*`) sobre packs, con lexer de tokens, ventana ±4 KB y
+  rastreo de asignaciones. Tabla `flows` del brief con `--db`.
+- Precisión: se recorta el `|| location.href` final (valor por defecto, no
+  fuente) y se enmascara el interior de cadenas/comentarios para que `url=`
+  dentro de `"workspace.do?url="` no se lea como asignación.
+- Medición: 90 728 blobs / 5,44 GB en 202,7 s; **47 002 hits**; conf
+  {0: 42 138, 1: 4 849, 2: 14, 3: 1}; **innerHTML 13 638 → conf ≥ 2 = 0**
+  (conf 0: 8 807, conf 1: 4 831). Las 15 muestras conf≥2 son
+  `sink-location-assign` (13 `wp.receiveEmbedMessage`, 2 `location.search`);
+  precisión manual 15/15.
+- Pruebas `tests/test_flow.py` (22/22); doc `docs/M8_FLOW.md`.
+
 ## v5.0.0-dev · M17 procedencia, comunidades y supresión (2026-12-16)
 
 - **`scanner/provenance.py`**: `df_sha` global, `es_first_party`, supresión
