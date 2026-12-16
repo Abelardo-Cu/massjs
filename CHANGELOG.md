@@ -1,5 +1,23 @@
 # Changelog — MassJS
 
+## v5.0.0-dev · M17 procedencia, comunidades y supresión (2026-12-16)
+
+- **`scanner/provenance.py`**: `df_sha` global, `es_first_party`, supresión
+  `shared_library` (df≥25 y blob no first-party), `app_id`/`domains_per_app`
+  (white-label), comunidades por Jaccard≥0,6 sobre sha first-party (union-find,
+  índice invertido), índice SQLite (`sha_df`, `blob_origin`, `app`, `community`,
+  `community_member`). CLI `--facts --out --json --df --jaccard`.
+- Medición real (96 bases, 90 982 sha, 10 037 dominios, 15 045 646 facts):
+  80 shas con df≥25; 17 011 facts suprimidos (0,11 % del total, 2,58 % de los
+  third-party); 0 de 4 132 críticos suprimidos (3 472 first-party intactos);
+  201 comunidades con 785 dominios (7,82 %); 145 apps white-label (601 dominios).
+- Compuertas: ≥30 % dominios en comunidades **no** (7,82 %); ≥50 % de facts
+  vendor suprimidos **no** (2,58 %); ≥95 % críticos first-party intactos **sí**.
+  Causas: `blobs` viejos con PK `sha` (df subestimado; nuevo esquema ya en
+  `2343e7d`), blobs compartidos servidos en first-party (plantillas white-label
+  de fiservapps/onlinebank), corpus de 10k dominios y umbral relativo df≥25.
+- Pruebas `tests/test_provenance.py` (21/21); doc `docs/M17_PROVENANCE.md`.
+
 ## v5.0.0-dev · M18 score compuesto (2026-12-15)
 
 - **`scanner/score.py`**: `score = capability_weight(M3) × rareza × factor_validación`,
