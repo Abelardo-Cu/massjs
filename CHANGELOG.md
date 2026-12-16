@@ -1,5 +1,25 @@
 # Changelog — MassJS
 
+## v5.0.0-dev · M10 sintetizador de endpoints JS/HTML (2026-12-16)
+
+- **`scanner/synth.py`**: reconstruye llamadas de red declaradas en el código
+  (fetch, axios.get/post/…, axios({url,method}), $.ajax/$.get/$.post, xhr.open,
+  WebSocket, EventSource, sendBeacon, gql/graphql) sin red, con mini-evaluador
+  estático de expresiones (literales, plantillas, concatenación, `const BASE`,
+  `axios.create({baseURL})`, `encodeURIComponent`, `Number()`). Tabla
+  `endpoints` con el mismo esquema que M9: `id=sha1(domain|method|path_norm)`,
+  `params_json` tipados (`in=path|query|body`), `confidence` 0.95/0.8/0.5,
+  `reconstructible`, `host`, `base_url`, `auth_hint`, `graphql_op`,
+  `source_sha/url/kind`. `path` siempre sin esquema ni host; `path_norm`
+  conserva versiones `v\d+`.
+- Medición real: `cc/data*` 2 214 blobs / 98,8 MB en 3,5 s → 76 calls, 2
+  endpoints, 100 % reconstructible. `_packs_bak/tvc-mx` 759 blobs / 29,7 MB →
+  132 endpoints (129 conf 0.5 por `{url}` de chatwoot minificado, 3 con host).
+- Corregidos: `path` con esquema/host y puerto normalizado (`_camino_de`);
+  `type:` de jQuery; doble asignación de `e`; `${API}` con constante plegada;
+  `wss://` en `_base_y_host`.
+- Pruebas `tests/test_synth.py` (50/50); doc `docs/M10_ENDPOINTS.md`.
+
 ## v5.0.0-dev · M9 superficie HTML: formularios, params, endpoints (2026-12-16)
 
 - **`scanner/surface.py`**: extractor offline sobre packs (cero red) de

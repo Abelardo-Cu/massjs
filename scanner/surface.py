@@ -94,6 +94,8 @@ def normaliza_path(path: str) -> str:
             continue
         if RE_UUID.match(seg):
             seg = "{uuid}"
+        elif re.match(r"^v\d+(?:\.\d+)?$", seg):
+            pass  # version de API: v2 y v3 son endpoints distintos
         elif RE_HEX.match(seg):
             seg = "{hex}"
         elif RE_DIGS.search(seg):
