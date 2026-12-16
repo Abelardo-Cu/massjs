@@ -1,5 +1,31 @@
 # Changelog — MassJS
 
+## v5.0.0-dev · M20 parada adaptativa del crawl (2026-12-16)
+
+- **`massjs.py --adaptativo`**: secciones en grupos de 2; se corta tras
+  `MASSJS_M20_VACIOS` (defecto 2) grupos consecutivos sin señal nueva, donde
+  la señal es un `<script src>` nuevo (clave `scheme://host/path`) o un
+  endpoint nuevo de `surface.analiza_blob` / `synth.analiza_js`. Un grupo
+  cuenta como vacío solo si trajo páginas válidas (`len > 300`). Por defecto
+  cuentan también scripts de terceros (`MASSJS_M20_SRC=propio` restringe a
+  first-party). Corregido `_pide()` con `urllib.parse.quote(camino)`:
+  http.client solo acepta ASCII y las rutas con acento se perdían.
+- **Medición** (`bench/urls_200.txt`, `--paginas 10 --js 8 --par 48 --batch
+  300 --overlap 2`): OFF 1 671 peticiones / media 3,99 HTML / 173 246 facts /
+  35 pares críticos; ON por defecto **1 494 peticiones (−10,6 %) / media 3,47
+  HTML / 160 764 facts (92,8 %) / recall únicos 98,09 % / críticos 91,43 %**.
+  Otros brazos: propio vacíos=2 1 446 (−13,5 %, recall 95,89 %), vacíos=3
+  1 576, todos vacíos=3 1 594 (recall 99,03 %), propios vacíos=4 1 649 (críticos
+  97,14 %). Se pierde una clave Google Maps muerta de accend.com.mx
+  (`informacion-hospedaje-web`, candidato índice 6) y un FP conocido. La
+  compuerta «≥40 % en dominios de un solo host» no se cumple (9,1 %); ver
+  `docs/M20_ADAPTATIVO.md`.
+- **`scanner/store.py`** (arreglo M16): conexión con `check_same_thread=False`
+  y `threading.Lock` en `guarda()`/`stats()`; `pack_stream()` llama a
+  `guarda()` desde hilos de trabajo y antes reventaba con `ProgrammingError`.
+- Pruebas `tests/test_adaptativo.py` 14/14 (incluye señal de terceros con
+  default y con `M20_SRC_TODOS=False`); doc `docs/M20_ADAPTATIVO.md`.
+
 ## v5.0.0-dev · M19 motor de diff entre pasadas (2026-12-16)
 
 - **`scanner/estado.py`**: estado SQLite por hilo con `domain_state`

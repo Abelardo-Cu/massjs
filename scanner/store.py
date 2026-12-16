@@ -13,6 +13,7 @@ indice `<root>/index.db`:
 from __future__ import annotations
 
 import sqlite3
+import threading
 import time
 import zlib
 from pathlib import Path
@@ -45,7 +46,12 @@ class Store:
         self.root = Path(root)
         self.dir = self.root / "blobs"
         self.dir.mkdir(parents=True, exist_ok=True)
-        self.db = sqlite3.connect(str(self.root / "index.db"), timeout=30)
+        # massjs.pack_stream() llama a guarda() desde hilos de trabajo (--par);
+        # la conexion se crea en el hilo principal, asi que hace falta
+        # check_same_thread=False y serializar el acceso con un Lock.
+        self.db = sqlite3.connect(str(self.root / "index.db"), timeout=30,
+                                  check_same_thread=False)
+        self.lock = threading.Lock()
         self.db.executescript(SCHEMA)
         self.max_bytes = max_bytes
         self.usados = self.db.execute("select coalesce(sum(zsize),0) from blobs_v2").fetchone()[0]
@@ -60,6 +66,10 @@ class Store:
 
     def guarda(self, sha_de: dict, cuerpos: dict) -> None:
         """Escribe los blobs que falten y registra todas sus etiquetas."""
+        with self.lock:
+            self._guarda(sha_de, cuerpos)
+
+    def _guarda(self, sha_de: dict, cuerpos: dict) -> None:
         t = int(time.time())
         vistos = {r[0] for r in self.db.execute("select sha from blobs_v2")}
         nv = 0
@@ -93,12 +103,13 @@ class Store:
         self.nuevos += nv
 
     def stats(self) -> dict:
-        c = self.db.execute(
-            "select count(*), coalesce(sum(size),0), coalesce(sum(zsize),0) from blobs_v2").fetchone()
-        return {"blobs": c[0], "bytes": c[1], "zbytes": c[2],
-                "ratio": round(c[1] / c[2], 2) if c[2] else 0,
-                "origin": self.db.execute("select count(*) from blob_origin").fetchone()[0],
-                "nuevos": self.nuevos, "omitidos": self.omitidos}
+        with self.lock:
+            c = self.db.execute(
+                "select count(*), coalesce(sum(size),0), coalesce(sum(zsize),0) from blobs_v2").fetchone()
+            return {"blobs": c[0], "bytes": c[1], "zbytes": c[2],
+                    "ratio": round(c[1] / c[2], 2) if c[2] else 0,
+                    "origin": self.db.execute("select count(*) from blob_origin").fetchone()[0],
+                    "nuevos": self.nuevos, "omitidos": self.omitidos}
 
 
 def main() -> int:

@@ -64,7 +64,9 @@ Banderas principales (todas las instrucciones de detalle están en `python massj
   `home_sha`, blobs y enlaces). Con 304 o portada igual no se re-escanea; con
   cambio solo se escanea el delta de blobs (`docs/M19_DIFF.md`).
 - `--adaptativo`: M20 parada adaptativa del presupuesto de secciones (grupos
-  de 2; 2 grupos sin señales nuevas cortan; por defecto off).
+  de 2; `MASSJS_M20_VACIOS` grupos sin script src ni endpoint nuevos cortan,
+  defecto 2; `MASSJS_M20_SRC=propio` limita la señal a first-party; por
+  defecto off; `docs/M20_ADAPTATIVO.md`).
 - `--json PATH`: escribe el resumen por dominio.
 
 ## Salidas

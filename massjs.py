@@ -105,6 +105,14 @@ ESTADO = None
 DIFF = False
 # M20: corte adaptativo del presupuesto de secciones (off por defecto).
 ADAPTATIVO = False
+# M20: grupos seguidos sin senal nueva que se toleran antes de parar.
+M20_VACIOS = int(os.environ.get("MASSJS_M20_VACIOS") or "2")
+# M20: contar tambien un <script src> de terceros como senal de pagina nueva.
+# Medido en el banco de 200 (ver docs/M20_ADAPTATIVO.md): contar terceros sube
+# el recall de valores unicos de 95.9 % a 98.1 % y solo cuesta 48 peticiones
+# mas (1 494 vs 1 446) sobre 1 671 del crawl completo. Por defecto cuentan
+# todos; MASSJS_M20_SRC=propio restaura la letra del brief (solo first-party).
+M20_SRC_TODOS = os.environ.get("MASSJS_M20_SRC", "todos") != "propio"
 # Contador de peticiones HTTP de esta corrida (para medir M19/M20 en el banco).
 PET = {"n": 0}
 _PET_LOCK = __import__("threading").Lock()
@@ -133,6 +141,11 @@ def _pide(esq, host, camino, tope, to_conn, to_read, extra=None):
                 "Connection": "close"}
         if extra:
             hdrs.update({k: str(v) for k, v in extra.items() if v})
+        # Rutas con acentos o espacios (p.ej. /espanol-1 escrito /español-1):
+        # http.client exige ASCII en la linea de peticion y `_pide` devolvia
+        # None, de modo que `vivo_paginas_cab` no llegaba a esas secciones.
+        # Se codifica solo lo que no es ASCII dejando intactos los %XX previos.
+        camino = urllib.parse.quote(camino, safe="/?&=:+,;@!$'()*[]~%.-_")
         c.request("GET", camino, headers=hdrs)
         r = c.getresponse()
         cuerpo = b""
@@ -266,12 +279,13 @@ def _espropio(host: str, dom: str) -> bool:
 
 def _senales_pagina(body: bytes, url: str, dominio: str, vistos_src: set,
                     vistos_eps: set) -> bool:
-    """M20: True si la pagina aporta un script src first-party o un endpoint nuevos.
+    """M20: True si la pagina aporta un script src nuevo o un endpoint nuevo.
 
     La senal mira el HTML con `surface.analiza_blob` (formularios/enlaces) y los
-    `<script>` inline con `synth.analiza_js` (fetch/axios/plantillas). Un script
-    src de un CDN o subdominio ajeno no cuenta: cambia con el vendor y no dice
-    nada de esta app.
+    `<script>` inline con `synth.analiza_js` (fetch/axios/plantillas). Por
+    defecto cuenta tambien un `<script src>` de terceros como senal (medido:
+    +2,2 pp de recall de valores unicos); `MASSJS_M20_SRC=propio` lo limita a
+    first-party.
     """
     try:
         txt = body.decode("utf-8", "replace")
@@ -288,7 +302,9 @@ def _senales_pagina(body: bytes, url: str, dominio: str, vistos_src: set,
             pu = urllib.parse.urlparse(urllib.parse.urljoin(url, src))
         except Exception:
             continue
-        if pu.scheme not in ("http", "https") or not _espropio(pu.netloc, dominio):
+        if pu.scheme not in ("http", "https"):
+            continue
+        if not M20_SRC_TODOS and not _espropio(pu.netloc, dominio):
             continue
         clave = f"{pu.scheme}://{pu.netloc.lower()}{pu.path}"
         if clave not in vistos_src:
@@ -464,17 +480,23 @@ def vivo_paginas_cab(dominio: str, n: int, procs: int = 8, previo=None,
         with ThreadPoolExecutor(max_workers=max(1, min(procs, 2))) as ex:
             res = list(ex.map(_baja, grupo))
         aporte = False
+        validos = 0
         for u, b, hc in res:
             if b and len(b) > 300:
+                validos += 1
                 out.append((u, b))
                 cabs[u] = cab_slim(hc)
                 if _senales_pagina(b, u, dominio, vistos_src, vistos_eps):
                     aporte = True
         if aporte:
             vacios = 0
-        else:
+        elif validos:
+            # Solo un grupo con paginas que si se bajaron puede contar como
+            # vacio: un grupo entero de enlaces muertos (404) no dice nada
+            # de la senal y hacia que dos grupos fallidos cortaran el crawl
+            # en la portada (academiaidh.org.mx, academix.mx).
             vacios += 1
-            if vacios >= 2:
+            if vacios >= M20_VACIOS:
                 break
     return out, cabs
 

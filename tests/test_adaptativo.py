@@ -103,5 +103,24 @@ chk(M._espropio("www.adap.test", "adap.test"), "6: subdominio es propio")
 chk(M._espropio("adap.test", "www.adap.test"), "6: dominio padre es propio")
 chk(not M._espropio("cdn.ajeno.com", "adap.test"), "6: tercero no es propio")
 
+# --- 7) senal de terceros: por defecto cuenta (M20_SRC_TODOS=True)
+pages7 = {"/": home(10)}
+for i in range(1, 11):
+    if i == 1:
+        pages7[f"/s{i}"] = con_script(f"s{i}", "https://cdn.ajeno.com/x.js")
+    else:
+        pages7[f"/s{i}"] = plain(f"s{i}")
+M._pide = Fake(pages7)
+out7, _ = M.vivo_paginas_cab("adap.test", 11, procs=4, adaptativo=True)
+# grupos: [s1,s2] aporta (script de terceros); [s3,s4] vacio 1; [s5,s6] vacio 2 -> corta
+chk(len(out7) == 7, f"7: 7 paginas con senal de terceros por defecto (vio {len(out7)})")
+prev = M.M20_SRC_TODOS
+M.M20_SRC_TODOS = False
+M._pide = Fake(pages7)
+out8, _ = M.vivo_paginas_cab("adap.test", 11, procs=4, adaptativo=True)
+# solo first-party: [s1,s2] vacio 1; [s3,s4] vacio 2 -> corta
+chk(len(out8) == 5, f"8: 5 paginas con MASSJS_M20_SRC=propio (vio {len(out8)})")
+M.M20_SRC_TODOS = prev
+
 print(f"test_adaptativo: {OK}/{OK + FAIL} ok")
 sys.exit(0 if FAIL == 0 else 1)
