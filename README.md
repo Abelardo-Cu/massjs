@@ -19,6 +19,13 @@ un crawl de 38 669 páginas para ver los 1 024 bundles (100 páginas = 15 %).
 | `rules/packs/*.yaml` | 24 packs, ~1 900 reglas (`id`, `sev`, `kind`, `kw`, `rx`, `unless`). Es el ruleset del motor. |
 | `scanner/breadth.py` | M12 breadth checker: tras cada tanda verifica en vivo precondiciones de los facts (RTDB `/.json`, sourcemap público, GraphQL introspection, Swagger/OpenAPI, Actuator). Solo lectura. `--breadth` (off por defecto). |
 | `scanner/postura.py` | M21 outlier de postura vs comunidad: vector de cabeceras + pistas de facts, comparado con M17; `--en-vivo`, `--reusa`. |
+| `scanner/witness.py` | M15 witness builder: testigo saneado (petición+expectativa), `replay`, `curl`, `desde_breadth`. |
+| `scanner/export_router.py` | M23 router de exportación: `findings.jsonl`, `endpoints.jsonl`, `witnesses/`, `delta.md`; `--formato burp\|zap\|nuclei\|sarif`. |
+| `scanner/oast.py` | M13 OAST: canarios por parámetro (query/path/json/header/xml/form), cosecha y witness. |
+| `scanner/chunks.py` | M11 chunk graph y `sourceMappingURL` (webpack/Next/Vite/Angular/Nuxt) sin ejecutar JS. |
+| `scanner/shingles.py` | M7 shingles normalizados + winnowing y dedupe por contención ≥85 %. |
+| `scanner/render.py` | M22 renderer dirigido: presupuesto 0,1 % (máx 44) por `flow_conf`/SPA/score. |
+| `scanner/feedback.py` | M24 feedback: etiquetas TP/FP, precisión posterior Laplace, reglas sospechosas. |
 | `uatools/` | Motor Rust (`src/scan.rs` gate Aho–Corasick de keywords + regex; `src/main.rs` CLI; `src/near.rs` near-dup). Incluye el binario release en `uatools/target/release/uatools.exe`. |
 | `_corre_csv.py` | Runner reanudable por partes (`POR_PARTE`, `PAGINAS`, `PAR`, `WORKER`/`PARALELO`, `MASSJS_FACTS`); conserva los facts de cada parte (`_facts_w0_p00X`). |
 | `bench/urls_200.txt` | Banco congelado de 200 dominios para A/B. |

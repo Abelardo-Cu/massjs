@@ -1,5 +1,34 @@
 # Changelog — MassJS
 
+## v5.0.0-dev · M7, M11, M13, M15, M22, M23, M24: módulos pendientes (2026-12-16)
+
+- **`scanner/witness.py` (M15)**: testigos reproducibles con petición saneada
+  (`<redactado sha256:… prefijo:…>` en cabeceras sensibles y query tokens),
+  expectativa (`status`, `status_in`, `contains`, `json_path`), `replay`
+  (re-ejecuta y guarda `replay_ok`), `curl` y `desde_breadth`.
+- **`scanner/export_router.py` (M23)**: exporta sólo hallazgos con
+  request+response (tier `confirmed`/`observed`; `inferred` se omite y cuenta);
+  `findings.jsonl`, `endpoints.jsonl`, `witnesses/`, `delta.md` y formato
+  `burp|zap|nuclei|sarif` (SARIF 2.1.0); `in_scope` sanea tokens de query.
+- **`scanner/oast.py` (M13)**: canarios `oc…` por parámetro/endpoint con seis
+  técnicas (`query|path|json|header|xml|form`), cosecha de interacciones
+  (token explícito o extraído del crudo), witness y servidor HTTP de ingesta;
+  tope `--max` (10) por dominio.
+- **`scanner/chunks.py` (M11)**: grafo de chunks y `sourceMappingURL` sin
+  ejecutar (webpack/Next/Vite/Angular/Nuxt), `buildId`, `_next/data`, same-host,
+  dedupe y tope `--chunks` (8).
+- **`scanner/shingles.py` (M7)**: tokens normalizados (I/S/N), shingles k=25
+  + winnowing w=32, `Indice` de contención ≥85 % → `dup_of`, tabla `blob_fp`.
+- **`scanner/render.py` (M22)**: presupuesto 0,1 % (máx 44) por `flow_conf≥3`
+  > SPA sin endpoints > score; `renderiza` con Playwright captura DOM+red+consola.
+- **`scanner/feedback.py` (M24)**: etiquetas TP/FP con Laplace `(TP+α)/(TP+FP+α+β)`,
+  `revisa` (<5 % con ≥100 pares), precisión por proveedor y por `flow_conf`.
+- Pruebas nuevas: `test_witness` 21, `test_export_router` 19, `test_oast` 29,
+  `test_chunks` 19, `test_shingles` 13, `test_render` 15, `test_feedback` 10;
+  suite completa 21 ficheros en verde. Docs `docs/M7_SHINGLES.md`,
+  `M11_CHUNKS.md`, `M13_OAST.md`, `M15_WITNESS.md`, `M22_RENDER.md`,
+  `M23_EXPORT.md`, `M24_FEEDBACK.md`.
+
 ## v5.0.0-dev · M21 outlier de postura vs comunidad (2026-12-16)
 
 - **`scanner/postura.py`**: vector de postura por dominio (cabeceras en vivo
