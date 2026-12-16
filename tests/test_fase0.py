@@ -56,7 +56,10 @@ def main() -> int:
     sha_de = {"a": ["d1\tu1"]}
     por = M.reporta_lote(db2, sha_de, ["d1"])
     assert len(por["d1"]["criticos"]) == 60, len(por["d1"]["criticos"])
-    print("OK fase0: marcas, version, idempotencia y sin tope de 40")
+    # cab_slim: solo cabeceras relevantes
+    c = M.cab_slim({"Server": "nginx", "X-Foo": "bar", "Set-Cookie": "a=1", "Content-Type": "text/html"})
+    assert c == {"server": "nginx", "x-foo": "bar", "content-type": "text/html"}, c
+    print("OK fase0: marcas, version, idempotencia, sin tope de 40 y cabeceras")
     return 0
 
 

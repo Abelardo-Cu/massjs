@@ -1,5 +1,11 @@
 # Changelog — MassJS
 
+## v5.0.0-dev · Fase 0 (punto 5): cabeceras por dominio (2026-12-15)
+
+- `baja_vivo(con_cab=True)` y `cab_slim()`; `vivo_paginas_cab()` devuelve las
+  cabeceras de seguridad/stack/cache de HTML y JS, que van en la fila del
+  dominio como `cab` (~55-2 000 B por dominio medidos en 6 sitios).
+
 ## v5.0.0-dev · M16 blob store content-addressed (2026-12-15)
 
 - **`scanner/store.py`**: store por sha `<DIR>/blobs/<sha[:2]>/<sha>.z` (zlib 6)

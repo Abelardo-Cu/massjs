@@ -23,10 +23,15 @@ mejora de análisis (M1, M2…) se mide contra cifras infladas o recortadas.
   `ruleset_version = 4d8d861bc607`; `analysis_version = base`;
   `blobs(18 filas)` sellados igual. `criticos`/`sev.critical` vacíos (0).
 
-## Pendiente de Fase 0
+## Punto 5: cabeceras de respuesta (hecho)
 
-* Punto 5 del brief: **persistir cabeceras de respuesta** por dominio
-  (~0.5 KB/dominio). Requiere que `baja_vivo()` deje de descartar el dict que ya
-  devuelve `_pide()`.
-* Resto de Ola 0: **M16 store** en `pack_stream()` (guardar payloads por sha con
-  tope de disco), luego Ola 1 (M1 Rust, M2 flow_conf, M3 capability, M14).
+* `baja_vivo(..., con_cab=True)` devuelve `(cuerpo, cabeceras)`; `cab_slim()`
+  filtra a las de seguridad/stack/cache (`Server`, `X-Powered-By`, CSP, HSTS,
+  XFO, CORS, `X-*`, cache/CDN...) recortadas a 300 B; se guardan por URL en
+  `vivo_paginas_cab()` (HTML y JS) y salen en la fila del dominio como `cab`.
+* Medición en 6 dominios: 1-2 URLs con ~55-435 B por dominio (abloy.mx 1 998 B
+  por CSP larga); 6/6 con `cab`. Prueba en `tests/test_fase0.py`.
+
+## Pendiente
+
+* Ola 1: M1 lexer Rust, M2 flow_conf, M3 capability, M14 validadores (§10).

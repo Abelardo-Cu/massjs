@@ -148,7 +148,8 @@ def _pide(esq, host, camino, tope, to_conn, to_read):
             pass
 
 
-def baja_vivo(url: str, tope: int = 3_000_000, to_conn=None, to_read=None, saltos: int = 3):
+def baja_vivo(url: str, tope: int = 3_000_000, to_conn=None, to_read=None, saltos: int = 3,
+              con_cab: bool = False):
     """GET directo al objetivo. Sin reintentos: si falla, se pierde y ya.
 
     Probado y refutado (rama exp/massjs-batch): reutilizar la conexion por host
@@ -170,6 +171,8 @@ def baja_vivo(url: str, tope: int = 3_000_000, to_conn=None, to_read=None, salto
             return None
         st, cab, cuerpo = r
         if st == 200:
+            if con_cab:
+                return cuerpo, cab
             return cuerpo
         if st in (301, 302, 303, 307, 308):
             loc = cab.get("Location") or cab.get("location")
@@ -181,15 +184,43 @@ def baja_vivo(url: str, tope: int = 3_000_000, to_conn=None, to_read=None, salto
     return None
 
 
-def vivo_paginas(dominio: str, n: int, procs: int = 8) -> list[tuple[str, bytes]]:
-    """Portada + hasta n-1 secciones de primer nivel, en vivo."""
+CAB_RE = re.compile(
+    r"^(server|via|x-powered-by|content-type|content-security-policy|"
+    r"content-security-policy-report-only|strict-transport-security|x-frame-options|"
+    r"x-content-type-options|referrer-policy|permissions-policy|cross-origin-opener-policy|"
+    r"cross-origin-embedder-policy|cross-origin-resource-policy|access-control-allow-origin|"
+    r"access-control-allow-credentials|access-control-allow-methods|access-control-allow-headers|"
+    r"x-xss-protection|www-authenticate|location|x-generator|x-aspnet-version|x-aspnetmvc-version|"
+    r"x-drupal-cache|x-cache|x-cache-hits|x-served-by|cf-cache-status|cf-ray|x-vercel-id|"
+    r"x-nextjs-cache|report-to|x-xss-protection)$", re.I)
+
+
+def cab_slim(cab: dict) -> dict:
+    """Cabeceras relevantes (Fase 0): las de seguridad/stack/cache, recortadas.
+
+    ~0.3-0.5 KB por dominio. Se guardan en la fila del dominio (campo `cab`)
+    para el mapa de servidores/cabeceras (M5/M11) sin volver a pedir nada.
+    """
+    out = {}
+    for k, v in (cab or {}).items():
+        kl = k.lower()
+        if CAB_RE.match(kl) or kl.startswith("x-"):
+            out[kl] = (v or "")[:300]
+    return out
+
+
+def vivo_paginas_cab(dominio: str, n: int, procs: int = 8):
+    """Portada + hasta n-1 secciones de primer nivel, con sus cabeceras."""
     base = f"https://{dominio}/"
-    home = baja_vivo(base) or baja_vivo(f"http://{dominio}/")
-    if not home:
-        return []
+    cabs = {}
+    r = baja_vivo(base, con_cab=True) or baja_vivo(f"http://{dominio}/", con_cab=True)
+    if not r:
+        return [], {}
+    home, hcab = r
+    cabs[base] = cab_slim(hcab)
     out = [(base, home)]
     if n <= 1:
-        return out
+        return out, cabs
     txt = home.decode("utf-8", "replace")
     host0 = urllib.parse.urlparse(base).netloc.lower()
     cand, vistos = [], set()
@@ -224,11 +255,20 @@ def vivo_paginas(dominio: str, n: int, procs: int = 8) -> list[tuple[str, bytes]
         cand.append(f"{pu.scheme}://{host}/{seg}")
         if len(cand) >= n - 1:
             break
+    def _baja(u):
+        r = baja_vivo(u, con_cab=True)
+        return (u, r[0], r[1]) if r else (u, None, None)
     with ThreadPoolExecutor(max_workers=procs) as ex:
-        for u, b in zip(cand, ex.map(baja_vivo, cand)):
+        for u, b, hc in ex.map(_baja, cand):
             if b and len(b) > 300:
                 out.append((u, b))
-    return out
+                cabs[u] = cab_slim(hc)
+    return out, cabs
+
+
+def vivo_paginas(dominio: str, n: int, procs: int = 8) -> list[tuple[str, bytes]]:
+    """Portada + hasta n-1 secciones de primer nivel, en vivo."""
+    return vivo_paginas_cab(dominio, n, procs)[0]
 
 
 def puntua(url: str, host_dom: str) -> int:
@@ -516,7 +556,7 @@ def procesa(dominio: str, crawls: list[str], paginas: int, njs: int, procs: int,
     slug = dominio.replace(".", "-")
 
     t_a = time.time()
-    htmls = vivo_paginas(dominio, paginas, procs)
+    htmls, cabs = vivo_paginas_cab(dominio, paginas, procs)
     t_red = time.time() - t_a
     t_idx = 0.0
     if not htmls and archivo:
@@ -541,10 +581,14 @@ def procesa(dominio: str, crawls: list[str], paginas: int, njs: int, procs: int,
     cuerpos = []
     t_b = time.time()
     if elegidos:
+        def _baja_js(u):
+            r = baja_vivo(u, con_cab=True)
+            return (u, r[0], r[1]) if r else (u, None, None)
         with ThreadPoolExecutor(max_workers=min(procs, 12)) as ex:
-            for u, b in zip(elegidos, ex.map(baja_vivo, elegidos)):
+            for u, b, hc in ex.map(_baja_js, elegidos):
                 if b:
                     cuerpos.append((u, b))
+                    cabs[u] = cab_slim(hc)
     t_js = time.time() - t_b
     piezas = list(htmls) + cuerpos + [("inline", b) for b in inline[:8]]
     p, sha_de = pack(slug, piezas)
@@ -553,7 +597,7 @@ def procesa(dominio: str, crawls: list[str], paginas: int, njs: int, procs: int,
     db, t_scan = escanea(slug, p)
     r = reporta(db, sha_de)
     sella_tiempos(db)
-    r.update({"dominio": dominio, "html": len(htmls), "js_listados": len(ranking),
+    r.update({"dominio": dominio, "cab": cabs, "html": len(htmls), "js_listados": len(ranking),
               "js_bajados": len(cuerpos), "inline": len(inline),
               "mb": round(p.stat().st_size / 1e6, 2),
               "t_idx": round(t_idx, 2), "t_html": round(t_html, 2),
@@ -574,7 +618,7 @@ def procesa_fetch(dominio: str, paginas: int, njs: int, procs: int):
     despues cada fact a su origen.
     """
     t0 = time.time()
-    htmls = vivo_paginas(dominio, paginas, procs)
+    htmls, cabs = vivo_paginas_cab(dominio, paginas, procs)
     if not htmls:
         return {"dominio": dominio, "error": "sin HTML", "seg": round(time.time() - t0, 2)}
     t_h = time.time() - t0
@@ -583,13 +627,17 @@ def procesa_fetch(dominio: str, paginas: int, njs: int, procs: int):
     cuerpos = []
     t_j0 = time.time()
     if elegidos:
+        def _baja_js(u):
+            r = baja_vivo(u, con_cab=True)
+            return (u, r[0], r[1]) if r else (u, None, None)
         with ThreadPoolExecutor(max_workers=min(procs, 12)) as ex:
-            for u, b in zip(elegidos, ex.map(baja_vivo, elegidos)):
+            for u, b, hc in ex.map(_baja_js, elegidos):
                 if b:
                     cuerpos.append((u, b))
+                    cabs[u] = cab_slim(hc)
     piezas = [(f"{dominio}\t{u}", b) for u, b in list(htmls) + cuerpos]
     piezas += [(f"{dominio}\tinline{i}", b) for i, b in enumerate(inline[:8])]
-    return {"dominio": dominio, "piezas": piezas, "html": len(htmls),
+    return {"dominio": dominio, "piezas": piezas, "cab": cabs, "html": len(htmls),
             "js_listados": len(ranking), "js_bajados": len(cuerpos),
             "inline": len(inline), "t_html": round(t_h, 2),
             "t_js": round(time.time() - t_j0, 2), "seg": round(time.time() - t0, 2)}
@@ -761,7 +809,7 @@ def main():
         def _fila(h, por, nbytes, nb, t_scan):
             d = h["dominio"]
             r = dict(por.get(d, {"facts": 0, "sev": {}, "criticos": []}))
-            r.update({"dominio": d, "html": h["html"], "js_listados": h["js_listados"],
+            r.update({"dominio": d, "cab": h.get("cab", {}), "html": h["html"], "js_listados": h["js_listados"],
                       "js_bajados": h["js_bajados"], "inline": h["inline"],
                       "mb": round(nbytes / 1e6 / max(nb, 1), 2),
                       "t_idx": 0.0, "t_html": h.get("t_html", 0.0),
