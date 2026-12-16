@@ -1,5 +1,16 @@
 # Changelog — MassJS
 
+## v5.0.0-dev · M1 contexto sobre `ctx` (2026-12-15)
+
+- **M1 `scanner/context.py`**: clasificador heurístico de contexto (mini-lexer de estado
+  sobre `ctx`, sin tocar el Rust). Etiqueta cada fact como `string_literal`, `comment`,
+  `identifier`, `config`, `test_mock` o `unknown`. `--write` añade `facts.context`.
+  Medición en el banco congelado (40 700 facts): supresión de todo lo que no sea
+  `string_literal|config` → **−69,78 % de facts con `critical_recall` 1,000** (31/31);
+  `−40 %` es la puerta del brief §5.1. Control en `_facts_bb18/batch00600.db`
+  (772 127 facts): −84,56 % con recall 0,9633.
+- Informe: `docs/M1_CONTEXTO.md` · pruebas: `tests/test_context.py` (8/8).
+
 ## v5.0.0-dev (import inicial del 2026-12-15)
 
 Estado actual del `massjs.py` que funciona en producción (lote de 44 653 dominios bugbounty,
