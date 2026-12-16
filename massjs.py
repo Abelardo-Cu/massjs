@@ -685,7 +685,8 @@ def reporta_lote(db: Path, sha_de: dict, dominios: list[str]) -> dict:
     # Esto permite llevar CUALQUIER regla (no solo las criticas) a su dominio.
     try:
         w = sqlite3.connect(str(db), timeout=30)
-        w.execute("create table if not exists blobs(sha text primary key, dominio text, url text)")
+        w.execute("create table if not exists blobs(sha text not null, dominio text not null, "
+                  "url text not null, primary key(sha, dominio, url))")
         w.executemany(
             "insert or replace into blobs(sha,dominio,url) values(?,?,?)",
             [(sha, et.partition("	")[0], et.partition("	")[2])
