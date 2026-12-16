@@ -100,9 +100,18 @@ TO_READ = 12.0
 ANALISIS = os.environ.get("MASSJS_ANALISIS") or "base"
 # M16: store content-addressed (None = apagado). Se crea en main() con --store.
 STORE = None
+# M19: estado por dominio entre pasadas (None = apagado). Se crea con --diff.
+ESTADO = None
+DIFF = False
+# M20: corte adaptativo del presupuesto de secciones (off por defecto).
+ADAPTATIVO = False
+# Contador de peticiones HTTP de esta corrida (para medir M19/M20 en el banco).
+PET = {"n": 0}
+_PET_LOCK = __import__("threading").Lock()
+_RV_CACHE = [0.0, ""]
 
 
-def _pide(esq, host, camino, tope, to_conn, to_read):
+def _pide(esq, host, camino, tope, to_conn, to_read, extra=None):
     """Una peticion con timeout de CONEXION y de LECTURA separados.
 
     urllib mezcla los dos en un solo `timeout`: un dominio que acepta el SYN y
@@ -111,6 +120,8 @@ def _pide(esq, host, camino, tope, to_conn, to_read):
     """
     c = None
     try:
+        with _PET_LOCK:
+            PET["n"] += 1
         s = socket.create_connection((host, 443 if esq == "https" else 80), timeout=to_conn)
         s.settimeout(to_read)
         if esq == "https":
@@ -118,9 +129,11 @@ def _pide(esq, host, camino, tope, to_conn, to_read):
         c = (http.client.HTTPSConnection(host, 443) if esq == "https"
              else http.client.HTTPConnection(host, 80))
         c.sock = s
-        c.request("GET", camino, headers={
-            "User-Agent": UA, "Accept": "*/*", "Accept-Encoding": "identity",
-            "Connection": "close"})
+        hdrs = {"User-Agent": UA, "Accept": "*/*", "Accept-Encoding": "identity",
+                "Connection": "close"}
+        if extra:
+            hdrs.update({k: str(v) for k, v in extra.items() if v})
+        c.request("GET", camino, headers=hdrs)
         r = c.getresponse()
         cuerpo = b""
         if r.status == 200:
@@ -184,6 +197,39 @@ def baja_vivo(url: str, tope: int = 3_000_000, to_conn=None, to_read=None, salto
     return None
 
 
+def baja_estado(url: str, tope: int = 3_000_000, to_conn=None, to_read=None,
+                saltos: int = 3, extra=None):
+    """GET que devuelve tambien 304 y la URL final (M19).
+
+    Devuelve (status, cabeceras, cuerpo, url_final) o None si no hubo respuesta.
+    Las cabeceras condicionales (`extra`) solo se mandan en el primer salto.
+    """
+    to_conn = TO_CON if to_conn is None else to_conn
+    to_read = TO_READ if to_read is None else to_read
+    u = url
+    for i in range(saltos + 1):
+        esq, _, resto = u.partition("://")
+        if esq not in ("http", "https"):
+            return None
+        host, _, camino = resto.partition("/")
+        host = host.split(":")[0].split("@")[-1]
+        r = _pide(esq, host, "/" + (camino or ""), tope, to_conn, to_read,
+                  extra=(extra if i == 0 else None))
+        if not r:
+            return None
+        st, cab, cuerpo = r
+        if st in (200, 304):
+            return st, cab, cuerpo, u
+        if st in (301, 302, 303, 307, 308):
+            loc = cab.get("Location") or cab.get("location")
+            if not loc:
+                return st, cab, cuerpo, u
+            u = urllib.parse.urljoin(u, loc)
+            continue
+        return st, cab, cuerpo, u
+    return None
+
+
 CAB_RE = re.compile(
     r"^(server|via|x-powered-by|content-type|content-security-policy|"
     r"content-security-policy-report-only|strict-transport-security|x-frame-options|"
@@ -192,7 +238,7 @@ CAB_RE = re.compile(
     r"access-control-allow-credentials|access-control-allow-methods|access-control-allow-headers|"
     r"x-xss-protection|www-authenticate|location|x-generator|x-aspnet-version|x-aspnetmvc-version|"
     r"x-drupal-cache|x-cache|x-cache-hits|x-served-by|cf-cache-status|cf-ray|x-vercel-id|"
-    r"x-nextjs-cache|report-to|x-xss-protection)$", re.I)
+    r"x-nextjs-cache|report-to|x-xss-protection|etag|last-modified)$", re.I)
 
 
 def cab_slim(cab: dict) -> dict:
@@ -209,15 +255,98 @@ def cab_slim(cab: dict) -> dict:
     return out
 
 
-def vivo_paginas_cab(dominio: str, n: int, procs: int = 8):
-    """Portada + hasta n-1 secciones de primer nivel, con sus cabeceras."""
-    base = f"https://{dominio}/"
+def _espropio(host: str, dom: str) -> bool:
+    host = (host or "").lower()
+    dom = (dom or "").lower()
+    return bool(host and dom) and (
+        host == dom or host.endswith("." + dom) or dom.endswith("." + host))
+
+
+def _senales_pagina(body: bytes, url: str, dominio: str, vistos_src: set,
+                    vistos_eps: set) -> bool:
+    """M20: True si la pagina aporta un script src first-party o un endpoint nuevos.
+
+    La senal mira el HTML con `surface.analiza_blob` (formularios/enlaces) y los
+    `<script>` inline con `synth.analiza_js` (fetch/axios/plantillas). Un script
+    src de un CDN o subdominio ajeno no cuenta: cambia con el vendor y no dice
+    nada de esta app.
+    """
+    try:
+        txt = body.decode("utf-8", "replace")
+    except Exception:
+        return False
+    aporte = False
+    for m in RX_SRC.finditer(txt):
+        src = m.group(1).strip()
+        if not src or src.startswith(("data:", "javascript:", "#")):
+            continue
+        if src.startswith("//"):
+            src = "https:" + src
+        try:
+            pu = urllib.parse.urlparse(urllib.parse.urljoin(url, src))
+        except Exception:
+            continue
+        if pu.scheme not in ("http", "https") or not _espropio(pu.netloc, dominio):
+            continue
+        clave = f"{pu.scheme}://{pu.netloc.lower()}{pu.path}"
+        if clave not in vistos_src:
+            vistos_src.add(clave)
+            aporte = True
+    try:
+        from scanner import surface as _sf
+        from scanner import synth as _sy
+    except Exception:
+        return aporte
+    sha = hashlib.sha256(body).hexdigest()
+    ts = int(time.time())
+    try:
+        r = _sf.analiza_blob(body, sha, url, dominio, ts)
+        for e in (r.get("endpoints") or ()):
+            eid = e.get("id")
+            if eid and eid not in vistos_eps:
+                vistos_eps.add(eid)
+                aporte = True
+    except Exception:
+        pass
+    for m in RX_INL.finditer(txt):
+        trozo = m.group(1)
+        if len(trozo) <= 120:
+            continue
+        if len(trozo) > 80000:
+            trozo = trozo[:80000]
+        try:
+            r2 = _sy.analiza_js(trozo, sha, url, dominio, ts)
+        except Exception:
+            continue
+        for e in (r2.get("endpoints") or ()):
+            eid = e.get("id")
+            if eid and eid not in vistos_eps:
+                vistos_eps.add(eid)
+                aporte = True
+    return aporte
+
+
+def vivo_paginas_cab(dominio: str, n: int, procs: int = 8, previo=None,
+                     adaptativo=None):
+    """Portada + hasta n-1 secciones de primer nivel, con sus cabeceras.
+
+    `previo` = (base, cuerpo, cabeceras) ya bajado por el motor de diff (M19).
+    `adaptativo` (M20): secciones en grupos de 2, parando tras dos grupos
+    seguidos sin script src first-party ni endpoint nuevos.
+    """
+    if adaptativo is None:
+        adaptativo = ADAPTATIVO
     cabs = {}
-    r = baja_vivo(base, con_cab=True) or baja_vivo(f"http://{dominio}/", con_cab=True)
-    if not r:
-        return [], {}
-    home, hcab = r
-    cabs[base] = cab_slim(hcab)
+    if previo:
+        base, home, hcab = previo
+        cabs[base] = cab_slim(hcab or {})
+    else:
+        base = f"https://{dominio}/"
+        r = baja_vivo(base, con_cab=True) or baja_vivo(f"http://{dominio}/", con_cab=True)
+        if not r:
+            return [], {}
+        home, hcab = r
+        cabs[base] = cab_slim(hcab)
     out = [(base, home)]
     if n <= 1:
         return out, cabs
@@ -258,11 +387,34 @@ def vivo_paginas_cab(dominio: str, n: int, procs: int = 8):
     def _baja(u):
         r = baja_vivo(u, con_cab=True)
         return (u, r[0], r[1]) if r else (u, None, None)
-    with ThreadPoolExecutor(max_workers=procs) as ex:
-        for u, b, hc in ex.map(_baja, cand):
+    if not adaptativo:
+        with ThreadPoolExecutor(max_workers=procs) as ex:
+            for u, b, hc in ex.map(_baja, cand):
+                if b and len(b) > 300:
+                    out.append((u, b))
+                    cabs[u] = cab_slim(hc)
+        return out, cabs
+    # M20: grupos de 2; la portada cuenta como senal inicial.
+    vistos_src, vistos_eps = set(), set()
+    _senales_pagina(home, base, dominio, vistos_src, vistos_eps)
+    vacios = 0
+    for i in range(0, len(cand), 2):
+        grupo = cand[i:i + 2]
+        with ThreadPoolExecutor(max_workers=max(1, min(procs, 2))) as ex:
+            res = list(ex.map(_baja, grupo))
+        aporte = False
+        for u, b, hc in res:
             if b and len(b) > 300:
                 out.append((u, b))
                 cabs[u] = cab_slim(hc)
+                if _senales_pagina(b, u, dominio, vistos_src, vistos_eps):
+                    aporte = True
+        if aporte:
+            vacios = 0
+        else:
+            vacios += 1
+            if vacios >= 2:
+                break
     return out, cabs
 
 
@@ -421,11 +573,166 @@ def version_reglas() -> str:
     que no cambia cuando cambian los YAML. Esta huella si: sha1 de
     nombre+contenido de los packs que entrega reglas_motor().
     """
+    t = time.time()
+    if _RV_CACHE[1] and (t - _RV_CACHE[0]) < 2.0:
+        return _RV_CACHE[1]
     h = hashlib.sha1()
     for f in sorted(Path(reglas_motor()).glob("*.yaml")):
         h.update(f.name.encode())
         h.update(f.read_bytes())
-    return h.hexdigest()[:12]
+    _RV_CACHE[0], _RV_CACHE[1] = t, h.hexdigest()[:12]
+    return _RV_CACHE[1]
+
+
+def _firma_home(body: bytes) -> str:
+    """Firma estructural de portada (M19): scripts src + enlaces del HTML.
+
+    Medido en 57 pares de portada: la longitud cambia en 13 de 57 (nonces,
+    contadores, banners) y con ella la firma vieja (`srcs+len`); `srcs+hrefs`
+    fue estable en 57/57. La longitud no entra.
+    """
+    txt = body.decode("utf-8", "replace")
+    srcs = sorted({m.group(1).strip() for m in RX_SRC.finditer(txt)})
+    hrefs = sorted({hre for m in RX_A.finditer(txt) for hre in [urllib.parse.urljoin(
+        "http://_/", m.group(1).strip()).split("?")[0].split("#")[0]]})
+    return hashlib.sha256(
+        ("\n".join(srcs) + "\n||\n" + "\n".join(hrefs)).encode("utf-8", "replace")).hexdigest()
+
+
+def _sin_cambios(dominio: str, t0: float) -> dict:
+    return {"dominio": dominio, "sin_cambios": True, "facts": 0, "sev": {},
+            "criticos": [], "cab": {}, "html": 0, "js_listados": 0,
+            "js_bajados": 0, "inline": 0, "mb": 0.0, "t_idx": 0.0,
+            "t_html": round(time.time() - t0, 2), "t_js": 0.0,
+            "t_scan": 0.0, "seg": round(time.time() - t0, 2)}
+
+
+def _diff_preparar(dominio: str, t0: float):
+    """M19: mira el estado y decide si se puede saltar el dominio.
+
+    Devuelve (res_sin_cambios | None, previo | None, est | None, comparable,
+    solo_home).
+    - res_sin_cambios: devolverlo tal cual (304 o portada con firma igual).
+    - previo: portada ya bajada en la comprobacion (200 con cambio) para no
+      pedirla otra vez.
+    - comparable: hay estado valido del mismo ruleset/analysis y se puede
+      escanear solo el delta y guardar el nuevo estado.
+    - solo_home: la portada cambio de bytes (sha distinto) pero su estructura
+      (scripts/links) es la misma -> se escanea solo la portada nueva, sin
+      bajar secciones ni JS.
+    """
+    if not (DIFF and ESTADO is not None):
+        return None, None, None, False, False
+    try:
+        est = ESTADO.carga(dominio)
+    except Exception:
+        return None, None, None, False, False
+    if not est:
+        return None, None, None, False, False
+    try:
+        rv = version_reglas()
+    except Exception:
+        rv = ""
+    if est.get("ruleset_version") != rv or est.get("analysis_version") != ANALISIS:
+        return None, None, None, False, False
+    base_url = est.get("base_url") or f"https://{dominio}/"
+    extra = {}
+    if est.get("home_etag"):
+        extra["If-None-Match"] = est["home_etag"]
+    if est.get("home_lm"):
+        extra["If-Modified-Since"] = est["home_lm"]
+    r = baja_estado(base_url, extra=extra or None)
+    if not r:
+        return None, None, est, True, False
+    st, cab, cuerpo, _final = r
+    if st == 304:
+        try:
+            ESTADO.toca(dominio)
+        except Exception:
+            pass
+        return _sin_cambios(dominio, t0), None, est, True, False
+    if st == 200 and cuerpo:
+        sig = _firma_home(cuerpo)
+        hdr = cab_slim(cab)
+        sha = hashlib.sha256(cuerpo).hexdigest()
+        mismo_sig = bool(est.get("home_sig") and sig == est.get("home_sig"))
+        mismo_sha = bool(est.get("home_sha") and sha == est.get("home_sha"))
+        # Si habia validadores y el servidor responde 200 (no 304):
+        # - sin ETag nuevo -> lo tomamos por no cambiado si la firma coincide
+        # - ETag igual -> el servidor ignora el condicional; firma manda
+        # - ETag distinto -> cambio real aunque la firma coincida
+        etag_nuevo = hdr.get("etag")
+        etag_viejo = est.get("home_etag")
+        cambio_por_etag = bool(etag_viejo and etag_nuevo and etag_nuevo != etag_viejo)
+        if mismo_sha and not cambio_por_etag:
+            try:
+                ESTADO.toca(dominio, home_etag=hdr.get("etag"),
+                            home_lm=hdr.get("last-modified"), home_sig=sig,
+                            home_sha=sha)
+            except Exception:
+                pass
+            return _sin_cambios(dominio, t0), None, est, True, False
+        if mismo_sig and not cambio_por_etag:
+            # Mismo esqueleto de scripts/enlaces, bytes distintos (nonce,
+            # contador): solo la portada nueva, sin secciones ni JS.
+            return None, (base_url, cuerpo, hdr), est, True, True
+        # La portada cambio de verdad: se reutiliza el cuerpo ya bajado.
+        return None, (base_url, cuerpo, hdr), est, True, False
+    return None, None, est, True, False
+
+
+def _manifiesto(dominio: str, piezas, base_url: str):
+    """M19: (manifest_hash, [(sha, url)]).
+
+    manifest_hash = sha256(sorted(shas de blobs first-party) + base_url).
+    First-party = URL servida por el dominio o un subdominio; los inline y los
+    terceros no entran en el hash del manifest (los inline ya van dentro del
+    HTML). `shas` guarda TODOS los blobs de la pasada para calcular deltas.
+    """
+    dom = dominio.lower()
+    shas, vistos, fp = [], set(), []
+    for et, b in piezas:
+        if not b:
+            continue
+        sha = hashlib.sha256(b).hexdigest()
+        if sha in vistos:
+            continue
+        vistos.add(sha)
+        lab = et.partition("\t")[2] if "\t" in et else et
+        shas.append((sha, lab[:2000]))
+        if not lab or lab.startswith("inline"):
+            continue
+        try:
+            pu = urllib.parse.urlparse(lab)
+        except Exception:
+            continue
+        if _espropio(pu.netloc, dom):
+            fp.append(sha)
+    manifest = hashlib.sha256(
+        ("".join(sorted(fp)) + (base_url or "")).encode("utf-8")).hexdigest()
+    return manifest, shas
+
+
+def _meta_estado(dominio: str, piezas, base_url: str, home_body: bytes,
+                 home_cab: dict) -> dict:
+    manifest, shas = _manifiesto(dominio, piezas, base_url)
+    return {"manifest_hash": manifest, "base_url": base_url, "shas": shas,
+            "home_etag": (home_cab or {}).get("etag"),
+            "home_lm": (home_cab or {}).get("last-modified"),
+            "home_sig": _firma_home(home_body) if home_body else None,
+            "home_sha": hashlib.sha256(home_body).hexdigest() if home_body else None}
+
+
+def _guarda_estado(dominio: str, es: dict) -> None:
+    if not (DIFF and ESTADO is not None and es):
+        return
+    try:
+        ESTADO.guarda(dominio, es["manifest_hash"], version_reglas(), ANALISIS,
+                      es.get("base_url") or "", es.get("shas") or [],
+                      home_etag=es.get("home_etag"), home_lm=es.get("home_lm"),
+                      home_sig=es.get("home_sig"), home_sha=es.get("home_sha"))
+    except Exception:
+        pass
 
 
 def sella_tiempos(db: Path, ts: int | None = None, analisis: str = "") -> None:
@@ -554,9 +861,13 @@ def procesa(dominio: str, crawls: list[str], paginas: int, njs: int, procs: int,
             archivo: bool = False):
     t0 = time.time()
     slug = dominio.replace(".", "-")
+    res_sc, previo, est, comparable, solo_home = _diff_preparar(dominio, t0)
+    if res_sc is not None:
+        return res_sc
 
     t_a = time.time()
-    htmls, cabs = vivo_paginas_cab(dominio, paginas, procs)
+    htmls, cabs = vivo_paginas_cab(dominio, 1 if solo_home else paginas, procs,
+                                   previo=previo)
     t_red = time.time() - t_a
     t_idx = 0.0
     if not htmls and archivo:
@@ -577,7 +888,7 @@ def procesa(dominio: str, crawls: list[str], paginas: int, njs: int, procs: int,
         return {"dominio": dominio, "error": "sin HTML", "seg": round(time.time() - t0, 2)}
 
     ranking, inline = extrae(htmls, dominio)
-    elegidos = [u for u, s in ranking[:njs]]
+    elegidos = [] if solo_home else [u for u, s in ranking[:njs]]
     cuerpos = []
     t_b = time.time()
     if elegidos:
@@ -591,12 +902,50 @@ def procesa(dominio: str, crawls: list[str], paginas: int, njs: int, procs: int,
                     cabs[u] = cab_slim(hc)
     t_js = time.time() - t_b
     piezas = list(htmls) + cuerpos + [("inline", b) for b in inline[:8]]
+    estado_meta = None
+    if DIFF and ESTADO is not None and htmls:
+        hcab = cabs.get(htmls[0][0], {})
+        estado_meta = _meta_estado(dominio, piezas, htmls[0][0], htmls[0][1], hcab)
+        if comparable and est is not None:
+            if est.get("manifest_hash") == estado_meta["manifest_hash"]:
+                try:
+                    ESTADO.toca(dominio, home_etag=estado_meta.get("home_etag"),
+                                home_lm=estado_meta.get("home_lm"),
+                                home_sig=estado_meta.get("home_sig"),
+                                home_sha=estado_meta.get("home_sha"))
+                except Exception:
+                    pass
+                return _sin_cambios(dominio, t0)
+            try:
+                viejos = ESTADO.shas(dominio)
+            except Exception:
+                viejos = set()
+            if viejos:
+                delta = []
+                for et, b in piezas:
+                    if not b:
+                        continue
+                    if hashlib.sha256(b).hexdigest() in viejos:
+                        continue
+                    delta.append((et, b))
+                if not delta:
+                    try:
+                        ESTADO.toca(dominio, home_etag=estado_meta.get("home_etag"),
+                                    home_lm=estado_meta.get("home_lm"),
+                                    home_sig=estado_meta.get("home_sig"),
+                                    home_sha=estado_meta.get("home_sha"))
+                    except Exception:
+                        pass
+                    return _sin_cambios(dominio, t0)
+                piezas = delta
     p, sha_de = pack(slug, piezas)
     if not sha_de:
         return {"dominio": dominio, "error": "sin piezas", "seg": round(time.time() - t0, 2)}
     db, t_scan = escanea(slug, p)
     r = reporta(db, sha_de)
     sella_tiempos(db)
+    if estado_meta is not None:
+        _guarda_estado(dominio, estado_meta)
     r.update({"dominio": dominio, "cab": cabs, "html": len(htmls), "js_listados": len(ranking),
               "js_bajados": len(cuerpos), "inline": len(inline),
               "mb": round(p.stat().st_size / 1e6, 2),
@@ -618,12 +967,16 @@ def procesa_fetch(dominio: str, paginas: int, njs: int, procs: int):
     despues cada fact a su origen.
     """
     t0 = time.time()
-    htmls, cabs = vivo_paginas_cab(dominio, paginas, procs)
+    res_sc, previo, est, comparable, solo_home = _diff_preparar(dominio, t0)
+    if res_sc is not None:
+        return res_sc
+    htmls, cabs = vivo_paginas_cab(dominio, 1 if solo_home else paginas, procs,
+                                   previo=previo)
     if not htmls:
         return {"dominio": dominio, "error": "sin HTML", "seg": round(time.time() - t0, 2)}
     t_h = time.time() - t0
     ranking, inline = extrae(htmls, dominio)
-    elegidos = [u for u, s in ranking[:njs]]
+    elegidos = [] if solo_home else [u for u, s in ranking[:njs]]
     cuerpos = []
     t_j0 = time.time()
     if elegidos:
@@ -637,10 +990,47 @@ def procesa_fetch(dominio: str, paginas: int, njs: int, procs: int):
                     cabs[u] = cab_slim(hc)
     piezas = [(f"{dominio}\t{u}", b) for u, b in list(htmls) + cuerpos]
     piezas += [(f"{dominio}\tinline{i}", b) for i, b in enumerate(inline[:8])]
-    return {"dominio": dominio, "piezas": piezas, "cab": cabs, "html": len(htmls),
+    out = {"dominio": dominio, "piezas": piezas, "cab": cabs, "html": len(htmls),
             "js_listados": len(ranking), "js_bajados": len(cuerpos),
             "inline": len(inline), "t_html": round(t_h, 2),
             "t_js": round(time.time() - t_j0, 2), "seg": round(time.time() - t0, 2)}
+    if DIFF and ESTADO is not None:
+        hcab = cabs.get(htmls[0][0], {})
+        estado_meta = _meta_estado(dominio, piezas, htmls[0][0], htmls[0][1], hcab)
+        if comparable and est is not None:
+            if est.get("manifest_hash") == estado_meta["manifest_hash"]:
+                try:
+                    ESTADO.toca(dominio, home_etag=estado_meta.get("home_etag"),
+                                home_lm=estado_meta.get("home_lm"),
+                                home_sig=estado_meta.get("home_sig"),
+                                home_sha=estado_meta.get("home_sha"))
+                except Exception:
+                    pass
+                return _sin_cambios(dominio, t0)
+            try:
+                viejos = ESTADO.shas(dominio)
+            except Exception:
+                viejos = set()
+            if viejos:
+                delta = []
+                for et, b in piezas:
+                    if not b:
+                        continue
+                    if hashlib.sha256(b).hexdigest() in viejos:
+                        continue
+                    delta.append((et, b))
+                if not delta:
+                    try:
+                        ESTADO.toca(dominio, home_etag=estado_meta.get("home_etag"),
+                                    home_lm=estado_meta.get("home_lm"),
+                                    home_sig=estado_meta.get("home_sig"),
+                                    home_sha=estado_meta.get("home_sha"))
+                    except Exception:
+                        pass
+                    return _sin_cambios(dominio, t0)
+                out["piezas"] = delta
+        out["estado"] = estado_meta
+    return out
 
 
 def pack_stream(path: Path, lotes: list[dict]) -> tuple[dict, int]:
@@ -753,12 +1143,27 @@ def main():
                          "guarda los bytes de cada tanda para re-analizar sin red")
     ap.add_argument("--store-max", type=float, default=50.0,
                     help="tope blando del store en GB (por defecto 50)")
+    ap.add_argument("--diff", action="store_true",
+                    help="M19: estado por dominio entre pasadas; con 304 o firma "
+                         "de portada igual no se bajan secciones ni JS, y si "
+                         "cambia solo se escanea el delta de blobs")
+    ap.add_argument("--estado", default="",
+                    help="M19: sqlite de estado (defecto WORK/_estado.db)")
+    ap.add_argument("--adaptativo", action="store_true",
+                    help="M20: secciones en grupos de 2 y parar tras 2 grupos "
+                         "sin script src first-party ni endpoints nuevos")
     ap.add_argument("--json", help="escribir el resumen aqui")
     a = ap.parse_args()
-    global STORE
+    global STORE, ESTADO, DIFF, ADAPTATIVO
+    DIFF = bool(a.diff)
+    ADAPTATIVO = bool(a.adaptativo)
+    PET["n"] = 0
     if a.store:
         from scanner import store as _st
         STORE = _st.Store(a.store, max_bytes=int(a.store_max * (1 << 30)))
+    if DIFF:
+        from scanner import estado as _es
+        ESTADO = _es.Estado(a.estado or (WORK / "_estado.db"))
 
     doms = list(a.dominios)
     if a.lote:
@@ -828,6 +1233,10 @@ def main():
             t0 = time.time()
             por = reporta_lote(db, sha_de, [h["dominio"] for h in buenos])
             sella_tiempos(db)
+            if DIFF and ESTADO is not None:
+                for h in buenos:
+                    if h.get("estado"):
+                        _guarda_estado(h["dominio"], h["estado"])
             t_rep = time.time() - t0
             if a.breadth and db.exists():
                 try:
@@ -959,6 +1368,7 @@ def main():
     if a.breadth:
         print(f"   breadth: {BR['checks']} checks · {BR['requests']} req · "
               f"{BR['findings']} hallazgos", flush=True)
+    print(f"   peticiones: {PET['n']}", flush=True)
     if a.json:
         Path(a.json).write_text(json.dumps(res, indent=1, ensure_ascii=False), encoding="utf-8")
         print(f"   resumen en {a.json}", flush=True)
