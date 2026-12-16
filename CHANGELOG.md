@@ -1,5 +1,24 @@
 # Changelog — MassJS
 
+## v5.0.0-dev · M14 despachador de validación con caché (2026-12-15)
+
+- **`scanner/verify_dispatch.py`**: despacho sólo-lectura por familia (33 oráculos:
+  GitHub, GitLab, Slack, Stripe, SendGrid, OpenAI, Anthropic, HF, npm, DigitalOcean,
+  Cloudflare, Twilio, Postman, Notion, Figma, Airtable, Telegram, Supabase, Conekta,
+  Vercel, Netlify, MercadoPago, Mailgun, Brevo, Replicate, Groq, xAI, Mapbox,
+  Google API geocode, AWS existencia, PEM), estados valid/denied/closed/dead/
+  public_by_design/pending, caché SQLite `validations` con TTL (vivo 1 d, muerto
+  7 d, pending 1 h). 1 petición por valor, concurrencia ≤8, timeout 8 s.
+- M3 ampliado: npm_, dop_v1_/doo_v1_, Cloudflare 37 hex, Twilio SK/AC, figd_, PMAK-,
+  Airtable pat, sk-ant-, y **sk_test_ → public** (no se gasta petición).
+- Medición: banco offline 14/14 (`tests/test_verify.py`); real 196 valores →
+  valid 5 (MercadoPago) · denied 164 · pending 20 (12 AWS existe+sin secret, 4 PEM,
+  2 Conekta 409, 2 basura) · public_by_design 7; segunda pasada 189/196 de caché.
+  Concordancia con oráculo previo: 5/5 vivas, 80/80 muertas, 4/4 no existe;
+  3 AWS que pasa de EXISTE a denied (reconsultadas, la clave ya no existe).
+- Doc `docs/M14_VERIFY.md`.
+
+
 ## v5.0.0-dev · M3 capability classifier (2026-12-15)
 
 - **`scanner/capability.py`**: nivel de capacidad (none < public < quota < read <

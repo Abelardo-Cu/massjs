@@ -21,3 +21,5 @@ uatools/target/release/*
 tests/_work/
 _t_*/
 
+_val/
+validations.db
