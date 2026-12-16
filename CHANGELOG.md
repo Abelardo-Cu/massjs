@@ -1,5 +1,23 @@
 # Changelog — MassJS
 
+## v5.0.0-dev · M9 superficie HTML: formularios, params, endpoints (2026-12-16)
+
+- **`scanner/surface.py`**: extractor offline sobre packs (cero red) de
+  `<form>` (action/method/enctype, params tipados, has_csrf, has_password,
+  confidence/reconstructible), `endpoints` fusionados por
+  `sha1(domain|method|path_norm)`, `html_params` de `<a href>`, `flows` de
+  handlers `on*=` (kind_hint html, reutiliza `flow._fuente`) y `postura` por
+  dominio (scripts sin SRI, iframes cross, handlers…). Enmascara comentarios y
+  cuerpos `<script>`. CLI `--manifiesto --db --json --limite`.
+- Medición real: `secrets/packed` 90 728 blobs / 5,44 GB en 284,7 s → 94 825
+  forms, 506 912 html_params, 61 111 handlers, 16 015 handler_sinks. Corpus
+  `cc/data*` 17 dominios / 2 214 blobs en 3,83 s → 657 forms (255 con params,
+  135 POST sin CSRF, 1 password), 215 endpoints (21 con params, 9 dominios =
+  52,9 %), 1 277 html_params, scripts sin SRI 10 103/10 106 externos.
+- Corregidos en la primera corrida: `fid` str+bytes; `F.abre_db` dejaba una
+  conexión abierta (WinError 32); `href` con `?` solo en el fragmento.
+- Pruebas `tests/test_surface.py` (44/44); doc `docs/M9_SUPERFICIE.md`.
+
 ## v5.0.0-dev · M8a flujo fuente→sink heurístico (2026-12-16)
 
 - **`scanner/flow.py`**: `flow_conf` 0..3 por sink de `rules/packs/04-web.yaml`
