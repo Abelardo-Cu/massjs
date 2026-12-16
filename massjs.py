@@ -94,6 +94,10 @@ CONN = __import__("threading").local()
 
 TO_CON = 3.0
 TO_READ = 12.0
+# Identificador del analisis aplicado a los facts que se guardan. El motor
+# escribe los facts en crudo; cualquier etapa posterior (contexto, flujo...)
+# sube este numero y queda sellado en facts.analysis_version (Fase 0).
+ANALISIS = os.environ.get("MASSJS_ANALISIS") or "base"
 
 
 def _pide(esq, host, camino, tope, to_conn, to_read):
@@ -368,6 +372,54 @@ def reglas_motor() -> Path:
     return dst
 
 
+def version_reglas() -> str:
+    """Huella corta (12 hex) del ruleset que se pasa al motor.
+
+    El motor sella `rules_ver` con una constante de compilacion (`rust-e2`)
+    que no cambia cuando cambian los YAML. Esta huella si: sha1 de
+    nombre+contenido de los packs que entrega reglas_motor().
+    """
+    h = hashlib.sha1()
+    for f in sorted(Path(reglas_motor()).glob("*.yaml")):
+        h.update(f.name.encode())
+        h.update(f.read_bytes())
+    return h.hexdigest()[:12]
+
+
+def sella_tiempos(db: Path, ts: int | None = None, analisis: str = "") -> None:
+    """first_seen/last_seen + ruleset_version/analysis_version en facts y blobs.
+
+    El motor no escribe marcas de tiempo ni version del ruleset; sin ellas no
+    se puede comparar dos barridos fila a fila. Idempotente: ALTER TABLE solo
+    si falta la columna y COALESCE conserva las marcas ya puestas.
+    """
+    import sqlite3
+    ts = int(time.time() if ts is None else ts)
+    rv = version_reglas()
+    an = analisis or ANALISIS
+    c = sqlite3.connect(str(db), timeout=30)
+    try:
+        for tabla in ("facts", "blobs"):
+            cols = {r[1] for r in c.execute(f"pragma table_info({tabla})")}
+            if not cols:
+                continue
+            for col, ddl in (("first_seen", "integer"), ("last_seen", "integer"),
+                             ("ruleset_version", "text"), ("analysis_version", "text")):
+                if col not in cols:
+                    c.execute(f"alter table {tabla} add column {col} {ddl}")
+            c.execute(
+                f"update {tabla} set first_seen=coalesce(first_seen, ?), "
+                f"last_seen=coalesce(last_seen, ?), "
+                f"ruleset_version=coalesce(ruleset_version, ?), "
+                f"analysis_version=coalesce(analysis_version, ?) "
+                f"where first_seen is null or last_seen is null "
+                f"or ruleset_version is null or analysis_version is null",
+                (ts, ts, rv, an))
+        c.commit()
+    finally:
+        c.close()
+
+
 def escanea(slug: str, p: Path) -> tuple[Path, float]:
     FACTS.mkdir(parents=True, exist_ok=True)
     db = FACTS / f"{slug}.db"
@@ -399,7 +451,7 @@ def reporta(db: Path, sha_de: dict) -> dict:
         for rid, val, sha in c.execute(
                 "select f.rule_id, f.value, f.blob_hash from facts f "
                 "join rule_log r on r.rule_id=f.rule_id "
-                "where lower(r.sev)='critical' limit 40"):
+                "where lower(r.sev)='critical'"):
             crit.append((rid, (val or "")[:100], sha_de.get(sha, "?")[:110]))
     finally:
         c.close()
@@ -498,6 +550,7 @@ def procesa(dominio: str, crawls: list[str], paginas: int, njs: int, procs: int,
         return {"dominio": dominio, "error": "sin piezas", "seg": round(time.time() - t0, 2)}
     db, t_scan = escanea(slug, p)
     r = reporta(db, sha_de)
+    sella_tiempos(db)
     r.update({"dominio": dominio, "html": len(htmls), "js_listados": len(ranking),
               "js_bajados": len(cuerpos), "inline": len(inline),
               "mb": round(p.stat().st_size / 1e6, 2),
@@ -598,7 +651,7 @@ def reporta_lote(db: Path, sha_de: dict, dominios: list[str]) -> dict:
                     continue
                 por[d]["facts"] += 1
                 por[d]["sev"][sev] = por[d]["sev"].get(sev, 0) + 1
-                if sev == "critical" and len(por[d]["criticos"]) < 40:
+                if sev == "critical":
                     por[d]["criticos"].append((rid, (val or "")[:400], url[:110]))
     finally:
         c.close()
@@ -710,6 +763,7 @@ def main():
             db, t_scan = escanea(slug, p)
             t0 = time.time()
             por = reporta_lote(db, sha_de, [h["dominio"] for h in buenos])
+            sella_tiempos(db)
             t_rep = time.time() - t0
             if a.breadth and db.exists():
                 try:

@@ -1,5 +1,16 @@
 # Changelog — MassJS
 
+## v5.0.0-dev · Fase 0: fixes de medicion (2026-12-15)
+
+- **Sin tope de 40 criticos**: `reporta()` y `reporta_lote()` ya no recortan
+  `criticos` (el SQL tenia `limit 40` y Python cortaba la lista en 40).
+- **Contador del runner**: `_corre_csv.py` suma `sev.critical` en vez de
+  `len(criticos)`.
+- **`sella_tiempos()`**: `first_seen`, `last_seen`, `ruleset_version` (sha1 12
+  hex de los YAML) y `analysis_version` (`MASSJS_ANALISIS` o `base`) en `facts`
+  y `blobs`. Idempotente (ALTER TABLE + COALESCE).
+- Prueba: `tests/test_fase0.py`. Doc: `docs/FASE0.md`.
+
 ## v5.0.0-dev · M1 contexto sobre `ctx` (2026-12-15)
 
 - **M1 `scanner/context.py`**: clasificador heurístico de contexto (mini-lexer de estado

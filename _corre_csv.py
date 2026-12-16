@@ -97,7 +97,7 @@ def main():
             filas = []
         html = sum(1 for x in filas if x.get("html"))
         facts = sum(x.get("facts", 0) for x in filas)
-        crit = sum(len(x.get("criticos") or []) for x in filas)
+        crit = sum(int((x.get("sev") or {}).get("critical", 0)) for x in filas)
         linea = (f"parte {i:03d}/{n_partes} rc={r.returncode} {seg:.0f}s "
                  f"doms={len(filas)} html={html} facts={facts:,} crit={crit} "
                  f"acum={time.time()-t0:.0f}s")
