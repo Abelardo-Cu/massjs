@@ -1,5 +1,26 @@
 # Changelog — MassJS
 
+## v5.0.0-dev · M26 postscan: XML-RPC de X-Pingback y paneles no visitados (2026-12-16)
+
+- **`scanner/postscan.py` (M26)**: aprovecha dos subproductos ya guardados por
+  massjs sin red de descubrimiento: (1) `x-pingback` de las cabeceras `cab` de
+  `run.json` → un `POST system.listMethods` por URL única; hallazgo
+  `xmlrpc_abierto` si responde `<methodResponse>` sin `<fault>` con sus métodos
+  (multicall, pingback.ping, wp.getUsersBlogs…); (2) enlaces `domain_link` no
+  visitados de `estado.db` (necesita `--diff`) con path de login/admin → un
+  GET, confirmado si hay `<input type=password>` o título de login, con
+  baseline aleatorio en el mismo directorio para descartar soft-404 y
+  descarte de redirecciones fuera del dominio registrable.
+- **`massjs.py --postscan` / `--postscan-dir`**: se ejecuta UNA vez al
+  terminar la corrida (no por tanda), con `rows=ok` en memoria y
+  `ESTADO.path`/`--estado`/`_estado.db`; imprime `postscan: N checks · M req ·
+  K hallazgos`. JSONL `_postscan.jsonl` mismo formato que breadth/derivados.
+- Medido sobre `_val\_e2e` (2 146 dominios): **92 checks · 115 req · 37
+  hallazgos** — 14 `xmlrpc_abierto` (80–97 métodos, `system.multicall` y
+  `pingback.ping` activos) y 23 `panel_login`. Integración verificada con
+  `massjs.py --diff --postscan` en 3 dominios (6 checks · 8 req · 4 hallazgos).
+- `tests/test_postscan.py` 29/29 (sin red) y `docs/M26_POSTSCAN.md`.
+
 ## v5.0.0-dev · M25 derivados: recursos cloud desde los facts (2026-12-16)
 
 - **`scanner/derivados.py` (M25)**: convierte las precondiciones ya presentes

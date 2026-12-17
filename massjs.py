@@ -1262,6 +1262,13 @@ def main():
                          "Firebase Storage y RTDB por project id). Solo lectura")
     ap.add_argument("--derivados-dir", default="",
                     help="carpeta del jsonl de derivados (defecto WORK)")
+    ap.add_argument("--postscan", action="store_true",
+                    help="M26: al terminar, comprueba en vivo los subproductos ya "
+                         "guardados: X-Pingback (XML-RPC system.listMethods) de las "
+                         "cabeceras de run.json y paneles login/admin no visitados de "
+                         "estado.db (necesita --diff). Solo lectura; off por defecto")
+    ap.add_argument("--postscan-dir", default="",
+                    help="carpeta del jsonl de postscan (defecto WORK)")
     ap.add_argument("--store", default="",
                     help="M16: directorio del blob store content-addressed; "
                          "guarda los bytes de cada tanda para re-analizar sin red")
@@ -1522,6 +1529,17 @@ def main():
     if a.derivados:
         print(f"   derivados: {DV['checks']} checks · {DV['requests']} req · "
               f"{DV['findings']} hallazgos", flush=True)
+    if a.postscan:
+        from scanner import postscan as _ps
+        psdir = Path(a.postscan_dir) if a.postscan_dir else WORK
+        psdir.mkdir(parents=True, exist_ok=True)
+        est_p = ESTADO.path if ESTADO is not None else str(
+            Path(a.estado) if a.estado else (WORK / "_estado.db"))
+        t_ps = time.time()
+        r_ps = _ps.run(rows=ok, estado=est_p, out=str(psdir / "_postscan.jsonl"),
+                       workers=8, tc=a.to_con, tr=a.to_read)
+        print(f"   postscan: {r_ps['checks']} checks · {r_ps['requests']} req · "
+              f"{r_ps['findings']} hallazgos ({time.time() - t_ps:.1f}s)", flush=True)
     print(f"   peticiones: {PET['n']}", flush=True)
     if a.json:
         Path(a.json).write_text(json.dumps(res, indent=1, ensure_ascii=False), encoding="utf-8")
