@@ -92,3 +92,23 @@ M3 se amplió con los formatos de estas familias: `npm_…`, `dop_v1_…`/`doo_v
   (escritura/admin) la da M3.
 - No se persistió `request/response` completo: sólo `detail` saneado (sin el
   valor). El witness reproducible (M15) es otra etapa.
+
+## Integración en massjs (`--verify`)
+
+Al terminar una corrida se pueden validar contra su oráculo los valores únicos
+de los facts `critical` de esa tanda:
+
+    python massjs.py --lote lote.txt --home --verify
+
+- `items_de_facts(dbs, dominios, sevs=("critical",))` (en
+  `scanner/verify_dispatch.py`) recorre las bases de `MASSJS_FACTS`, cruza
+  `facts` con `rule_log.sev` y con `blobs` (dominio/url de procedencia) y
+  deduplica por `(regla, valor)`. Sólo se verifican los dominios de la tanda.
+- Banderas: `--verify`, `--verify-db` (caché sqlite, defecto
+  `WORK/validations.db`), `--verify-dir` (carpeta de `_verify.jsonl` y de la
+  caché por defecto), `--verify-hilos` (defecto 8).
+- Apagado por defecto (puede hacer peticiones a servicios de terceros). Los
+  oráculos son de sólo lectura y respetan la caché/TTL de `validations.db`.
+- Medición de integración (2 dominios, 1 corrida): `verify: 6 valores ·
+  {'closed': 4, 'valid': 2}` en 0,2 s (dos claves Google compartidas).
+- Tests sin red: `tests/test_verify_items.py` (8/8).

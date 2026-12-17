@@ -1,5 +1,18 @@
 # Changelog — MassJS
 
+## v5.0.0-dev · M14 verificación en vivo de críticos al terminar (`--verify`) (2026-12-16)
+
+- **`scanner/verify_dispatch.py` · `items_de_facts`**: extrae candidatos únicos
+  `(regla, valor)` de los facts `critical` de las bases de `MASSJS_FACTS`,
+  uniendo `rule_log` para severidad y `blobs` para dominio/url de procedencia,
+  filtrados a los dominios de la tanda. `tests/test_verify_items.py` 8/8.
+- **`massjs.py --verify`**: tras el resumen llama a `procesa()` (oráculos de
+  sólo lectura, caché sqlite `--verify-db`, carpeta `--verify-dir`,
+  `--verify-hilos` 8), escribe `_verify.jsonl` e imprime
+  `verify: N valores · {estado: n}`. Apagado por defecto.
+- Medición integrada (2 dominios): `verify: 6 valores · {'closed': 4, 'valid': 2}`
+  en 0,2 s. Sin regresión de rendimiento con el flag apagado (código no se ejecuta).
+
 ## v5.0.0-dev · M26 postscan: XML-RPC de X-Pingback y paneles no visitados (2026-12-16)
 
 - **`scanner/postscan.py` (M26)**: aprovecha dos subproductos ya guardados por

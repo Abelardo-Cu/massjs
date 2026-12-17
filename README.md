@@ -75,6 +75,10 @@ Banderas principales (todas las instrucciones de detalle están en `python massj
   (kind `xmlrpc_abierto`) y paneles login/admin no visitados de `estado.db`
   (necesita `--diff`; kind `panel_login`). `--postscan-dir DIR`,
   `_postscan.jsonl` mismo formato que breadth (`docs/M26_POSTSCAN.md`).
+- `--verify`: M14, una vez al terminar: valida con oráculos de sólo lectura los
+  valores únicos de facts `critical` de la tanda (`items_de_facts` →
+  `procesa`), con caché sqlite (`--verify-db`, `--verify-dir`,
+  `--verify-hilos`); salida `_verify.jsonl` (`docs/M14_VERIFY.md`).
 - `--diff [--estado PATH]`: M19 motor de diff entre pasadas; estado SQLite por
   dominio (`manifest_hash`, ETag/Last-Modified, firma de portada `home_sig`,
   `home_sha`, blobs y enlaces). Con 304 o portada igual no se re-escanea; con

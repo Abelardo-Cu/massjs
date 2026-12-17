@@ -531,6 +531,54 @@ def procesa(items, db=None, hilos=8, to=None, verbose=False):
     return salida
 
 
+def items_de_facts(dbs, dominios=None, sevs=("critical",)):
+    """Candidatos únicos (regla, valor) desde bases de facts de massjs.
+
+    Cada item es ``{valor, regla, extra: {dominio, url}}``.  Se cruzan
+    ``facts.rule_id`` con ``rule_log.sev`` y (si existe) ``blobs`` para
+    atribuir dominio/url.  El mismo (regla, valor) en varios dominios se
+    verifica una sola vez; se conserva el primer dominio visto.
+    """
+    domset = {d.lower() for d in dominios} if dominios else None
+    vistos = {}
+    for db in dbs:
+        p = Path(db)
+        if not p.exists():
+            continue
+        try:
+            c = sqlite3.connect(f"file:{p}?mode=ro", uri=True)
+        except sqlite3.Error:
+            continue
+        try:
+            tabs = {r[0] for r in c.execute(
+                "select name from sqlite_master where type='table'")}
+            if "facts" not in tabs or "rule_log" not in tabs:
+                continue
+            con_blobs = "blobs" in tabs
+            q = ("select f.rule_id, f.value"
+                 + (", b.dominio, b.url" if con_blobs else ", '', ''")
+                 + " from facts f join rule_log r on r.rule_id = f.rule_id"
+                 + (" left join blobs b on b.sha = f.blob_hash" if con_blobs else "")
+                 + " where lower(r.sev) in (%s)" % ",".join("?" * len(sevs)))
+            for rid, val, dom, url in c.execute(q, [s.lower() for s in sevs]):
+                valor = (val or "").strip()
+                if not valor:
+                    continue
+                dom = (dom or "").strip().lower()
+                if domset is not None and dom and dom not in domset:
+                    continue
+                k = (rid, valor)
+                if k in vistos:
+                    continue
+                vistos[k] = {"valor": valor, "regla": rid,
+                             "extra": {"dominio": dom, "url": url or ""}}
+        except sqlite3.Error:
+            continue
+        finally:
+            c.close()
+    return list(vistos.values())
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description="M14 · despachador de validación")
     ap.add_argument("--capacidades", help="JSON con lista [{valor, regla}]")

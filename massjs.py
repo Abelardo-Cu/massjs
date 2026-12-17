@@ -1269,6 +1269,16 @@ def main():
                          "estado.db (necesita --diff). Solo lectura; off por defecto")
     ap.add_argument("--postscan-dir", default="",
                     help="carpeta del jsonl de postscan (defecto WORK)")
+    ap.add_argument("--verify", action="store_true",
+                    help="M14: al terminar, valida con oráculos (sólo lectura, con "
+                         "caché) los valores únicos de facts critical contra el "
+                         "servicio de su proveedor. Off por defecto")
+    ap.add_argument("--verify-db", default="",
+                    help="M14: sqlite de caché de validaciones (defecto WORK/validations.db)")
+    ap.add_argument("--verify-dir", default="",
+                    help="M14: carpeta del jsonl _verify.jsonl (defecto WORK)")
+    ap.add_argument("--verify-hilos", type=int, default=8,
+                    help="M14: concurrencia de oráculos (máx 8)")
     ap.add_argument("--store", default="",
                     help="M16: directorio del blob store content-addressed; "
                          "guarda los bytes de cada tanda para re-analizar sin red")
@@ -1529,6 +1539,22 @@ def main():
     if a.derivados:
         print(f"   derivados: {DV['checks']} checks · {DV['requests']} req · "
               f"{DV['findings']} hallazgos", flush=True)
+    if a.verify:
+        from scanner import verify_dispatch as _vd
+        vdir = Path(a.verify_dir) if a.verify_dir else WORK
+        vdir.mkdir(parents=True, exist_ok=True)
+        vdb = a.verify_db or str(vdir / "validations.db")
+        dbs = sorted(Path(FACTS).glob("*.db"))
+        t_v = time.time()
+        items = _vd.items_de_facts(dbs, dominios={r["dominio"] for r in ok})
+        r_v = _vd.procesa(items, db=vdb, hilos=a.verify_hilos)
+        with open(vdir / "_verify.jsonl", "w", encoding="utf-8") as fh:
+            json.dump(r_v, fh, ensure_ascii=False, indent=1)
+        est = {}
+        for row in r_v:
+            est[row["state"]] = est.get(row["state"], 0) + 1
+        print(f"   verify: {len(r_v)} valores · {est} ({time.time() - t_v:.1f}s)",
+              flush=True)
     if a.postscan:
         from scanner import postscan as _ps
         psdir = Path(a.postscan_dir) if a.postscan_dir else WORK
