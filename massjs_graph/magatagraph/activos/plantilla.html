@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>MagataGraph · sistema en movimiento</title>
+  <style>
+%%ESTILOS%%
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header class="topbar">
+      <div class="brand">
+        <svg class="brand-mark" viewBox="0 0 60 46" aria-hidden="true">
+          <path d="M13 32 L23.5 14 L46 18" fill="none" stroke="#f8f2e5" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M23.5 14 L38.5 35.5" fill="none" stroke="#f8f2e5" stroke-width="1.9" stroke-linecap="round" opacity=".55"/>
+          <rect x="6.5" y="25.5" width="13" height="13" rx="4" fill="#a978ff"/>
+          <polygon points="23.50,4.60 26.32,10.12 32.44,11.10 28.07,15.48 29.03,21.60 23.50,18.80 17.97,21.60 18.93,15.48 14.56,11.10 20.68,10.12" fill="#ff76c4" stroke="#ff76c4" stroke-width="2.4" stroke-linejoin="round"/>
+          <polygon points="46.00,9.60 53.27,13.80 53.27,22.20 46.00,26.40 38.73,22.20 38.73,13.80" fill="#55b8ff" stroke="#55b8ff" stroke-width="2.4" stroke-linejoin="round"/>
+          <rect x="33.1" y="30.1" width="10.8" height="10.8" rx="3.2" fill="#ff5f66" transform="rotate(45 38.5 35.5)"/>
+        </svg>
+        <span class="brand-name">MagataGraph</span>
+        <span class="version" id="version">v0.1</span>
+      </div>
+      <div class="top-tagline">Entiende el sistema. Míralo trabajar.</div>
+      <div class="top-actions">
+        <span class="mode-pill" id="modo"><i></i><span id="modo-texto">GRABACIÓN</span></span>
+        <span class="source-pill">sistema.md</span>
+      </div>
+    </header>
+
+    <main class="layout">
+      <aside class="rail" aria-label="Resumen del mapa">
+        <div class="eyebrow"><span class="num">01</span> MAPA SEMÁNTICO</div>
+        <h1 id="titulo"></h1>
+        <p class="resumen" id="resumen"></p>
+
+        <div class="stats">
+          <div><strong id="num-bloques">0</strong><span>bloques</span></div>
+          <div><strong id="num-flujos">0</strong><span>flujos</span></div>
+          <div><strong id="num-tramos">0</strong><span>tramos</span></div>
+        </div>
+
+        <div class="rail-section-title"><span>BLOQUES</span><span class="tenue">toca uno para inspeccionar</span></div>
+        <nav class="block-list" id="lista-bloques" aria-label="Bloques del sistema"></nav>
+
+        <div class="how">
+          <div class="rail-section-title"><span>EL MÉTODO</span><span class="tenue">tres capas</span></div>
+          <ol>
+            <li>
+              <span class="step-n">1</span>
+              <div><b>Describe.</b><span>Un bloque es un encabezado y unas viñetas en <code>sistema.md</code>.</span></div>
+            </li>
+            <li>
+              <span class="step-n">2</span>
+              <div><b>Instrumenta.</b><span>Una función real se marca con <code>@rt.bloque("id")</code>.</span></div>
+            </li>
+            <li>
+              <span class="step-n">3</span>
+              <div><b>Observa.</b><span>La traza se vuelve puntos que viajan por el mapa.</span></div>
+            </li>
+          </ol>
+        </div>
+        <div class="rail-footer"><span class="mini-dot"></span> Prototipo local · Python + SVG · HTML único</div>
+      </aside>
+
+      <section class="stage" id="stage" aria-label="Mapa animado del sistema">
+        <div class="stage-head">
+          <div class="stage-title"><span class="num">02</span><span>EL SISTEMA EN MOVIMIENTO</span></div>
+          <div class="stage-tools" aria-label="Controles de cámara">
+            <button id="zoom-out" type="button" aria-label="Alejar">−</button>
+            <span id="zoom-valor">100%</span>
+            <button id="zoom-in" type="button" aria-label="Acercar">+</button>
+            <button id="zoom-fit" type="button" class="ancho">CENTRAR</button>
+          </div>
+        </div>
+
+        <div class="electron-tray" id="bandeja-electrones" aria-label="Electrones de la grabación">
+          <div class="tray-title"><span>ELECTRONES</span><b id="electron-conteo">00 EN VUELO</b></div>
+          <div class="tray-items" id="lista-electrones" role="group" aria-label="Selecciona un electrón para inspeccionarlo"></div>
+        </div>
+
+        <svg id="mapa" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Grafo de bloques y flujos"></svg>
+
+        <div class="gesto"><span></span> ARRASTRA PARA MOVER · RUEDA PARA ACERCAR</div>
+
+        <div class="dock" id="dock">
+          <div class="dock-main">
+            <button id="play" class="play" type="button" aria-label="Pausar grabación">
+              <svg viewBox="0 0 20 20" aria-hidden="true"><path id="play-icon" d="M6 4h3v12H6zM11 4h3v12h-3z"/></svg>
+            </button>
+            <button id="reset" class="reset" type="button" aria-label="Reiniciar grabación" title="Reiniciar">
+              <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4.7 7.1A6.5 6.5 0 1 1 3.6 11" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><path d="M4.5 3.5v4h4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </button>
+            <div class="timeline-wrap">
+              <input id="timeline" type="range" min="0" max="1000" value="0" step="1" aria-label="Posición de la grabación">
+              <div class="timeline-labels"><span id="clock">0.00 s</span><span id="total">0.00 s</span></div>
+            </div>
+          </div>
+          <div class="dock-foot">
+            <div class="speeds" role="group" aria-label="Velocidad de reproducción">
+              <span>VELOCIDAD</span>
+              <button type="button" data-speed="0.5">0.5×</button>
+              <button type="button" data-speed="1" class="activo">1×</button>
+              <button type="button" data-speed="2">2×</button>
+              <button type="button" data-speed="4">4×</button>
+              <label class="speed-custom" title="Escribe una velocidad entre 0.1× y 20×">
+                <input id="velocidad" type="number" min="0.1" max="20" step="any" value="1" inputmode="decimal" aria-label="Velocidad personalizada de la grabación">
+                <i aria-hidden="true">×</i>
+              </label>
+            </div>
+            <span class="dock-note" id="dock-nota">Reproduciendo la última grabación</span>
+          </div>
+        </div>
+      </section>
+
+      <aside class="inspector" id="inspector" aria-label="Inspector del bloque o electrón seleccionado">
+        <div class="insp-top"><span class="num">03</span> INSPECTOR <span class="insp-line"></span></div>
+        <div id="inspector-contenido"></div>
+      </aside>
+    </main>
+  </div>
+  <div id="aviso" class="aviso" role="status" aria-live="polite"></div>
+  <script id="datos" type="application/json">%%DATOS%%</script>
+  <script>
+%%VISOR%%
+  </script>
+</body>
+</html>

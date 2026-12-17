@@ -1,0 +1,6 @@
+__pycache__/
+dist/
+grabaciones/*.jsonl
+_run/
+_vista.png
+

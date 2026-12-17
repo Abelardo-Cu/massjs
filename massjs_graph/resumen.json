@@ -1,0 +1,20 @@
+{
+  "dominios": [
+    "abv.com.mx",
+    "acad.com.mx",
+    "abogadosmonterrey.com.mx",
+    "abraxas.mx"
+  ],
+  "piezas": 26,
+  "blobs_unicos": 26,
+  "pack_bytes": 1463505,
+  "facts": 1244,
+  "criticos": 8,
+  "seg_scan": 1.58,
+  "por_dominio": {
+    "abv.com.mx": 172,
+    "acad.com.mx": 326,
+    "abogadosmonterrey.com.mx": 177,
+    "abraxas.mx": 569
+  }
+}
