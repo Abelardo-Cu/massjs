@@ -319,6 +319,8 @@ def plan_db(db, tc=3.0, tr=8.0, solo=None, max_checks=MAX_CHECKS):
 def run_db(db, out=None, workers=8, tc=3.0, tr=8.0, solo=None,
            max_checks=MAX_CHECKS, lock=None, verbose=False, limite=0):
     """Ejecuta una base. Devuelve {checks, requests, findings, by_kind}."""
+    if out:
+        Path(out).parent.mkdir(parents=True, exist_ok=True)
     t0 = time.time()
     trabajos = plan_db(db, tc, tr, solo, max_checks)
     if limite:

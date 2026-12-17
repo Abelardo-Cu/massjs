@@ -1,5 +1,19 @@
 # Changelog — MassJS
 
+## v5.0.0-dev · M25 derivados: recursos cloud desde los facts (2026-12-16)
+
+- **`scanner/derivados.py` (M25)**: convierte las precondiciones ya presentes
+  en los facts (`s3-bucket-url`, `gcs-bucket-url`, `firebase-storage-bucket`,
+  `firebase-project-id`, etc.) en una petición de sólo lectura por recurso
+  (`max-keys=5`/`maxResults=5`), detecta listados públicos de S3/GCS/Firebase
+  Storage y RTDB abierto, con `plan_db`/`run_db`/CLI. `--derivados` en
+  `massjs.py` lo ejecuta tras cada tanda; JSONL con evidencia de los primeros
+  objetos (mismo formato que breadth).
+- Medido sobre `_val\_e2e\facts` (2 146 dominios con precondición):
+  **47 peticiones · 9 hallazgos (19,1 %)** — 4 S3, 3 GCS, 1 Firebase Storage,
+  1 RTDB (incl. `snake-images` no visto en la sonda manual).
+- `tests/test_derivados.py` 28/28 (sin red) y `docs/M25_DERIVADOS.md`.
+
 ## v5.0.0-dev · M7, M11, M13, M15, M22, M23, M24: módulos pendientes (2026-12-16)
 
 - **`scanner/witness.py` (M15)**: testigos reproducibles con petición saneada

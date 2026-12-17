@@ -1256,6 +1256,12 @@ def main():
                          "Swagger, Actuator). Solo lectura; off por defecto")
     ap.add_argument("--breadth-dir", default="",
                     help="carpeta del jsonl de hallazgos (defecto WORK)")
+    ap.add_argument("--derivados", action="store_true",
+                    help="M25: tras escanear cada tanda, prueba en vivo los "
+                         "recursos cloud deducidos de los facts (buckets S3/GCS/"
+                         "Firebase Storage y RTDB por project id). Solo lectura")
+    ap.add_argument("--derivados-dir", default="",
+                    help="carpeta del jsonl de derivados (defecto WORK)")
     ap.add_argument("--store", default="",
                     help="M16: directorio del blob store content-addressed; "
                          "guarda los bytes de cada tanda para re-analizar sin red")
@@ -1323,6 +1329,7 @@ def main():
                 print(f"  indice {cr}: {type(e).__name__}", flush=True)
 
     res = []
+    DV = {"checks": 0, "requests": 0, "findings": 0}
     if a.batch > 0:
         import threading
         pend = queue.Queue()
@@ -1364,6 +1371,7 @@ def main():
                 if _br is not None:
                     t0b = time.time()
                     bdir = Path(a.breadth_dir) if a.breadth_dir else WORK
+                    bdir.mkdir(parents=True, exist_ok=True)
                     r_br = _br.run_db(db, str(bdir / "_breadth.jsonl"), 8,
                                       a.to_con, a.to_read)
                     with lock:
@@ -1372,6 +1380,24 @@ def main():
                     if a.fases:
                         print(f"  breadth {slug}: {r_br.get('checks')} checks "
                               f"{r_br.get('findings')} hit {time.time() - t0b:.1f}s",
+                              flush=True)
+            if a.derivados and db.exists():
+                try:
+                    from scanner import derivados as _dv
+                except Exception:
+                    _dv = None
+                if _dv is not None:
+                    t0d = time.time()
+                    ddir = Path(a.derivados_dir) if a.derivados_dir else WORK
+                    ddir.mkdir(parents=True, exist_ok=True)
+                    r_dv = _dv.run_db(db, str(ddir / "_derivados.jsonl"), 8,
+                                      a.to_con, a.to_read)
+                    with lock:
+                        for k in ("checks", "requests", "findings"):
+                            DV[k] += r_dv.get(k, 0)
+                    if a.fases:
+                        print(f"  derivados {slug}: {r_dv.get('checks')} checks "
+                              f"{r_dv.get('findings')} hit {time.time() - t0d:.1f}s",
                               flush=True)
             if a.fases:
                 print(f"  fases {slug}: red {t_red:6.1f}s pack {t_pack:5.2f}s "
@@ -1408,7 +1434,14 @@ def main():
                 try:
                     if it is None:
                         return
-                    out = _tanda(*it)
+                    try:
+                        out = _tanda(*it)
+                    except Exception as e:
+                        ini, hechos, buenos, _ = it
+                        out = [{"dominio": h["dominio"],
+                                "error": f"{type(e).__name__}: {str(e)[:80]}"}
+                               for h in buenos]
+                        print(f"  ERROR tanda {ini}: {type(e).__name__}: {e}", flush=True)
                     with lock:
                         res.extend(out)
                     _imprime(out)
@@ -1486,6 +1519,9 @@ def main():
     if a.breadth:
         print(f"   breadth: {BR['checks']} checks · {BR['requests']} req · "
               f"{BR['findings']} hallazgos", flush=True)
+    if a.derivados:
+        print(f"   derivados: {DV['checks']} checks · {DV['requests']} req · "
+              f"{DV['findings']} hallazgos", flush=True)
     print(f"   peticiones: {PET['n']}", flush=True)
     if a.json:
         Path(a.json).write_text(json.dumps(res, indent=1, ensure_ascii=False), encoding="utf-8")
