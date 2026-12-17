@@ -45,6 +45,7 @@ import urllib.request
 import http.client
 import shutil
 import socket
+import struct
 import urllib.parse
 import queue
 from concurrent.futures import ThreadPoolExecutor, as_completed
@@ -60,7 +61,7 @@ for _cand in (Path(__file__).resolve().parent / "cc",
 import ccscan as C  # rango(), cluster_path(), carga_cluster(), candidatos(), cuerpo_warc()
 
 HERE = Path(__file__).resolve().parent
-WORK = HERE / "massjs"
+WORK = Path(os.environ.get("MASSJS_WORK") or (HERE / "massjs"))
 FACTS = __import__("pathlib").Path(os.environ.get("MASSJS_FACTS") or (WORK / "_facts"))
 UA = ("Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
       "(KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36")
@@ -128,6 +129,49 @@ PET = {"n": 0}
 _PET_LOCK = __import__("threading").Lock()
 _RV_CACHE = [0.0, ""]
 
+# Egress opcional via SOCKS5 (prototipo VPN): MASSJS_SOCKS=127.0.0.1:25354
+# Resuelve el host LOCALMENTE y manda IPv4 al proxy (wireproxy no enruta IPv6).
+SOCKS = (os.environ.get("MASSJS_SOCKS") or "").strip()
+
+
+def _socks_con(host, port, to):
+    ph, pp = SOCKS.rsplit(":", 1)
+    ph, pp = ph or "127.0.0.1", int(pp)
+    infos = socket.getaddrinfo(host, port, socket.AF_INET, socket.SOCK_STREAM)
+    ultimo = None
+    for _af, _st, _pr, _cn, sa in infos:
+        ip = sa[0]
+        s = None
+        try:
+            s = socket.create_connection((ph, pp), timeout=to)
+            s.settimeout(to)
+            s.sendall(b"\x05\x01\x00")
+            r = s.recv(2)
+            if len(r) < 2 or r[0] != 5 or r[1] != 0:
+                raise OSError("socks5 greeting failed")
+            s.sendall(b"\x05\x01\x00\x01" + socket.inet_aton(ip) + struct.pack(">H", port))
+            h = s.recv(4)
+            if len(h) < 4 or h[0] != 5:
+                raise OSError("socks5 bad reply")
+            if h[3] == 1:
+                s.recv(6)
+            elif h[3] == 4:
+                s.recv(18)
+            elif h[3] == 3:
+                l = s.recv(1)[0]
+                s.recv(l + 2)
+            if h[1] != 0:
+                raise OSError("socks5 refused %d" % h[1])
+            return s
+        except Exception as e:
+            ultimo = e
+            try:
+                if s:
+                    s.close()
+            except Exception:
+                pass
+    raise OSError("socks5 connect failed: %r" % (ultimo,))
+
 
 def _pide(esq, host, camino, tope, to_conn, to_read, extra=None):
     """Una peticion con timeout de CONEXION y de LECTURA separados.
@@ -140,7 +184,10 @@ def _pide(esq, host, camino, tope, to_conn, to_read, extra=None):
     try:
         with _PET_LOCK:
             PET["n"] += 1
-        s = socket.create_connection((host, 443 if esq == "https" else 80), timeout=to_conn)
+        if SOCKS:
+            s = _socks_con(host, 443 if esq == "https" else 80, to_conn)
+        else:
+            s = socket.create_connection((host, 443 if esq == "https" else 80), timeout=to_conn)
         s.settimeout(to_read)
         if esq == "https":
             s = CTX.wrap_socket(s, server_hostname=host)
