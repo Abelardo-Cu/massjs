@@ -118,3 +118,11 @@ URL absoluta con puerto (`path` limpio, `host`/`base_url` con puerto).
   (`/v1/data/2.5/...` → `/data/{n}.{n}/...` es el mismo endpoint igualmente).
 - Topes por expresión de 4 000 caracteres para no perder tiempo en minificados
   gigantes; un bundle mayor se procesa entero pero cada cadena se trunca.
+
+## Integración en massjs (`--synth`)
+
+`--synth` ejecuta `synth.corre([pack], man=…, db=ANDB)` en el mismo punto que
+`--surface` (tras escanear cada tanda) y vuelca los endpoints JS/HTML a la
+tabla `endpoints` de `--analisis-db` (defecto `WORK/_endpoints.db`). Se puede
+usar sólo o junto a `--surface` (misma sqlite, ids compartidos). Al final
+imprime `analisis: … · K llamadas js · Xs`.

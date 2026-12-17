@@ -100,6 +100,11 @@ TO_READ = 12.0
 ANALISIS = os.environ.get("MASSJS_ANALISIS") or "base"
 # M16: store content-addressed (None = apagado). Se crea en main() con --store.
 STORE = None
+SURFACE = False
+SYNTH = False
+ANDB = None
+AN = {"forms": 0, "endpoints": 0, "calls": 0, "seg": 0.0}
+ALOCK = __import__("threading").Lock()
 # M19: estado por dominio entre pasadas (None = apagado). Se crea con --diff.
 ESTADO = None
 DIFF = False
@@ -1055,6 +1060,11 @@ def procesa(dominio: str, crawls: list[str], paginas: int, njs: int, procs: int,
     if not sha_de:
         return {"dominio": dominio, "error": "sin piezas", "seg": round(time.time() - t0, 2)}
     db, t_scan = escanea(slug, p)
+    if SURFACE or SYNTH:
+        _an = analiza_offline(p, sha_de)
+        with ALOCK:
+            for k in ("forms", "endpoints", "calls", "seg"):
+                AN[k] += _an.get(k, 0)
     if CTX:
         from scanner import context as _cx
         _cx.etiqueta_db(str(db), escribir=True)
@@ -1249,6 +1259,36 @@ def reporta_lote(db: Path, sha_de: dict, dominios: list[str],
     return por
 
 
+def analiza_offline(p: Path, sha_de: dict) -> dict:
+    """M9/M10 sobre el pack recien escaneado (0 peticiones, CPU).
+
+    Ejecuta `surface.corre` (formularios, endpoints, params, flujos) y/o
+    `synth.corre` (endpoints JS sintetizados) y los vuelca a la sqlite comun
+    `ANDB` (`_endpoints.db`).  El manifiesto es `sha_de` de massjs: se toma
+    la primera URL atribuida a cada blob.
+    """
+    r = {}
+    if not (SURFACE or SYNTH):
+        return r
+    from scanner import surface as _sf
+    from scanner import synth as _sy
+    man = {sha: ets[0].partition("\t")[2] for sha, ets in sha_de.items() if ets}
+    with ALOCK:
+        if SURFACE:
+            a = _sf.corre([p], man=man, db=str(ANDB))
+            r["forms"] = a.get("forms", 0)
+            r["endpoints"] = r.get("endpoints", 0) + a.get("endpoints", 0)
+            r["html_params"] = a.get("html_params", 0)
+            r["seg"] = r.get("seg", 0.0) + a.get("seg", 0.0)
+        if SYNTH:
+            b = _sy.corre([p], man=man, db=str(ANDB))
+            r["endpoints"] = r.get("endpoints", 0) + b.get("endpoints", 0)
+            r["calls"] = b.get("calls", 0)
+            r["reconstructible"] = b.get("reconstructible", 0)
+            r["seg"] = r.get("seg", 0.0) + b.get("seg", 0.0)
+    return r
+
+
 def main():
     ap = argparse.ArgumentParser(description="MassJS: JS primero, crawl nunca")
     ap.add_argument("dominios", nargs="*")
@@ -1311,6 +1351,15 @@ def main():
                     help="M1: etiqueta cada fact por contexto sobre ctx y cuenta "
                          "sólo los de string_literal/config (supresión de ruido, "
                          "~70%% menos facts; la columna context queda en la base)")
+    ap.add_argument("--surface", action="store_true",
+                    help="M9: tras escanear cada tanda, extrae la superficie HTML del "
+                         "pack (forms/endpoints/params/flujos) a una sqlite común "
+                         "(--analisis-db, defecto WORK/_endpoints.db)")
+    ap.add_argument("--synth", action="store_true",
+                    help="M10: tras escanear cada tanda, sintetiza endpoints desde JS/HTML "
+                         "(se suma a la misma sqlite de --analisis-db)")
+    ap.add_argument("--analisis-db", default="",
+                    help="sqlite de salida de M9/M10 (defecto WORK/_endpoints.db)")
     ap.add_argument("--store", default="",
                     help="M16: directorio del blob store content-addressed; "
                          "guarda los bytes de cada tanda para re-analizar sin red")
@@ -1327,10 +1376,15 @@ def main():
                          "sin script src first-party ni endpoints nuevos")
     ap.add_argument("--json", help="escribir el resumen aqui")
     a = ap.parse_args()
-    global STORE, ESTADO, DIFF, ADAPTATIVO, CTX
+    global STORE, ESTADO, DIFF, ADAPTATIVO, CTX, SURFACE, SYNTH, ANDB
     DIFF = bool(a.diff)
     ADAPTATIVO = bool(a.adaptativo)
     CTX = bool(a.ctx)
+    SURFACE = bool(a.surface)
+    SYNTH = bool(a.synth)
+    ANDB = Path(a.analisis_db) if a.analisis_db else WORK / "_endpoints.db"
+    if SURFACE or SYNTH:
+        ANDB.parent.mkdir(parents=True, exist_ok=True)
     PET["n"] = 0
     if a.store:
         from scanner import store as _st
@@ -1406,6 +1460,14 @@ def main():
             t_pack = time.time() - t0
             db, t_scan = escanea(slug, p)
             t0 = time.time()
+            if SURFACE or SYNTH:
+                _an = analiza_offline(p, sha_de)
+                with ALOCK:
+                    for k in ("forms", "endpoints", "calls", "seg"):
+                        AN[k] += _an.get(k, 0)
+                if a.fases:
+                    print(f"  analisis {slug}: {_an.get('endpoints', 0)} endpoints "
+                          f"{_an.get('forms', 0)} forms {_an.get('seg', 0):.1f}s", flush=True)
             if CTX:
                 from scanner import context as _cx
                 _cx.etiqueta_db(str(db), escribir=True)
@@ -1575,6 +1637,9 @@ def main():
     if a.derivados:
         print(f"   derivados: {DV['checks']} checks · {DV['requests']} req · "
               f"{DV['findings']} hallazgos", flush=True)
+    if a.surface or a.synth:
+        print(f"   analisis: {AN['forms']} forms · {AN['endpoints']} endpoints · "
+              f"{AN['calls']} llamadas js · {AN['seg']:.1f}s", flush=True)
     if a.verify:
         from scanner import verify_dispatch as _vd
         vdir = Path(a.verify_dir) if a.verify_dir else WORK

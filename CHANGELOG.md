@@ -1,5 +1,16 @@
 # Changelog — MassJS
 
+## v5.0.0-dev · M9/M10 offline en massjs (`--surface`, `--synth`) (2026-12-16)
+
+- **`--surface` / `--synth`**: tras `escanea()` de cada tanda, `analiza_offline()`
+  ejecuta `surface.corre` (M9) y/o `synth.corre` (M10) sobre el pack ya en
+  disco (0 peticiones), con manifiesto derivado de `sha_de` y volcado a la
+  sqlite común `--analisis-db` (defecto `WORK/_endpoints.db`: `forms`,
+  `endpoints`, `html_params`, `posture`, `flows`). Protegido por lock propio.
+- Verificado con pack sintético: 1 form, 2 endpoints, 1 llamada JS. Al final
+  imprime `analisis: N forms · M endpoints · K llamadas js · Xs`.
+- Apagado por defecto; sin coste si no se marca.
+
 ## v5.0.0-dev · M1 contexto integrado en massjs (`--ctx`) (2026-12-16)
 
 - **`massjs.py --ctx`**: tras cada `escanea()` se ejecuta

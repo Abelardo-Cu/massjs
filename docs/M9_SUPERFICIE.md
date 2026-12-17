@@ -116,3 +116,17 @@ form sin params.
 - `path_norm` puede fusionar endpoints distintos que solo difieran en un número
   (p. ej. `/p/1` y `/p/2`); el `id` del endpoint usa la ruta normalizada, que es
   lo deseado para agrupar, y `params_json` conserva la información de entrada.
+
+## Integración en massjs (`--surface`)
+
+Con `--surface` (y/o `--synth`) massjs ejecuta `surface.corre([pack], man=…,
+db=ANDB)` sobre el pack de cada tanda justo después de escanearlo (0 peticiones
+de red, sólo CPU) y acumula los resultados en la sqlite común
+`--analisis-db` (defecto `WORK/_endpoints.db`): tablas `forms`, `endpoints`,
+`html_params`, `posture`, `flows`. El manifiesto es el `sha_de` de massjs
+(`sha -> [dominio\turl]`); se toma la primera URL atribuida a cada blob.
+
+- `--surface` → M9; `--synth` → M10 sobre el mismo pack y la misma sqlite.
+- Al final imprime `analisis: N forms · M endpoints · K llamadas js · Xs`.
+- Coste: ~4 s por 100 MB de pack (25,8 MB/s medido en M9).
+- Prueba offline con pack sintético: 1 form, 2 endpoints, 1 llamada JS.

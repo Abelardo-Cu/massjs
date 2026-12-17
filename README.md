@@ -83,6 +83,10 @@ Banderas principales (todas las instrucciones de detalle están en `python massj
   `comment`, `identifier`, `config`, `test_mock`, `unknown`) y cuenta solo
   `string_literal`+`config` en `reporta`/`reporta_lote`; la columna
   `facts.context` queda en la base. Apagado por defecto (`docs/M1_CONTEXTO.md`).
+- `--surface` / `--synth`: M9/M10 offline sobre el pack de cada tanda (0
+  peticiones): formularios, endpoints, params, flujos y endpoints JS
+  sintetizados en la sqlite común `--analisis-db` (defecto
+  `WORK/_endpoints.db`). Ver `docs/M9_SUPERFICIE.md` y `docs/M10_ENDPOINTS.md`.
 - `--diff [--estado PATH]`: M19 motor de diff entre pasadas; estado SQLite por
   dominio (`manifest_hash`, ETag/Last-Modified, firma de portada `home_sig`,
   `home_sha`, blobs y enlaces). Con 304 o portada igual no se re-escanea; con
