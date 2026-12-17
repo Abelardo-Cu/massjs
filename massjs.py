@@ -112,7 +112,7 @@ CLOCK = __import__("threading").Lock()
 # M19: estado por dominio entre pasadas (None = apagado). Se crea con --diff.
 ESTADO = None
 DIFF = False
-CTX = False
+CTX_ON = False  # M1: no llamarlo CTX; CTX es el contexto SSL de _pide
 # M20: corte adaptativo del presupuesto de secciones (off por defecto).
 ADAPTATIVO = False
 # M20: grupos seguidos sin senal nueva que se toleran antes de parar.
@@ -887,7 +887,7 @@ def reporta(db: Path, sha_de: dict, ctx=None) -> dict:
     import sqlite3
     from scanner import context as _cx
     if ctx is None:
-        ctx = CTX
+        ctx = CTX_ON
     sev, crit = {}, []
     if not db.exists():
         return {"facts": 0, "sev": {}, "criticos": []}
@@ -1069,7 +1069,7 @@ def procesa(dominio: str, crawls: list[str], paginas: int, njs: int, procs: int,
         with ALOCK:
             for k in ("forms", "endpoints", "calls", "seg"):
                 AN[k] += _an.get(k, 0)
-    if CTX:
+    if CTX_ON:
         from scanner import context as _cx
         _cx.etiqueta_db(str(db), escribir=True)
     r = reporta(db, sha_de)
@@ -1222,7 +1222,7 @@ def reporta_lote(db: Path, sha_de: dict, dominios: list[str],
     import sqlite3
     from scanner import context as _cx
     if ctx is None:
-        ctx = CTX
+        ctx = CTX_ON
     por = {d: {"facts": 0, "sev": {}, "criticos": []} for d in dominios}
     if not db.exists():
         return por
@@ -1417,10 +1417,10 @@ def main():
                          "sin script src first-party ni endpoints nuevos")
     ap.add_argument("--json", help="escribir el resumen aqui")
     a = ap.parse_args()
-    global STORE, ESTADO, DIFF, ADAPTATIVO, CTX, SURFACE, SYNTH, ANDB, CHUNKS
+    global STORE, ESTADO, DIFF, ADAPTATIVO, CTX_ON, SURFACE, SYNTH, ANDB, CHUNKS
     DIFF = bool(a.diff)
     ADAPTATIVO = bool(a.adaptativo)
-    CTX = bool(a.ctx)
+    CTX_ON = bool(a.ctx)
     CHUNKS = max(0, int(a.chunks or 0))
     SURFACE = bool(a.surface)
     SYNTH = bool(a.synth)
@@ -1510,7 +1510,7 @@ def main():
                 if a.fases:
                     print(f"  analisis {slug}: {_an.get('endpoints', 0)} endpoints "
                           f"{_an.get('forms', 0)} forms {_an.get('seg', 0):.1f}s", flush=True)
-            if CTX:
+            if CTX_ON:
                 from scanner import context as _cx
                 _cx.etiqueta_db(str(db), escribir=True)
             por = reporta_lote(db, sha_de, [h["dominio"] for h in buenos])
