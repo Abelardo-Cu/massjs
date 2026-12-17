@@ -1,5 +1,15 @@
 # Changelog — MassJS
 
+## v5.0.0-dev · M1 contexto integrado en massjs (`--ctx`) (2026-12-16)
+
+- **`massjs.py --ctx`**: tras cada `escanea()` se ejecuta
+  `context.etiqueta_db(db, escribir=True)` y `reporta`/`reporta_lote` cuentan
+  solo los facts `string_literal`/`config` (política KEEP de M1). La columna
+  `facts.context` se persiste. Apagado por defecto.
+- Medición sobre la base almacenada de 2 dominios (`_val/_m14int`, 207 facts):
+  207 → 89 facts (**−57,0 %**) con `critical_recall = 1,000` (8/8 críticos).
+  En bancos congelados M1 ya medía −69,8 % y −84,6 % con recall ≥0,96.
+
 ## v5.0.0-dev · M14 verificación en vivo de críticos al terminar (`--verify`) (2026-12-16)
 
 - **`scanner/verify_dispatch.py` · `items_de_facts`**: extrae candidatos únicos

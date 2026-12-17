@@ -79,6 +79,10 @@ Banderas principales (todas las instrucciones de detalle están en `python massj
   valores únicos de facts `critical` de la tanda (`items_de_facts` →
   `procesa`), con caché sqlite (`--verify-db`, `--verify-dir`,
   `--verify-hilos`); salida `_verify.jsonl` (`docs/M14_VERIFY.md`).
+- `--ctx`: M1, tras cada tanda etiqueta los facts por contexto (`string_literal`,
+  `comment`, `identifier`, `config`, `test_mock`, `unknown`) y cuenta solo
+  `string_literal`+`config` en `reporta`/`reporta_lote`; la columna
+  `facts.context` queda en la base. Apagado por defecto (`docs/M1_CONTEXTO.md`).
 - `--diff [--estado PATH]`: M19 motor de diff entre pasadas; estado SQLite por
   dominio (`manifest_hash`, ETag/Last-Modified, firma de portada `home_sig`,
   `home_sha`, blobs y enlaces). Con 304 o portada igual no se re-escanea; con

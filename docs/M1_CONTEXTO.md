@@ -103,3 +103,23 @@ Coste medido: 40 700 facts ≈ 1,7 s; 772 127 facts ≈ 24 s (Python, offline).
   `string_literal` (no es un error: solo se pierde el +1 de capability de §5.3).
 - `unknown` se suprime en la política C; al no venir de un literal de código es donde se
   concentra el ruido, pero también se pierden claves en contextos raros (1 en bb18).
+
+## Integración en massjs (`--ctx`)
+
+Bandera `--ctx` (apagada por defecto): tras cada `escanea()` se ejecuta
+`context.etiqueta_db(db, escribir=True)` sobre la base de la tanda y
+`reporta()`/`reporta_lote()` cuentan solo los facts cuya etiqueta sobrevive a
+la política de supresión (`KEEP = string_literal, config`). La columna
+`facts.context` queda escrita en la base (idempotente), de modo que cualquier
+análisis posterior puede re-filtrar por etiqueta sin recalcular.
+
+Medición sobre la base almacenada de `_val/_m14int` (2 dominios, 207 facts):
+
+| | facts | critical | high | medium | low | info |
+|---|---|---|---|---|---|---|
+| sin `--ctx` | 207 | 8 | 8 | 77 | 108 | 6 |
+| con `--ctx` | 89 | 8 | 7 | 44 | 25 | 5 |
+
+−57,0 % de facts con `critical_recall = 1,000` en esa base (en los bancos
+congelados de arriba: −69,78 % y −84,56 %). Coste: `etiqueta_db` offline,
+≈1,7 s por 40 700 facts. Con la bandera apagada no se ejecuta nada nuevo.

@@ -103,6 +103,7 @@ STORE = None
 # M19: estado por dominio entre pasadas (None = apagado). Se crea con --diff.
 ESTADO = None
 DIFF = False
+CTX = False
 # M20: corte adaptativo del presupuesto de secciones (off por defecto).
 ADAPTATIVO = False
 # M20: grupos seguidos sin senal nueva que se toleran antes de parar.
@@ -873,20 +874,30 @@ def escanea(slug: str, p: Path) -> tuple[Path, float]:
     return db, time.time() - t0
 
 
-def reporta(db: Path, sha_de: dict) -> dict:
+def reporta(db: Path, sha_de: dict, ctx=None) -> dict:
     import sqlite3
+    from scanner import context as _cx
+    if ctx is None:
+        ctx = CTX
     sev, crit = {}, []
     if not db.exists():
         return {"facts": 0, "sev": {}, "criticos": []}
     c = sqlite3.connect(f"file:{db}?mode=ro", uri=True)
     try:
+        cols = {r[1] for r in c.execute("pragma table_info(facts)")}
+        cond_sev, cond_crit, pars = "", "where lower(r.sev)='critical'", []
+        if ctx and "context" in cols:
+            marks = ",".join("?" * len(_cx.KEEP))
+            cond_sev = f" where coalesce(f.context,'unknown') in ({marks})"
+            cond_crit += f" and coalesce(f.context,'unknown') in ({marks})"
+            pars = list(_cx.KEEP)
         sev = dict(c.execute(
             "select lower(coalesce(r.sev,'none')), count(*) from facts f "
-            "left join rule_log r on r.rule_id=f.rule_id group by 1"))
+            "left join rule_log r on r.rule_id=f.rule_id" + cond_sev + " group by 1",
+            pars))
         for rid, val, sha in c.execute(
                 "select f.rule_id, f.value, f.blob_hash from facts f "
-                "join rule_log r on r.rule_id=f.rule_id "
-                "where lower(r.sev)='critical'"):
+                "join rule_log r on r.rule_id=f.rule_id " + cond_crit, pars):
             crit.append((rid, (val or "")[:100], sha_de.get(sha, "?")[:110]))
     finally:
         c.close()
@@ -1044,6 +1055,9 @@ def procesa(dominio: str, crawls: list[str], paginas: int, njs: int, procs: int,
     if not sha_de:
         return {"dominio": dominio, "error": "sin piezas", "seg": round(time.time() - t0, 2)}
     db, t_scan = escanea(slug, p)
+    if CTX:
+        from scanner import context as _cx
+        _cx.etiqueta_db(str(db), escribir=True)
     r = reporta(db, sha_de)
     sella_tiempos(db)
     if estado_meta is not None:
@@ -1183,9 +1197,18 @@ def pack_stream(path: Path, lotes: list[dict]) -> tuple[dict, int]:
     return sha_de, n
 
 
-def reporta_lote(db: Path, sha_de: dict, dominios: list[str]) -> dict:
-    """Reparte los facts del pack unico por dominio, usando las etiquetas."""
+def reporta_lote(db: Path, sha_de: dict, dominios: list[str],
+                 ctx=None) -> dict:
+    """Reparte los facts del pack unico por dominio, usando las etiquetas.
+
+    ctx=True (M1) cuenta solo los facts cuya etiqueta de contexto sobrevive a
+    la politica de supresion (KEEP: string_literal/config); exige haber
+    ejecutado antes ``context.etiqueta_db(db, escribir=True)``.
+    """
     import sqlite3
+    from scanner import context as _cx
+    if ctx is None:
+        ctx = CTX
     por = {d: {"facts": 0, "sev": {}, "criticos": []} for d in dominios}
     if not db.exists():
         return por
@@ -1205,9 +1228,14 @@ def reporta_lote(db: Path, sha_de: dict, dominios: list[str]) -> dict:
         pass
     c = sqlite3.connect(f"file:{db}?mode=ro", uri=True)
     try:
-        for rid, val, sha, sev in c.execute(
-                "select f.rule_id, f.value, f.blob_hash, lower(coalesce(r.sev,'none')) "
-                "from facts f left join rule_log r on r.rule_id=f.rule_id"):
+        cols = {r[1] for r in c.execute("pragma table_info(facts)")}
+        col_ctx = ", coalesce(f.context,'unknown')" if (ctx and "context" in cols) else ", ''"
+        for rid, val, sha, sev, etq in c.execute(
+                "select f.rule_id, f.value, f.blob_hash, lower(coalesce(r.sev,'none'))"
+                + col_ctx +
+                " from facts f left join rule_log r on r.rule_id=f.rule_id"):
+            if ctx and etq not in _cx.KEEP:
+                continue
             for et in sha_de.get(sha, []):
                 d, _, url = et.partition("\t")
                 if d not in por:
@@ -1279,6 +1307,10 @@ def main():
                     help="M14: carpeta del jsonl _verify.jsonl (defecto WORK)")
     ap.add_argument("--verify-hilos", type=int, default=8,
                     help="M14: concurrencia de oráculos (máx 8)")
+    ap.add_argument("--ctx", action="store_true",
+                    help="M1: etiqueta cada fact por contexto sobre ctx y cuenta "
+                         "sólo los de string_literal/config (supresión de ruido, "
+                         "~70%% menos facts; la columna context queda en la base)")
     ap.add_argument("--store", default="",
                     help="M16: directorio del blob store content-addressed; "
                          "guarda los bytes de cada tanda para re-analizar sin red")
@@ -1295,9 +1327,10 @@ def main():
                          "sin script src first-party ni endpoints nuevos")
     ap.add_argument("--json", help="escribir el resumen aqui")
     a = ap.parse_args()
-    global STORE, ESTADO, DIFF, ADAPTATIVO
+    global STORE, ESTADO, DIFF, ADAPTATIVO, CTX
     DIFF = bool(a.diff)
     ADAPTATIVO = bool(a.adaptativo)
+    CTX = bool(a.ctx)
     PET["n"] = 0
     if a.store:
         from scanner import store as _st
@@ -1373,6 +1406,9 @@ def main():
             t_pack = time.time() - t0
             db, t_scan = escanea(slug, p)
             t0 = time.time()
+            if CTX:
+                from scanner import context as _cx
+                _cx.etiqueta_db(str(db), escribir=True)
             por = reporta_lote(db, sha_de, [h["dominio"] for h in buenos])
             sella_tiempos(db)
             if DIFF and ESTADO is not None:
