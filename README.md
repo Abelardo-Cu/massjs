@@ -18,6 +18,8 @@ un crawl de 38 669 páginas para ver los 1 024 bundles (100 páginas = 15 %).
 | `cc/wbscan.py` | Variante Wayback Machine (CDX + `id_`). |
 | `rules/packs/*.yaml` | 24 packs, ~1 900 reglas (`id`, `sev`, `kind`, `kw`, `rx`, `unless`). Es el ruleset del motor. |
 | `scanner/breadth.py` | M12 breadth checker: tras cada tanda verifica en vivo precondiciones de los facts (RTDB `/.json`, sourcemap público, GraphQL introspection, Swagger/OpenAPI, Actuator). Solo lectura. `--breadth` (off por defecto). |
+| `scanner/derivados.py` | M25 derivados: buckets S3/GCS/Firebase Storage y RTDB abierto deducidos de los facts (solo lectura, `--derivados`). |
+| `scanner/postscan.py` | M26 postscan: XML-RPC de `X-Pingback` (14 activos en e2e) y paneles login/admin no visitados de `estado.db`; `--postscan` una vez al terminar. |
 | `scanner/postura.py` | M21 outlier de postura vs comunidad: vector de cabeceras + pistas de facts, comparado con M17; `--en-vivo`, `--reusa`. |
 | `scanner/witness.py` | M15 witness builder: testigo saneado (petición+expectativa), `replay`, `curl`, `desde_breadth`. |
 | `scanner/export_router.py` | M23 router de exportación: `findings.jsonl`, `endpoints.jsonl`, `witnesses/`, `delta.md`; `--formato burp\|zap\|nuclei\|sarif`. |
@@ -67,6 +69,12 @@ Banderas principales (todas las instrucciones de detalle están en `python massj
   y prueba TCP.
 - `--archivo`: si el sitio no responde, sacar el HTML de Common Crawl (baja por rangos).
 - `--breadth`: M12 verificación de precondiciones en vivo (solo lectura).
+- `--derivados`: M25 prueba en vivo los recursos cloud deducidos de los facts
+  (`--derivados-dir DIR`, JSONL `_derivados.jsonl`).
+- `--postscan`: M26, una vez al terminar: `X-Pingback` → `system.listMethods`
+  (kind `xmlrpc_abierto`) y paneles login/admin no visitados de `estado.db`
+  (necesita `--diff`; kind `panel_login`). `--postscan-dir DIR`,
+  `_postscan.jsonl` mismo formato que breadth (`docs/M26_POSTSCAN.md`).
 - `--diff [--estado PATH]`: M19 motor de diff entre pasadas; estado SQLite por
   dominio (`manifest_hash`, ETag/Last-Modified, firma de portada `home_sig`,
   `home_sha`, blobs y enlaces). Con 304 o portada igual no se re-escanea; con
