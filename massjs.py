@@ -1502,23 +1502,33 @@ def main():
             t_pack = time.time() - t0
             db, t_scan = escanea(slug, p)
             t0 = time.time()
+            t_an = 0.0
             if SURFACE or SYNTH or CHUNKS:
                 _an = analiza_offline(p, sha_de)
+                t_an = time.time() - t0
                 with ALOCK:
                     for k in ("forms", "endpoints", "calls", "seg"):
                         AN[k] += _an.get(k, 0)
                 if a.fases:
                     print(f"  analisis {slug}: {_an.get('endpoints', 0)} endpoints "
                           f"{_an.get('forms', 0)} forms {_an.get('seg', 0):.1f}s", flush=True)
+            t0c = time.time()
             if CTX_ON:
                 from scanner import context as _cx
                 _cx.etiqueta_db(str(db), escribir=True)
+            t_ctx = time.time() - t0c
+            t0r = time.time()
             por = reporta_lote(db, sha_de, [h["dominio"] for h in buenos])
+            t_rl = time.time() - t0r
+            t0s = time.time()
             sella_tiempos(db)
+            t_st = time.time() - t0s
+            t0e = time.time()
             if DIFF and ESTADO is not None:
                 for h in buenos:
                     if h.get("estado"):
                         _guarda_estado(h["dominio"], h["estado"])
+            t_est = time.time() - t0e
             t_rep = time.time() - t0
             if a.breadth and db.exists():
                 try:
@@ -1558,7 +1568,9 @@ def main():
                               flush=True)
             if a.fases:
                 print(f"  fases {slug}: red {t_red:6.1f}s pack {t_pack:5.2f}s "
-                      f"scan {t_scan:6.1f}s reporte {t_rep:5.2f}s blobs {nblobs}", flush=True)
+                      f"scan {t_scan:6.1f}s reporte {t_rep:5.2f}s "
+                      f"(analisis {t_an:.1f}s ctx {t_ctx:.1f}s reporta {t_rl:.2f}s "
+                      f"sella {t_st:.2f}s estado {t_est:.2f}s) blobs {nblobs}", flush=True)
             nb = len(buenos)
             try:
                 nbytes = p.stat().st_size

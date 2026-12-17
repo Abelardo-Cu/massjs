@@ -27,7 +27,7 @@ RX_NEXT_CHUNK = re.compile(r"(?is)[\"'`]([^\"'`\s<>]*(?:_next/static/chunks/|/_n
 RX_NEXT_DATA = re.compile(r"""(?is)["'`](/?(?:_next/data/)?[^"'`\s<>]*_next/data/([A-Za-z0-9_\-.]+)/[^"'`\s<>]+\.json)["'`]""")
 RX_BUILDID = re.compile(r"""(?is)"buildId"\s*:\s*"([^"]+)"|/_next/static/([A-Za-z0-9_\-]+)/_buildManifest\.js""")
 RX_WEBPACK_STATIC = re.compile(r"""(?is)["'`]([^"'`\s<>]*(?:static|dist|assets)/(?:js|chunks)/[^"'`\s<>]+\.js)["'`]""")
-RX_VITE_IMPORT = re.compile(r"""(?is)(?:import|__vitePreload)\s*\(\s*["'`]([^"'`\s<>]+\.js)["'`]""")
+RX_VITE_IMPORT = re.compile(r"""(?is)(?:import|__vitePreload)\s*\(\s*["'`]([^"'`\s<>]++)["'`]""")
 RX_LINK_JS = re.compile(r"""(?is)<script[^>]+src\s*=\s*["']([^"']+\.js(?:\?[^"']*)?)["']""")
 RX_LINK_DATA = re.compile(r"""(?is)<link[^>]+href\s*=\s*["']([^"']+\.json)["']""")
 
@@ -63,9 +63,17 @@ def analiza(texto: str, url: str, max_chunks: int = 8) -> dict:
     base = url
     bundler = detecta_bundler(texto)
     crudos: list[str] = []
-    for rx in (RX_NEXT_CHUNK, RX_WEBPACK_STATIC, RX_VITE_IMPORT, RX_LINK_JS, RX_LIT):
-        for m in rx.finditer(texto):
-            crudos.append(m.group(1))
+    if "_next/static/chunks" in texto:
+        crudos.extend(m.group(1) for m in RX_NEXT_CHUNK.finditer(texto))
+    if "/js/" in texto or "/chunks/" in texto:
+        crudos.extend(m.group(1) for m in RX_WEBPACK_STATIC.finditer(texto))
+    if "import" in texto or "__vitePreload" in texto:
+        crudos.extend(m.group(1) for m in RX_VITE_IMPORT.finditer(texto)
+                      if m.group(1).endswith(".js"))
+    if "<script" in texto:
+        crudos.extend(m.group(1) for m in RX_LINK_JS.finditer(texto))
+    if ".js" in texto:
+        crudos.extend(m.group(1) for m in RX_LIT.finditer(texto))
     chunks, vistos = [], set()
     for c in crudos:
         c = c.strip().strip("()")
@@ -87,7 +95,7 @@ def analiza(texto: str, url: str, max_chunks: int = 8) -> dict:
         chunks.append(p)
 
     sms, vistos_sm = [], set()
-    for m in RX_SM.finditer(texto):
+    for m in (RX_SM.finditer(texto) if "sourceMappingURL" in texto else ()):
         u = m.group(1).strip()
         if u.startswith("data:"):
             continue
@@ -101,17 +109,17 @@ def analiza(texto: str, url: str, max_chunks: int = 8) -> dict:
         sms.append(p)
 
     build_id = None
-    mb = RX_BUILDID.search(texto)
+    mb = RX_BUILDID.search(texto) if ("buildId" in texto or "_buildManifest" in texto) else None
     if mb:
         build_id = mb.group(1) or mb.group(2)
 
     data, vd = [], set()
-    for m in RX_NEXT_DATA.finditer(texto):
+    for m in (RX_NEXT_DATA.finditer(texto) if "_next/data" in texto else ()):
         p = _limpia(urljoin(base, m.group(1)))
         if p not in vd:
             vd.add(p)
             data.append(p)
-    for m in RX_LINK_DATA.finditer(texto):
+    for m in (RX_LINK_DATA.finditer(texto) if "<link" in texto else ()):
         p = _limpia(urljoin(base, m.group(1)))
         if p not in vd and _mismo_host(p, base):
             vd.add(p)

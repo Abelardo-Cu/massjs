@@ -1,5 +1,11 @@
 # Changelog — MassJS
 
+## v5.0.0-dev · análisis offline 2,6× más rápido (synth M10 y chunks M11) (2026-12-16)
+
+- **`scanner/synth.py`**: `RE_CONST_PROP` pasa a `(?<![A-Za-z0-9_$])([A-Za-z_$][\w$]*+)\s*+:\s*+(['"])([^'"\n]{1,300}+)\2` (lookbehind + cuantificadores posesivos); en un pack de 157 JS / 30,6 MB el barrido baja de **8,6 s a 1,37 s (6,3×)** con las mismas 5 216 claves. `analiza_js` solo ejecuta cada regex si su disparador literal está presente (fetch/axios/`$`/open/WebSocket/sendBeacon/gql). `synth.corre` sobre 670 blobs pasa de **16,9 s a 5,65 s (3,0×)** y los 60 endpoints salen idénticos.
+- **`scanner/chunks.py`**: guardas literales por regex (`_next/static/chunks`, `_next/data`, `/js/`-`/chunks/`, `buildId`/`_buildManifest`, `sourceMappingURL`, `<script`, `<link`, `.js`) y `RX_VITE_IMPORT` captura el token completo con posesivo y filtra `.js` en Python; `chunks.analiza` sobre 670 docs / 42,4 MB pasa de **6,67 s a 2,23 s (3,0×)** con salida idéntica (670/670).
+- **Verificación real en 100 dominios** (`_t_flow100b`, mismas banderas que la corrida de 82,8 s): **53,7 s de pared**, `analisis` **18,4 s → 7,0 s (2,6×)**, 117 forms / 118 endpoints / 103 llamadas js / 166 filas de chunks idénticos, 9 963 facts y 40 critical idénticos. Medición de fases por tanda añadida con `--fases` (`analisis`, `ctx`, `reporta`, `sella`, `estado`).
+
 ## v5.0.0-dev · M11 chunks integrado en massjs (`--chunks N`) (2026-12-16)
 
 - **`--chunks N` / `--chunks-out`**: tras `escanea()` de cada tanda, `analiza_offline()` recorre el pack con `surface.itera_pack()`, atribuye URL por `sha_de` y llama a `chunks.analiza(texto, url, N)`; salida JSONL `{sha, url, dominio, bundler, build_id, chunks, sourcemaps, data}` (defecto `WORK/_chunks.jsonl`). Resumen: `chunks: docs · chunks · maps · data · filas`. Apagado por defecto (0 peticiones).

@@ -56,7 +56,7 @@ RE_WS = re.compile(r"\bnew\s+(WebSocket|EventSource)\s*\(\s*")
 RE_BEACON = re.compile(r"\bsendBeacon\s*\(\s*")
 RE_GQL = re.compile(r"\b(?:gql|graphql)\s*(?:\(\s*)?`")
 RE_CONST_DECL = re.compile(r"""\b(?:const|let|var)\s+([A-Za-z_$][\w$]*)\s*=\s*(['"])([^'"\n]{1,300})\2""")
-RE_CONST_PROP = re.compile(r"""([A-Za-z_$][\w$]*)\s*:\s*(['"])([^'"\n]{1,300})\2""")
+RE_CONST_PROP = re.compile(r"""(?<![A-Za-z0-9_$])([A-Za-z_$][\w$]*+)\s*+:\s*+(['"])([^'"\n]{1,300}+)\2""")
 RE_METHOD_OPT = re.compile(r"""\b(?:method|type)\s*:\s*(['"])([A-Za-z]{3,8})\1""", re.I)
 RE_URL_OBJ = re.compile(r"""\burl\s*:\s*(['"`])((?:\\.|(?!\1).){1,500})\1""")
 RE_AUTH_BAD = re.compile(r"Bearer|Authorization", re.I)
@@ -453,7 +453,7 @@ def analiza_js(txt: str, sha: str, url: str, domain: str, ts: int) -> dict:
         })
 
     # fetch(...)  [tambien fetch ( ...]
-    for m in RE_FETCH.finditer(txt):
+    for m in (RE_FETCH.finditer(txt) if "fetch" in txt else ()):
         i = m.end()
         if i >= len(txt):
             continue
@@ -464,7 +464,7 @@ def analiza_js(txt: str, sha: str, url: str, domain: str, ts: int) -> dict:
         add(e, meth, i, "js_fetch")
 
     # axios.get/post/...
-    for m in RE_AXIOS_M.finditer(txt):
+    for m in (RE_AXIOS_M.finditer(txt) if "axios" in txt else ()):
         meth = m.group(1).upper()
         i = m.end()
         e = _lee_expresion(txt, i)
@@ -472,7 +472,7 @@ def analiza_js(txt: str, sha: str, url: str, domain: str, ts: int) -> dict:
             add(e, meth, i, "js_axios")
 
     # axios({url, method})
-    for m in RE_AXIOS_OBJ.finditer(txt):
+    for m in (RE_AXIOS_OBJ.finditer(txt) if "axios" in txt else ()):
         obj = txt[m.end():m.end() + 2000]
         mu = RE_URL_OBJ.search(obj)
         if not mu:
@@ -483,7 +483,7 @@ def analiza_js(txt: str, sha: str, url: str, domain: str, ts: int) -> dict:
         add(e, meth, m.end(), "js_axios")
 
     # $.ajax({url, method/type})
-    for m in RE_JQ_AJAX.finditer(txt):
+    for m in (RE_JQ_AJAX.finditer(txt) if ("$" in txt or "jQuery" in txt) else ()):
         obj = txt[m.end():m.end() + 2000]
         mu = RE_URL_OBJ.search(obj)
         if not mu:
@@ -493,7 +493,7 @@ def analiza_js(txt: str, sha: str, url: str, domain: str, ts: int) -> dict:
         meth = mm.group(2).upper() if mm else "GET"
         add(e, meth, m.end(), "js_jquery")
 
-    for m in RE_JQ_M.finditer(txt):
+    for m in (RE_JQ_M.finditer(txt) if ("$" in txt or "jQuery" in txt) else ()):
         meth = "POST" if m.group(1).lower() == "post" else "GET"
         i = m.end()
         e = _lee_expresion(txt, i)
@@ -501,7 +501,7 @@ def analiza_js(txt: str, sha: str, url: str, domain: str, ts: int) -> dict:
             add(e, meth, i, "js_jquery")
 
     # xhr.open("GET", url)
-    for m in RE_XHR_OPEN.finditer(txt):
+    for m in (RE_XHR_OPEN.finditer(txt) if "open" in txt else ()):
         meth = m.group(2).upper()
         i = m.end()
         e = _lee_expresion(txt, i)
@@ -509,7 +509,7 @@ def analiza_js(txt: str, sha: str, url: str, domain: str, ts: int) -> dict:
             add(e, meth, i, "js_xhr")
 
     # WebSocket / EventSource
-    for m in RE_WS.finditer(txt):
+    for m in (RE_WS.finditer(txt) if ("WebSocket" in txt or "EventSource" in txt) else ()):
         kind = "js_ws" if m.group(1) == "WebSocket" else "js_sse"
         i = m.end()
         e = _lee_expresion(txt, i)
@@ -517,14 +517,14 @@ def analiza_js(txt: str, sha: str, url: str, domain: str, ts: int) -> dict:
             add(e, "GET", i, kind)
 
     # sendBeacon(url)
-    for m in RE_BEACON.finditer(txt):
+    for m in (RE_BEACON.finditer(txt) if "sendBeacon" in txt else ()):
         i = m.end()
         e = _lee_expresion(txt, i)
         if e:
             add(e, "POST", i, "js_beacon")
 
     # gql`...` / graphql(...)
-    for m in RE_GQL.finditer(txt):
+    for m in (RE_GQL.finditer(txt) if ("gql" in txt or "graphql" in txt) else ()):
         i = m.end()
         j = txt.find("`", i)
         if j < 0:
