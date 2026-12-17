@@ -22,3 +22,19 @@ Vite imports, `<script src>`, host ajeno excluido, map relativo, `data:` ignorad
 **Límites.** Solo URLs literales (no resuelve plantillas concatenadas como
 `"chunk-" + e + ".js"`, que el runtime genera). El sourcemap se devuelve como
 URL candidata; quien decide si es público es `breadth.py` (`sourcemap_public`).
+
+
+## Integración en massjs (`--chunks N`)
+
+- `analiza_offline()` (0 peticiones) recorre el pack de la tanda con
+  `surface.itera_pack(p)`, atribuye cada blob a su primera URL (`man` de
+  `sha_de`) y llama a `chunks.analiza(texto, url, N)`.
+- Cada blob con chunks, sourcemaps o `_next/data` deja una fila JSONL:
+  `{sha, url, dominio, bundler, build_id, chunks, sourcemaps, data}`; el
+  archivo se escribe al final en `--chunks-out` (`WORK/_chunks.jsonl`).
+- Resumen final: `chunks: {docs} docs · {chunks} chunks · {maps} maps · {data} data · {n} filas`.
+- Apagado por defecto (`--chunks 0`); sin coste si no se marca.
+- Probado con pack sintético (HTML con `<script src="/static/js/app.abc.js">` +
+  JS con `import("./chunk-123.js")` y `sourceMappingURL`): 2 docs, 2 chunks,
+  1 map, filas con `bundler: desconocido`. `ast.parse` ok, `--help` muestra
+  `--chunks N` y `--chunks-out`.

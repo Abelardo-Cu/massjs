@@ -87,6 +87,7 @@ Banderas principales (todas las instrucciones de detalle están en `python massj
   peticiones): formularios, endpoints, params, flujos y endpoints JS
   sintetizados en la sqlite común `--analisis-db` (defecto
   `WORK/_endpoints.db`). Ver `docs/M9_SUPERFICIE.md` y `docs/M10_ENDPOINTS.md`.
+- `--chunks N` / `--chunks-out PATH`: M11 offline sobre los JS del pack de cada tanda tras escanear (chunks dinámicos, sourcemaps, `_next/data`); N = tope de chunks por documento (0 apaga), salida JSONL (defecto `WORK/_chunks.jsonl`), imprime `chunks: docs · chunks · maps · data · filas` (`docs/M11_CHUNKS.md`).
 - `--diff [--estado PATH]`: M19 motor de diff entre pasadas; estado SQLite por
   dominio (`manifest_hash`, ETag/Last-Modified, firma de portada `home_sig`,
   `home_sha`, blobs y enlaces). Con 304 o portada igual no se re-escanea; con

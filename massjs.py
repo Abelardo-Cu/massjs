@@ -105,6 +105,10 @@ SYNTH = False
 ANDB = None
 AN = {"forms": 0, "endpoints": 0, "calls": 0, "seg": 0.0}
 ALOCK = __import__("threading").Lock()
+CHUNKS = 0
+CHUNK_ROWS = []
+CHAN = {"docs": 0, "chunks": 0, "maps": 0, "data": 0}
+CLOCK = __import__("threading").Lock()
 # M19: estado por dominio entre pasadas (None = apagado). Se crea con --diff.
 ESTADO = None
 DIFF = False
@@ -1060,7 +1064,7 @@ def procesa(dominio: str, crawls: list[str], paginas: int, njs: int, procs: int,
     if not sha_de:
         return {"dominio": dominio, "error": "sin piezas", "seg": round(time.time() - t0, 2)}
     db, t_scan = escanea(slug, p)
-    if SURFACE or SYNTH:
+    if SURFACE or SYNTH or CHUNKS:
         _an = analiza_offline(p, sha_de)
         with ALOCK:
             for k in ("forms", "endpoints", "calls", "seg"):
@@ -1268,7 +1272,7 @@ def analiza_offline(p: Path, sha_de: dict) -> dict:
     la primera URL atribuida a cada blob.
     """
     r = {}
-    if not (SURFACE or SYNTH):
+    if not (SURFACE or SYNTH or CHUNKS):
         return r
     from scanner import surface as _sf
     from scanner import synth as _sy
@@ -1286,6 +1290,37 @@ def analiza_offline(p: Path, sha_de: dict) -> dict:
             r["calls"] = b.get("calls", 0)
             r["reconstructible"] = b.get("reconstructible", 0)
             r["seg"] = r.get("seg", 0.0) + b.get("seg", 0.0)
+    if CHUNKS:
+        from scanner import chunks as _ch
+        filas = []
+        docs = 0
+        for sha, blob in _sf.itera_pack(p):
+            url = man.get(sha, "")
+            if not url:
+                continue
+            txt = blob.decode("utf-8", "replace")
+            try:
+                a = _ch.analiza(txt, url, CHUNKS)
+            except Exception:
+                continue
+            docs += 1
+            if a.get("chunks") or a.get("sourcemaps") or a.get("data"):
+                filas.append({
+                    "sha": sha, "url": url,
+                    "dominio": (sha_de.get(sha) or [""])[0].partition("\t")[0],
+                    "bundler": a.get("bundler"), "build_id": a.get("build_id"),
+                    "chunks": a.get("chunks"), "sourcemaps": a.get("sourcemaps"),
+                    "data": a.get("data")})
+        with CLOCK:
+            CHUNK_ROWS.extend(filas)
+            CHAN["docs"] += docs
+            for f in filas:
+                CHAN["chunks"] += len(f["chunks"])
+                CHAN["maps"] += len(f["sourcemaps"])
+                CHAN["data"] += len(f["data"])
+        r["chunks"] = sum(len(f["chunks"]) for f in filas)
+        r["maps"] = sum(len(f["sourcemaps"]) for f in filas)
+        r["chunk_docs"] = len(filas)
     return r
 
 
@@ -1360,6 +1395,12 @@ def main():
                          "(se suma a la misma sqlite de --analisis-db)")
     ap.add_argument("--analisis-db", default="",
                     help="sqlite de salida de M9/M10 (defecto WORK/_endpoints.db)")
+    ap.add_argument("--chunks", type=int, default=0, metavar="N",
+                    help="M11: tras escanear cada tanda analiza los JS del pack "
+                         "(chunks dinámicos, sourcemaps, _next/data) con tope N por "
+                         "documento; N>0 activa, 0 apaga")
+    ap.add_argument("--chunks-out", default="",
+                    help="jsonl de salida de M11 (defecto WORK/_chunks.jsonl)")
     ap.add_argument("--store", default="",
                     help="M16: directorio del blob store content-addressed; "
                          "guarda los bytes de cada tanda para re-analizar sin red")
@@ -1376,14 +1417,15 @@ def main():
                          "sin script src first-party ni endpoints nuevos")
     ap.add_argument("--json", help="escribir el resumen aqui")
     a = ap.parse_args()
-    global STORE, ESTADO, DIFF, ADAPTATIVO, CTX, SURFACE, SYNTH, ANDB
+    global STORE, ESTADO, DIFF, ADAPTATIVO, CTX, SURFACE, SYNTH, ANDB, CHUNKS
     DIFF = bool(a.diff)
     ADAPTATIVO = bool(a.adaptativo)
     CTX = bool(a.ctx)
+    CHUNKS = max(0, int(a.chunks or 0))
     SURFACE = bool(a.surface)
     SYNTH = bool(a.synth)
     ANDB = Path(a.analisis_db) if a.analisis_db else WORK / "_endpoints.db"
-    if SURFACE or SYNTH:
+    if SURFACE or SYNTH or CHUNKS:
         ANDB.parent.mkdir(parents=True, exist_ok=True)
     PET["n"] = 0
     if a.store:
@@ -1460,7 +1502,7 @@ def main():
             t_pack = time.time() - t0
             db, t_scan = escanea(slug, p)
             t0 = time.time()
-            if SURFACE or SYNTH:
+            if SURFACE or SYNTH or CHUNKS:
                 _an = analiza_offline(p, sha_de)
                 with ALOCK:
                     for k in ("forms", "endpoints", "calls", "seg"):
@@ -1640,6 +1682,15 @@ def main():
     if a.surface or a.synth:
         print(f"   analisis: {AN['forms']} forms · {AN['endpoints']} endpoints · "
               f"{AN['calls']} llamadas js · {AN['seg']:.1f}s", flush=True)
+    if CHUNKS:
+        cout = Path(a.chunks_out) if a.chunks_out else WORK / "_chunks.jsonl"
+        cout.parent.mkdir(parents=True, exist_ok=True)
+        with open(cout, "w", encoding="utf-8") as fh:
+            for f in CHUNK_ROWS:
+                fh.write(json.dumps(f, ensure_ascii=False) + "\n")
+        print(f"   chunks: {CHAN['docs']} docs · {CHAN['chunks']} chunks · "
+              f"{CHAN['maps']} maps · {CHAN['data']} data · "
+              f"{len(CHUNK_ROWS)} filas -> {cout}", flush=True)
     if a.verify:
         from scanner import verify_dispatch as _vd
         vdir = Path(a.verify_dir) if a.verify_dir else WORK

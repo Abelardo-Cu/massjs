@@ -1,5 +1,9 @@
 # Changelog — MassJS
 
+## v5.0.0-dev · M11 chunks integrado en massjs (`--chunks N`) (2026-12-16)
+
+- **`--chunks N` / `--chunks-out`**: tras `escanea()` de cada tanda, `analiza_offline()` recorre el pack con `surface.itera_pack()`, atribuye URL por `sha_de` y llama a `chunks.analiza(texto, url, N)`; salida JSONL `{sha, url, dominio, bundler, build_id, chunks, sourcemaps, data}` (defecto `WORK/_chunks.jsonl`). Resumen: `chunks: docs · chunks · maps · data · filas`. Apagado por defecto (0 peticiones).
+- Verificado con pack sintético: 2 docs, 2 chunks, 1 map. `ast.parse` ok, `--help` muestra las banderas.
 ## v5.0.0-dev · M9/M10 offline en massjs (`--surface`, `--synth`) (2026-12-16)
 
 - **`--surface` / `--synth`**: tras `escanea()` de cada tanda, `analiza_offline()`
